@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -61,6 +62,15 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
+				},
+				// Custom colors for the food delivery platform
+				delivery: {
+					orange: '#FF6B35',
+					'orange-hover': '#E55A2B',
+					green: '#4CAF50',
+					'green-hover': '#45A049',
+					dark: '#2C3E50',
+					'dark-light': '#34495E'
 				}
 			},
 			borderRadius: {
