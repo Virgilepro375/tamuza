@@ -54,9 +54,9 @@ const Index = () => {
   ];
 
   const popularDishes = [
-    { name: 'Pizza Margherita', restaurant: 'Chez Mario', price: '6450 FCFA' },
-    { name: 'Sushi Saumon', restaurant: 'Sushi Express', price: '7750 FCFA' },
-    { name: 'Burger Classic', restaurant: 'Burger House', price: '4950 FCFA' },
+    { id: 1, name: 'Pizza Margherita', restaurant: 'Chez Mario', price: '6450 FCFA', restaurantId: 1 },
+    { id: 2, name: 'Sushi Saumon', restaurant: 'Sushi Express', price: '7750 FCFA', restaurantId: 2 },
+    { id: 3, name: 'Burger Classic', restaurant: 'Burger House', price: '4950 FCFA', restaurantId: 3 },
   ];
 
   const handleCategoryClick = (categoryName: string) => {
@@ -69,12 +69,14 @@ const Index = () => {
     navigate(`/restaurant/${restaurantId}`);
   };
 
-  const handleDishClick = (dishName: string) => {
-    console.log(`Plat sélectionné: ${dishName}`);
+  const handleDishClick = (dish: typeof popularDishes[0]) => {
+    console.log(`Plat sélectionné: ${dish.name}`);
+    navigate(`/restaurant/${dish.restaurantId}`);
   };
 
   const handleSearch = () => {
     console.log(`Recherche: ${searchQuery} à ${location}`);
+    navigate('/restaurants');
   };
 
   return (
@@ -104,12 +106,18 @@ const Index = () => {
               </Link>
             </nav>
             <div className="flex items-center space-x-4">
-              <Button variant="outline">Connexion</Button>
-              <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">S'inscrire</Button>
-              <Button variant="outline" className="flex items-center">
-                <User className="h-4 w-4 mr-1" />
-                Profil
-              </Button>
+              <Link to="/login">
+                <Button variant="outline">Connexion</Button>
+              </Link>
+              <Link to="/register">
+                <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">S'inscrire</Button>
+              </Link>
+              <Link to="/profile">
+                <Button variant="outline" className="flex items-center">
+                  <User className="h-4 w-4 mr-1" />
+                  Profil
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
@@ -235,11 +243,11 @@ const Index = () => {
         <div className="max-w-7xl mx-auto px-4">
           <h2 className="text-2xl font-bold mb-12">Plats populaires</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {popularDishes.map((dish, index) => (
+            {popularDishes.map((dish) => (
               <Card 
-                key={index} 
+                key={dish.id} 
                 className="p-6 hover:shadow-lg transition-shadow cursor-pointer"
-                onClick={() => handleDishClick(dish.name)}
+                onClick={() => handleDishClick(dish)}
               >
                 <h3 className="font-bold text-lg mb-2">{dish.name}</h3>
                 <p className="text-gray-600 mb-2">{dish.restaurant}</p>
