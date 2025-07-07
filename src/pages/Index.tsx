@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Search, MapPin, Star, Clock, ChefHat, Utensils, Pizza, Coffee, User, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -14,10 +13,26 @@ const Index = () => {
   const navigate = useNavigate();
 
   const categories = [
-    { name: 'Pizza', icon: Pizza, color: 'bg-red-100 text-red-600' },
-    { name: 'Sushi', icon: Utensils, color: 'bg-green-100 text-green-600' },
-    { name: 'Burger', icon: ChefHat, color: 'bg-yellow-100 text-yellow-600' },
-    { name: 'Café', icon: Coffee, color: 'bg-brown-100 text-brown-600' },
+    { 
+      name: 'Pizza', 
+      image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=150&h=150&fit=crop&crop=center',
+      color: 'bg-red-50'
+    },
+    { 
+      name: 'Sushi', 
+      image: 'https://images.unsplash.com/photo-1553621042-f6e147245754?w=150&h=150&fit=crop&crop=center',
+      color: 'bg-green-50'
+    },
+    { 
+      name: 'Burger', 
+      image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=150&h=150&fit=crop&crop=center',
+      color: 'bg-yellow-50'
+    },
+    { 
+      name: 'Café', 
+      image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=150&h=150&fit=crop&crop=center',
+      color: 'bg-amber-50'
+    },
   ];
 
   const restaurants = [
@@ -181,8 +196,12 @@ const Index = () => {
                 onClick={() => handleCategoryClick(category.name)}
               >
                 <CardContent className="p-6 text-center">
-                  <div className={`w-16 h-16 ${category.color} rounded-full flex items-center justify-center mx-auto mb-4`}>
-                    <category.icon className="h-8 w-8" />
+                  <div className={`w-16 h-16 ${category.color} rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden`}>
+                    <img 
+                      src={category.image} 
+                      alt={category.name}
+                      className="w-12 h-12 object-cover rounded-full"
+                    />
                   </div>
                   <h3 className="font-semibold">{category.name}</h3>
                 </CardContent>
