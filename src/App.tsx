@@ -34,6 +34,14 @@ const App = () => (
           <Route path="/profile" element={<Profile />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/restaurants" element={<AdminRestaurants />} />
+          <Route path="/admin/categories" element={<AdminCategories />} />
+          <Route path="/admin/ads" element={<AdminAds />} />
+          <Route path="/admin/clients" element={<AdminClients />} />
+          <Route path="/admin/delivery" element={<AdminDelivery />} />
+          <Route path="/admin/orders" element={<AdminOrders />} />
+          <Route path="/admin/support" element={<AdminSupport />} />
+          <Route path="/admin/planning" element={<AdminPlanning />} />
+          <Route path="/admin/settings" element={<AdminSettings />} />
           <Route path="/restaurant-dashboard" element={<RestaurantDashboard />} />
           <Route path="/restaurant-dashboard/:id" element={<RestaurantDashboard />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
