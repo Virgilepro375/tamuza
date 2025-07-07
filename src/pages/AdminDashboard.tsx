@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AdminSidebar } from '@/components/AdminSidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +17,8 @@ import {
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart as RechartsPieChart, Cell } from 'recharts';
 
 const AdminDashboard = () => {
+  const navigate = useNavigate();
+
   const stats = [
     {
       title: 'Commandes totales',
@@ -68,6 +71,26 @@ const AdminDashboard = () => {
     { name: 'Livrées', value: 0, color: '#28A745' },
   ];
 
+  const handleQuickAction = (action: string) => {
+    switch (action) {
+      case 'add-restaurant':
+        navigate('/admin/restaurants');
+        break;
+      case 'manage-users':
+        navigate('/admin/clients');
+        break;
+      case 'view-orders':
+        navigate('/admin/orders');
+        break;
+      case 'detailed-reports':
+        // Pour l'instant, on peut naviguer vers les paramètres ou créer une page dédiée plus tard
+        navigate('/admin/settings');
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <div className="flex min-h-screen bg-gray-50">
       <AdminSidebar />
@@ -83,7 +106,7 @@ const AdminDashboard = () => {
                   9
                 </Badge>
                 <span className="text-sm text-gray-600">Bienvenue, <span className="font-medium">Admin</span></span>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => navigate('/')}>
                   Retour à l'accueil
                 </Button>
               </div>
@@ -184,19 +207,34 @@ const AdminDashboard = () => {
                 <CardTitle>Actions rapides</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <Button className="w-full justify-start bg-delivery-orange hover:bg-delivery-orange-hover">
+                <Button 
+                  className="w-full justify-start bg-delivery-orange hover:bg-delivery-orange-hover"
+                  onClick={() => handleQuickAction('add-restaurant')}
+                >
                   <Utensils className="h-4 w-4 mr-2" />
                   Ajouter un restaurant
                 </Button>
-                <Button variant="outline" className="w-full justify-start">
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start"
+                  onClick={() => handleQuickAction('manage-users')}
+                >
                   <Users className="h-4 w-4 mr-2" />
                   Gérer les utilisateurs
                 </Button>
-                <Button variant="outline" className="w-full justify-start">
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start"
+                  onClick={() => handleQuickAction('view-orders')}
+                >
                   <Package className="h-4 w-4 mr-2" />
                   Voir toutes les commandes
                 </Button>
-                <Button variant="outline" className="w-full justify-start">
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start"
+                  onClick={() => handleQuickAction('detailed-reports')}
+                >
                   <TrendingUp className="h-4 w-4 mr-2" />
                   Rapports détaillés
                 </Button>
