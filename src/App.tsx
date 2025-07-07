@@ -13,6 +13,14 @@ import Profile from "./pages/Profile";
 import RestaurantDetail from "./pages/RestaurantDetail";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminRestaurants from "./pages/AdminRestaurants";
+import AdminCategories from "./pages/AdminCategories";
+import AdminAds from "./pages/AdminAds";
+import AdminClients from "./pages/AdminClients";
+import AdminDelivery from "./pages/AdminDelivery";
+import AdminOrders from "./pages/AdminOrders";
+import AdminSupport from "./pages/AdminSupport";
+import AdminPlanning from "./pages/AdminPlanning";
+import AdminSettings from "./pages/AdminSettings";
 import RestaurantDashboard from "./pages/RestaurantDashboard";
 import NotFound from "./pages/NotFound";
 
