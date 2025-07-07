@@ -1,15 +1,17 @@
 
 import React, { useState } from 'react';
-import { Search, MapPin, Star, Clock, ChefHat, Utensils, Pizza, Coffee } from 'lucide-react';
+import { Search, MapPin, Star, Clock, ChefHat, Utensils, Pizza, Coffee, User, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const Index = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [location, setLocation] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const navigate = useNavigate();
 
   const categories = [
     { name: 'Pizza', icon: Pizza, color: 'bg-red-100 text-red-600' },
@@ -25,7 +27,7 @@ const Index = () => {
       category: 'Italien',
       rating: 4.5,
       deliveryTime: '25-35 min',
-      deliveryFee: '2.50€',
+      deliveryFee: '1250 FCFA',
       image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png',
       isPartner: true
     },
@@ -35,7 +37,7 @@ const Index = () => {
       category: 'Japonais',
       rating: 4.3,
       deliveryTime: '30-40 min',
-      deliveryFee: '3.00€',
+      deliveryFee: '1500 FCFA',
       image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png',
       isPartner: false
     },
@@ -45,17 +47,35 @@ const Index = () => {
       category: 'Fast Food',
       rating: 4.2,
       deliveryTime: '20-30 min',
-      deliveryFee: '2.00€',
+      deliveryFee: '1000 FCFA',
       image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png',
       isPartner: true
     },
   ];
 
   const popularDishes = [
-    { name: 'Pizza Margherita', restaurant: 'Chez Mario', price: '12.90€' },
-    { name: 'Sushi Saumon', restaurant: 'Sushi Express', price: '15.50€' },
-    { name: 'Burger Classic', restaurant: 'Burger House', price: '9.90€' },
+    { name: 'Pizza Margherita', restaurant: 'Chez Mario', price: '6450 FCFA' },
+    { name: 'Sushi Saumon', restaurant: 'Sushi Express', price: '7750 FCFA' },
+    { name: 'Burger Classic', restaurant: 'Burger House', price: '4950 FCFA' },
   ];
+
+  const handleCategoryClick = (categoryName: string) => {
+    setSelectedCategory(categoryName);
+    console.log(`Catégorie sélectionnée: ${categoryName}`);
+  };
+
+  const handleRestaurantClick = (restaurantId: number) => {
+    console.log(`Restaurant sélectionné: ${restaurantId}`);
+    navigate(`/restaurant/${restaurantId}`);
+  };
+
+  const handleDishClick = (dishName: string) => {
+    console.log(`Plat sélectionné: ${dishName}`);
+  };
+
+  const handleSearch = () => {
+    console.log(`Recherche: ${searchQuery} à ${location}`);
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -64,16 +84,32 @@ const Index = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <h1 className="text-2xl font-bold text-delivery-orange">FoodDelivery</h1>
+              <Link to="/" className="text-2xl font-bold text-delivery-orange">
+                FoodDelivery
+              </Link>
             </div>
             <nav className="hidden md:flex space-x-8">
-              <Link to="/" className="text-gray-700 hover:text-delivery-orange">Accueil</Link>
-              <Link to="/restaurants" className="text-gray-700 hover:text-delivery-orange">Restaurants</Link>
-              <Link to="/admin" className="text-gray-700 hover:text-delivery-orange">Administration</Link>
+              <Link to="/" className="text-gray-700 hover:text-delivery-orange">
+                Accueil
+              </Link>
+              <Link to="/restaurants" className="text-gray-700 hover:text-delivery-orange">
+                Restaurants
+              </Link>
+              <Link to="/admin" className="text-gray-700 hover:text-delivery-orange">
+                Administration
+              </Link>
+              <Link to="/cart" className="text-gray-700 hover:text-delivery-orange flex items-center">
+                <ShoppingCart className="h-4 w-4 mr-1" />
+                Panier
+              </Link>
             </nav>
             <div className="flex items-center space-x-4">
               <Button variant="outline">Connexion</Button>
               <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">S'inscrire</Button>
+              <Button variant="outline" className="flex items-center">
+                <User className="h-4 w-4 mr-1" />
+                Profil
+              </Button>
             </div>
           </div>
         </div>
@@ -112,7 +148,10 @@ const Index = () => {
                   className="border-0 focus:ring-0 px-2"
                 />
               </div>
-              <Button className="bg-delivery-orange hover:bg-delivery-orange-hover rounded-full px-8">
+              <Button 
+                className="bg-delivery-orange hover:bg-delivery-orange-hover rounded-full px-8"
+                onClick={handleSearch}
+              >
                 Rechercher
               </Button>
             </div>
@@ -126,7 +165,13 @@ const Index = () => {
           <h2 className="text-2xl font-bold text-center mb-12">Explorer par catégorie</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {categories.map((category) => (
-              <Card key={category.name} className="cursor-pointer hover:shadow-lg transition-shadow">
+              <Card 
+                key={category.name} 
+                className={`cursor-pointer hover:shadow-lg transition-shadow ${
+                  selectedCategory === category.name ? 'ring-2 ring-delivery-orange' : ''
+                }`}
+                onClick={() => handleCategoryClick(category.name)}
+              >
                 <CardContent className="p-6 text-center">
                   <div className={`w-16 h-16 ${category.color} rounded-full flex items-center justify-center mx-auto mb-4`}>
                     <category.icon className="h-8 w-8" />
@@ -145,7 +190,11 @@ const Index = () => {
           <h2 className="text-2xl font-bold mb-12">Restaurants en vedette</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {restaurants.map((restaurant) => (
-              <Card key={restaurant.id} className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer">
+              <Card 
+                key={restaurant.id} 
+                className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer"
+                onClick={() => handleRestaurantClick(restaurant.id)}
+              >
                 <div className="h-48 bg-gray-200 relative">
                   <img 
                     src={restaurant.image} 
@@ -187,7 +236,11 @@ const Index = () => {
           <h2 className="text-2xl font-bold mb-12">Plats populaires</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {popularDishes.map((dish, index) => (
-              <Card key={index} className="p-6 hover:shadow-lg transition-shadow cursor-pointer">
+              <Card 
+                key={index} 
+                className="p-6 hover:shadow-lg transition-shadow cursor-pointer"
+                onClick={() => handleDishClick(dish.name)}
+              >
                 <h3 className="font-bold text-lg mb-2">{dish.name}</h3>
                 <p className="text-gray-600 mb-2">{dish.restaurant}</p>
                 <p className="text-delivery-orange font-bold">{dish.price}</p>
