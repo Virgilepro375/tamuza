@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, User, Lock, Eye, EyeOff } from 'lucide-react';
@@ -33,21 +32,15 @@ const Login = () => {
       const { error } = await signIn(username, password);
       
       if (error) {
-        // Handle specific error cases
-        if (error.message === 'Email not confirmed') {
-          if (username === 'admin') {
-            toast({
-              title: "Admin - Email non confirmé",
-              description: "L'utilisateur admin a été créé mais l'email n'est pas encore confirmé. Veuillez désactiver la confirmation d'email dans les paramètres Supabase pour le développement.",
-              variant: "destructive"
-            });
-          } else {
-            toast({
-              title: "Email non confirmé",
-              description: "Veuillez vérifier votre email et cliquer sur le lien de confirmation",
-              variant: "destructive"
-            });
-          }
+        console.log('Login error:', error);
+        
+        // Pour l'admin, donner des instructions spécifiques
+        if (username === 'admin' && error.message === 'Email not confirmed') {
+          toast({
+            title: "Problème avec l'admin",
+            description: "L'utilisateur admin a un problème de confirmation. Veuillez actualiser la page et réessayer, ou contactez le support.",
+            variant: "destructive"
+          });
         } else {
           toast({
             title: "Erreur de connexion",
