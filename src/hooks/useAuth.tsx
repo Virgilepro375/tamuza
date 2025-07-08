@@ -2,6 +2,7 @@
 import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { initializeAdminUser } from '@/services/adminInit';
 
 interface AuthContextType {
   user: User | null;
@@ -36,6 +37,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setUser(session?.user ?? null);
       setLoading(false);
     });
+
+    // Initialize admin user on app startup
+    initializeAdminUser().catch(console.error);
 
     return () => subscription.unsubscribe();
   }, []);
