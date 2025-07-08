@@ -3,19 +3,24 @@ import { supabase } from '@/integrations/supabase/client';
 
 export const initializeAdminUser = async (): Promise<void> => {
   try {
-    // Check if admin user already exists by trying to get their profile
-    const { data: adminProfile } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('username', 'admin')
-      .eq('role', 'admin')
-      .single();
+    // Check if admin user already exists by trying to sign in
+    const { data: existingSession } = await supabase.auth.signInWithPassword({
+      email: 'admin@fooddelivery.com',
+      password: 'admin123',
+    });
 
-    if (adminProfile) {
+    if (existingSession.user) {
       console.log('Admin user already exists');
+      // Sign out immediately after checking
+      await supabase.auth.signOut();
       return;
     }
+  } catch (error) {
+    // If sign in fails, the user doesn't exist, so we'll create it
+    console.log('Admin user does not exist, creating...');
+  }
 
+  try {
     // Create admin user using Supabase Auth API
     const { data, error } = await supabase.auth.signUp({
       email: 'admin@fooddelivery.com',
