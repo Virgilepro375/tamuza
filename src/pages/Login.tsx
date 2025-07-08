@@ -33,11 +33,28 @@ const Login = () => {
       const { error } = await signIn(username, password);
       
       if (error) {
-        toast({
-          title: "Erreur de connexion",
-          description: error.message || "Nom d'utilisateur ou mot de passe incorrect",
-          variant: "destructive"
-        });
+        // Handle specific error cases
+        if (error.message === 'Email not confirmed') {
+          if (username === 'admin') {
+            toast({
+              title: "Admin - Email non confirmé",
+              description: "L'utilisateur admin a été créé mais l'email n'est pas encore confirmé. Veuillez désactiver la confirmation d'email dans les paramètres Supabase pour le développement.",
+              variant: "destructive"
+            });
+          } else {
+            toast({
+              title: "Email non confirmé",
+              description: "Veuillez vérifier votre email et cliquer sur le lien de confirmation",
+              variant: "destructive"
+            });
+          }
+        } else {
+          toast({
+            title: "Erreur de connexion",
+            description: error.message || "Nom d'utilisateur ou mot de passe incorrect",
+            variant: "destructive"
+          });
+        }
       } else {
         toast({
           title: "Connexion réussie",
@@ -72,6 +89,9 @@ const Login = () => {
           <p className="text-gray-600 text-center">
             Connectez-vous à votre compte FoodDelivery
           </p>
+          <div className="text-sm text-gray-500 text-center mt-2">
+            Pour tester: admin / admin123
+          </div>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">

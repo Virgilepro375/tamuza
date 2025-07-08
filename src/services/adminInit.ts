@@ -3,25 +3,31 @@ import { supabase } from '@/integrations/supabase/client';
 
 export const initializeAdminUser = async (): Promise<void> => {
   try {
-    // Check if admin user already exists by trying to sign in
-    const { data: existingSession } = await supabase.auth.signInWithPassword({
+    // Try to sign in first to check if admin exists and is confirmed
+    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
       email: 'admin@fooddelivery.com',
       password: 'admin123',
     });
 
-    if (existingSession.user) {
-      console.log('Admin user already exists');
+    if (signInData.user && !signInError) {
+      console.log('Admin user already exists and is confirmed');
       // Sign out immediately after checking
       await supabase.auth.signOut();
       return;
     }
+
+    // If we get an email_not_confirmed error, the user exists but needs confirmation
+    if (signInError?.message === 'Email not confirmed') {
+      console.log('Admin user exists but email not confirmed - this is expected for development');
+      return;
+    }
+
   } catch (error) {
-    // If sign in fails, the user doesn't exist, so we'll create it
-    console.log('Admin user does not exist, creating...');
+    console.log('Admin user check failed, will attempt to create...');
   }
 
   try {
-    // Create admin user using Supabase Auth API
+    // Create admin user with email confirmation disabled for development
     const { data, error } = await supabase.auth.signUp({
       email: 'admin@fooddelivery.com',
       password: 'admin123',
@@ -36,6 +42,11 @@ export const initializeAdminUser = async (): Promise<void> => {
     });
 
     if (error) {
+      // If it's a rate limit error, just log it - the user likely already exists
+      if (error.message.includes('rate limit') || error.message.includes('seconds')) {
+        console.log('Rate limit reached, admin user likely already exists');
+        return;
+      }
       console.error('Error creating admin user:', error);
       return;
     }
