@@ -1,20 +1,58 @@
 
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, User, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
 
 const Login = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const { signIn, user } = useAuth();
+  const { toast } = useToast();
+  const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Rediriger si déjà connecté
+  useEffect(() => {
+    if (user) {
+      navigate('/');
+    }
+  }, [user, navigate]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Tentative de connexion:', { username, password });
-    // Ici on ajouterait la logique d'authentification
+    setLoading(true);
+
+    try {
+      const { error } = await signIn(username, password);
+      
+      if (error) {
+        toast({
+          title: "Erreur de connexion",
+          description: error.message || "Nom d'utilisateur ou mot de passe incorrect",
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Connexion réussie",
+          description: "Vous êtes maintenant connecté"
+        });
+        navigate('/');
+      }
+    } catch (error) {
+      toast({
+        title: "Erreur",
+        description: "Une erreur est survenue lors de la connexion",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -48,6 +86,7 @@ const Login = () => {
                   onChange={(e) => setUsername(e.target.value)}
                   className="pl-10"
                   required
+                  disabled={loading}
                 />
               </div>
             </div>
@@ -63,11 +102,16 @@ const Login = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-10"
                   required
+                  disabled={loading}
                 />
               </div>
             </div>
-            <Button type="submit" className="w-full bg-delivery-orange hover:bg-delivery-orange-hover">
-              Se connecter
+            <Button 
+              type="submit" 
+              className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
+              disabled={loading}
+            >
+              {loading ? 'Connexion...' : 'Se connecter'}
             </Button>
           </form>
           <div className="mt-4 text-center">

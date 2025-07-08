@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ShoppingCart, Plus, Minus, Trash2, MapPin, CreditCard } from 'lucide-react';
@@ -9,6 +8,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
+import Navbar from '@/components/Navbar';
 
 interface CartItem {
   id: number;
@@ -22,6 +23,7 @@ interface CartItem {
 const Cart = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { user } = useAuth();
   const [cartItems, setCartItems] = useState<CartItem[]>([
     {
       id: 1,
@@ -78,6 +80,17 @@ const Cart = () => {
   };
 
   const processOrder = () => {
+    // Vérifier si l'utilisateur est connecté
+    if (!user) {
+      toast({
+        title: "Connexion requise",
+        description: "Vous devez être connecté pour passer une commande",
+        variant: "destructive"
+      });
+      navigate('/login');
+      return;
+    }
+
     if (!deliveryInfo.address || !deliveryInfo.phone) {
       toast({
         title: "Informations manquantes",
@@ -93,7 +106,6 @@ const Cart = () => {
       description: "Votre commande a été envoyée au restaurant",
     });
 
-    // Redirection vers une page de confirmation (à créer)
     setTimeout(() => {
       navigate('/order-confirmation');
     }, 2000);
@@ -102,6 +114,7 @@ const Cart = () => {
   if (cartItems.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50">
+        <Navbar />
         <div className="max-w-4xl mx-auto px-4 py-8">
           <div className="flex items-center mb-6">
             <Link to="/">
@@ -126,7 +139,7 @@ const Cart = () => {
                 <p className="text-gray-600 mb-4">
                   Vous n'avez encore rien ajouté à votre panier
                 </p>
-                <Link to="/">
+                <Link to="/restaurants">
                   <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
                     Découvrir les restaurants
                   </Button>
@@ -141,6 +154,7 @@ const Cart = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Navbar />
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="flex items-center mb-6">
           <Link to="/">
@@ -314,12 +328,26 @@ const Cart = () => {
                   </Badge>
                 </div>
 
+                {!user && (
+                  <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                    <p className="text-sm text-yellow-800 mb-2">
+                      Vous devez être connecté pour passer une commande
+                    </p>
+                    <Link to="/login">
+                      <Button size="sm" variant="outline">
+                        Se connecter
+                      </Button>
+                    </Link>
+                  </div>
+                )}
+
                 <Button
                   onClick={processOrder}
                   className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
                   size="lg"
+                  disabled={!user}
                 >
-                  Confirmer la commande
+                  {user ? 'Confirmer la commande' : 'Connexion requise'}
                 </Button>
               </CardContent>
             </Card>
