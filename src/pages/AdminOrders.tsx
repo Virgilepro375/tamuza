@@ -5,19 +5,40 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
 import {
   ShoppingCart,
   Search,
   Eye,
   Clock,
   MapPin,
-  User
+  User,
+  Filter
 } from 'lucide-react';
+
+interface Order {
+  id: number;
+  customer: string;
+  restaurant: string;
+  total: string;
+  status: 'pending' | 'preparing' | 'delivering' | 'delivered' | 'cancelled';
+  address: string;
+  time: string;
+  items: number;
+  phone?: string;
+  details?: string;
+}
 
 const AdminOrders = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [isViewingOrder, setIsViewingOrder] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const { toast } = useToast();
 
-  const orders = [
+  const [orders, setOrders] = useState<Order[]>([
     { 
       id: 1, 
       customer: 'Jean Dupont',
@@ -26,7 +47,9 @@ const AdminOrders = () => {
       status: 'pending',
       address: '123 Rue de Cocody',
       time: '12:30',
-      items: 2
+      items: 2,
+      phone: '+225 07 12 34 56 78',
+      details: '1x Pizza Margherita, 1x Coca Cola'
     },
     { 
       id: 2, 
@@ -36,7 +59,9 @@ const AdminOrders = () => {
       status: 'preparing',
       address: '456 Avenue du Plateau',
       time: '12:15',
-      items: 1
+      items: 1,
+      phone: '+225 05 98 76 54 32',
+      details: '1x Big Mac Menu'
     },
     { 
       id: 3, 
@@ -46,7 +71,9 @@ const AdminOrders = () => {
       status: 'delivering',
       address: '789 Boulevard de Marcory',
       time: '11:45',
-      items: 3
+      items: 3,
+      phone: '+225 01 11 22 33 44',
+      details: '2x Plateau Sushi, 1x Soupe Miso'
     },
     { 
       id: 4, 
@@ -56,14 +83,19 @@ const AdminOrders = () => {
       status: 'delivered',
       address: '321 Rue de Treichville',
       time: '11:30',
-      items: 2
+      items: 2,
+      phone: '+225 07 55 44 33 22',
+      details: '1x Poulet Braisé, 1x Attiéké'
     },
-  ];
+  ]);
 
-  const filteredOrders = orders.filter(order =>
-    order.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    order.restaurant.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredOrders = orders.filter(order => {
+    const matchesSearch = order.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         order.restaurant.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         order.id.toString().includes(searchTerm);
+    const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -71,6 +103,7 @@ const AdminOrders = () => {
       case 'preparing': return 'default';
       case 'delivering': return 'destructive';
       case 'delivered': return 'outline';
+      case 'cancelled': return 'destructive';
       default: return 'secondary';
     }
   };
@@ -81,8 +114,35 @@ const AdminOrders = () => {
       case 'preparing': return 'En préparation';
       case 'delivering': return 'En livraison';
       case 'delivered': return 'Livrée';
+      case 'cancelled': return 'Annulée';
       default: return status;
     }
+  };
+
+  const handleViewOrder = (order: Order) => {
+    setSelectedOrder(order);
+    setIsViewingOrder(true);
+  };
+
+  const handleUpdateOrderStatus = (orderId: number, newStatus: string) => {
+    const updatedOrders = orders.map(order =>
+      order.id === orderId 
+        ? { ...order, status: newStatus as Order['status'] }
+        : order
+    );
+    setOrders(updatedOrders);
+    
+    toast({
+      title: "Succès",
+      description: `Statut de la commande mis à jour: ${getStatusText(newStatus)}`,
+    });
+  };
+
+  const exportOrders = () => {
+    toast({
+      title: "Export en cours",
+      description: "Les données des commandes sont en cours d'export",
+    });
   };
 
   return (
@@ -95,11 +155,8 @@ const AdminOrders = () => {
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-bold text-gray-900">Gestion des commandes</h1>
               <div className="flex space-x-2">
-                <Button variant="outline">
+                <Button variant="outline" onClick={exportOrders}>
                   Exporter
-                </Button>
-                <Button variant="outline">
-                  Filtrer
                 </Button>
               </div>
             </div>
@@ -107,7 +164,7 @@ const AdminOrders = () => {
         </header>
 
         <main className="p-6">
-          <div className="mb-6">
+          <div className="mb-6 flex space-x-4">
             <div className="relative max-w-md">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
@@ -117,6 +174,20 @@ const AdminOrders = () => {
                 className="pl-10"
               />
             </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-48">
+                <Filter className="h-4 w-4 mr-2" />
+                <SelectValue placeholder="Filtrer par statut" />
+              </SelectTrigger>
+              <SelectContent className="bg-white">
+                <SelectItem value="all">Tous les statuts</SelectItem>
+                <SelectItem value="pending">En attente</SelectItem>
+                <SelectItem value="preparing">En préparation</SelectItem>
+                <SelectItem value="delivering">En livraison</SelectItem>
+                <SelectItem value="delivered">Livrées</SelectItem>
+                <SelectItem value="cancelled">Annulées</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <Card>
@@ -157,10 +228,26 @@ const AdminOrders = () => {
                         <p className="text-sm font-medium">{order.total}</p>
                         <p className="text-xs text-gray-600">{order.items} article(s)</p>
                       </div>
-                      <Badge variant={getStatusColor(order.status)}>
-                        {getStatusText(order.status)}
-                      </Badge>
-                      <Button variant="ghost" size="sm">
+                      <Select 
+                        value={order.status} 
+                        onValueChange={(value) => handleUpdateOrderStatus(order.id, value)}
+                      >
+                        <SelectTrigger className="w-32">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-white">
+                          <SelectItem value="pending">En attente</SelectItem>
+                          <SelectItem value="preparing">En préparation</SelectItem>
+                          <SelectItem value="delivering">En livraison</SelectItem>
+                          <SelectItem value="delivered">Livrée</SelectItem>
+                          <SelectItem value="cancelled">Annulée</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => handleViewOrder(order)}
+                      >
                         <Eye className="h-4 w-4" />
                       </Button>
                     </div>
@@ -171,6 +258,68 @@ const AdminOrders = () => {
           </Card>
         </main>
       </div>
+
+      {/* Dialog pour voir les détails */}
+      <Dialog open={isViewingOrder} onOpenChange={setIsViewingOrder}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Détails de la commande</DialogTitle>
+          </DialogHeader>
+          {selectedOrder && (
+            <div className="space-y-4">
+              <div className="text-center">
+                <div className="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto">
+                  <ShoppingCart className="h-8 w-8 text-green-600" />
+                </div>
+                <h3 className="font-semibold mt-2">Commande #{selectedOrder.id}</h3>
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Client</label>
+                  <p className="font-semibold">{selectedOrder.customer}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Téléphone</label>
+                  <p>{selectedOrder.phone}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Restaurant</label>
+                  <p>{selectedOrder.restaurant}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Adresse de livraison</label>
+                  <p>{selectedOrder.address}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Heure de commande</label>
+                  <p>{selectedOrder.time}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Détails</label>
+                  <p>{selectedOrder.details}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Total</label>
+                  <p className="font-semibold text-lg">{selectedOrder.total}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Statut</label>
+                  <div className="mt-1">
+                    <Badge variant={getStatusColor(selectedOrder.status)}>
+                      {getStatusText(selectedOrder.status)}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <Button onClick={() => setIsViewingOrder(false)}>
+                  Fermer
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
