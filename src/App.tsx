@@ -24,6 +24,7 @@ import AdminPlanning from "./pages/AdminPlanning";
 import AdminSettings from "./pages/AdminSettings";
 import RestaurantDashboard from "./pages/RestaurantDashboard";
 import OrderConfirmation from "./pages/OrderConfirmation";
+import OrderTracking from "./pages/OrderTracking";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -44,6 +45,7 @@ const App = () => (
             <Route path="/register" element={<Register />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/order-confirmation" element={<OrderConfirmation />} />
+            <Route path="/order-tracking/:orderId" element={<OrderTracking />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/restaurants" element={<AdminRestaurants />} />
             <Route path="/admin/categories" element={<AdminCategories />} />
