@@ -1,6 +1,8 @@
 
 import React, { useState } from 'react';
 import { AdminSidebar } from '@/components/AdminSidebar';
+import { RestaurantForm } from '@/components/RestaurantForm';
+import { RestaurantFilters } from '@/components/RestaurantFilters';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,8 +10,6 @@ import { Badge } from '@/components/ui/badge';
 import { 
   Plus, 
   Search, 
-  Filter, 
-  MoreHorizontal, 
   Star, 
   MapPin, 
   Clock,
@@ -23,11 +23,25 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 const AdminRestaurants = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [showEditForm, setShowEditForm] = useState(false);
+  const [showDetailsDialog, setShowDetailsDialog] = useState(false);
+  const [selectedRestaurant, setSelectedRestaurant] = useState<any>(null);
+  const [filters, setFilters] = useState({
+    categories: [] as string[],
+    status: [] as string[]
+  });
 
-  const restaurants = [
+  const [restaurants, setRestaurants] = useState([
     {
       id: 1,
       name: 'Chez Mario',
@@ -38,7 +52,9 @@ const AdminRestaurants = () => {
       revenue: '2,450€',
       status: 'active',
       deliveryTime: '25-35 min',
-      image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'
+      image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png',
+      username: 'mario_resto',
+      password: '••••••••'
     },
     {
       id: 2,
@@ -50,7 +66,9 @@ const AdminRestaurants = () => {
       revenue: '1,890€',
       status: 'active',
       deliveryTime: '30-40 min',
-      image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'
+      image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png',
+      username: 'sushi_express',
+      password: '••••••••'
     },
     {
       id: 3,
@@ -62,9 +80,11 @@ const AdminRestaurants = () => {
       revenue: '3,120€',
       status: 'pending',
       deliveryTime: '20-30 min',
-      image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'
+      image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png',
+      username: 'burger_house',
+      password: '••••••••'
     }
-  ];
+  ]);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -79,6 +99,58 @@ const AdminRestaurants = () => {
     }
   };
 
+  const filteredRestaurants = restaurants.filter(restaurant => {
+    const matchesSearch = restaurant.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         restaurant.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         restaurant.address.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    const matchesCategory = filters.categories.length === 0 || 
+                           filters.categories.includes(restaurant.category);
+    
+    const matchesStatus = filters.status.length === 0 || 
+                         filters.status.includes(restaurant.status);
+
+    return matchesSearch && matchesCategory && matchesStatus;
+  });
+
+  const handleAddRestaurant = (data: any) => {
+    const newRestaurant = {
+      id: restaurants.length + 1,
+      ...data,
+      rating: 0,
+      orders: 0,
+      revenue: '0€',
+      deliveryTime: '30-40 min',
+      status: 'pending'
+    };
+    setRestaurants([...restaurants, newRestaurant]);
+    console.log('Nouveau restaurant ajouté:', newRestaurant);
+  };
+
+  const handleEditRestaurant = (data: any) => {
+    setRestaurants(restaurants.map(r => 
+      r.id === selectedRestaurant.id ? { ...r, ...data } : r
+    ));
+    console.log('Restaurant modifié:', data);
+  };
+
+  const handleDeleteRestaurant = (id: number) => {
+    if (window.confirm('Êtes-vous sûr de vouloir supprimer ce restaurant ?')) {
+      setRestaurants(restaurants.filter(r => r.id !== id));
+      console.log('Restaurant supprimé:', id);
+    }
+  };
+
+  const handleViewDetails = (restaurant: any) => {
+    setSelectedRestaurant(restaurant);
+    setShowDetailsDialog(true);
+  };
+
+  const handleEditClick = (restaurant: any) => {
+    setSelectedRestaurant(restaurant);
+    setShowEditForm(true);
+  };
+
   return (
     <div className="flex min-h-screen bg-gray-50">
       <AdminSidebar />
@@ -89,7 +161,10 @@ const AdminRestaurants = () => {
           <div className="px-6 py-4">
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-bold text-gray-900">Restaurants</h1>
-              <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
+              <Button 
+                className="bg-delivery-orange hover:bg-delivery-orange-hover"
+                onClick={() => setShowAddForm(true)}
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Ajouter un restaurant
               </Button>
@@ -114,10 +189,7 @@ const AdminRestaurants = () => {
                     />
                   </div>
                 </div>
-                <Button variant="outline">
-                  <Filter className="h-4 w-4 mr-2" />
-                  Filtres
-                </Button>
+                <RestaurantFilters onFiltersChange={setFilters} />
               </div>
             </CardContent>
           </Card>
@@ -127,7 +199,7 @@ const AdminRestaurants = () => {
             <Card>
               <CardContent className="p-4">
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-gray-900">{restaurants.length}</p>
+                  <p className="text-2xl font-bold text-gray-900">{filteredRestaurants.length}</p>
                   <p className="text-sm text-gray-600">Total restaurants</p>
                 </div>
               </CardContent>
@@ -136,7 +208,7 @@ const AdminRestaurants = () => {
               <CardContent className="p-4">
                 <div className="text-center">
                   <p className="text-2xl font-bold text-green-600">
-                    {restaurants.filter(r => r.status === 'active').length}
+                    {filteredRestaurants.filter(r => r.status === 'active').length}
                   </p>
                   <p className="text-sm text-gray-600">Actifs</p>
                 </div>
@@ -146,7 +218,7 @@ const AdminRestaurants = () => {
               <CardContent className="p-4">
                 <div className="text-center">
                   <p className="text-2xl font-bold text-yellow-600">
-                    {restaurants.filter(r => r.status === 'pending').length}
+                    {filteredRestaurants.filter(r => r.status === 'pending').length}
                   </p>
                   <p className="text-sm text-gray-600">En attente</p>
                 </div>
@@ -169,7 +241,7 @@ const AdminRestaurants = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {restaurants.map((restaurant) => (
+                {filteredRestaurants.map((restaurant) => (
                   <div key={restaurant.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-4">
@@ -222,19 +294,22 @@ const AdminRestaurants = () => {
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="sm">
-                              <MoreHorizontal className="h-4 w-4" />
+                              •••
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="bg-white border shadow-lg">
-                            <DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleViewDetails(restaurant)}>
                               <Eye className="h-4 w-4 mr-2" />
                               Voir détails
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleEditClick(restaurant)}>
                               <Edit className="h-4 w-4 mr-2" />
                               Modifier
                             </DropdownMenuItem>
-                            <DropdownMenuItem className="text-red-600">
+                            <DropdownMenuItem 
+                              className="text-red-600"
+                              onClick={() => handleDeleteRestaurant(restaurant.id)}
+                            >
                               <Trash2 className="h-4 w-4 mr-2" />
                               Supprimer
                             </DropdownMenuItem>
@@ -244,11 +319,87 @@ const AdminRestaurants = () => {
                     </div>
                   </div>
                 ))}
+                {filteredRestaurants.length === 0 && (
+                  <div className="text-center py-8 text-gray-500">
+                    Aucun restaurant trouvé avec les filtres sélectionnés.
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
         </main>
       </div>
+
+      {/* Add Restaurant Dialog */}
+      <RestaurantForm
+        open={showAddForm}
+        onClose={() => setShowAddForm(false)}
+        onSubmit={handleAddRestaurant}
+      />
+
+      {/* Edit Restaurant Dialog */}
+      <RestaurantForm
+        open={showEditForm}
+        onClose={() => setShowEditForm(false)}
+        onSubmit={handleEditRestaurant}
+        restaurant={selectedRestaurant}
+        isEditing={true}
+      />
+
+      {/* Restaurant Details Dialog */}
+      <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Détails du restaurant</DialogTitle>
+          </DialogHeader>
+          {selectedRestaurant && (
+            <div className="space-y-4">
+              <div className="flex items-center space-x-4">
+                <img
+                  src={selectedRestaurant.image}
+                  alt={selectedRestaurant.name}
+                  className="w-20 h-20 rounded-lg object-cover"
+                />
+                <div>
+                  <h3 className="text-lg font-semibold">{selectedRestaurant.name}</h3>
+                  <p className="text-gray-600">{selectedRestaurant.category}</p>
+                  {getStatusBadge(selectedRestaurant.status)}
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <label className="font-medium text-gray-700">Adresse:</label>
+                  <p className="text-gray-600">{selectedRestaurant.address}</p>
+                </div>
+                <div>
+                  <label className="font-medium text-gray-700">Nom d'utilisateur:</label>
+                  <p className="text-gray-600">{selectedRestaurant.username}</p>
+                </div>
+                <div>
+                  <label className="font-medium text-gray-700">Note:</label>
+                  <p className="text-gray-600 flex items-center">
+                    <Star className="h-4 w-4 text-yellow-400 fill-current mr-1" />
+                    {selectedRestaurant.rating}
+                  </p>
+                </div>
+                <div>
+                  <label className="font-medium text-gray-700">Temps de livraison:</label>
+                  <p className="text-gray-600">{selectedRestaurant.deliveryTime}</p>
+                </div>
+                <div>
+                  <label className="font-medium text-gray-700">Commandes:</label>
+                  <p className="text-gray-600">{selectedRestaurant.orders}</p>
+                </div>
+                <div>
+                  <label className="font-medium text-gray-700">Revenus:</label>
+                  <p className="text-green-600 font-medium">{selectedRestaurant.revenue}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
