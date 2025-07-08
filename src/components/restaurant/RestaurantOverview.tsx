@@ -3,20 +3,20 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, BarChart, Bar } from 'recharts';
-import { TrendingUp, Euro, ShoppingCart, Users, Star } from 'lucide-react';
+import { TrendingUp, DollarSign, ShoppingCart, Users, Star } from 'lucide-react';
 
 const stats = [
   {
     title: 'Chiffre d\'affaires total',
-    value: '15 450 €',
+    value: '15 450 000 FCFA',
     change: '+12%',
     color: 'text-green-600',
     bgColor: 'bg-green-100',
-    icon: Euro
+    icon: DollarSign
   },
   {
     title: 'Revenus du jour',
-    value: '890 €',
+    value: '890 000 FCFA',
     subtitle: '23 commandes',
     color: 'text-blue-600',
     bgColor: 'bg-blue-100',
@@ -32,11 +32,11 @@ const stats = [
   },
   {
     title: 'Panier moyen',
-    value: '24.50 €',
+    value: '24 500 FCFA',
     change: '+5%',
     color: 'text-purple-600',
     bgColor: 'bg-purple-100',
-    icon: Euro
+    icon: DollarSign
   },
   {
     title: 'Clients actifs',
