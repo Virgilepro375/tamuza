@@ -42,32 +42,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signIn = async (username: string, password: string) => {
     try {
-      // Dans Supabase, nous devons utiliser l'email pour la connexion
-      // Nous allons d'abord chercher l'email basé sur le nom d'utilisateur
-      const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('username', username)
-        .single();
-
-      if (profileError || !profile) {
-        return { error: { message: 'Nom d\'utilisateur ou mot de passe incorrect' } };
-      }
-
-      // Récupérer l'email de l'utilisateur depuis auth.users
-      const { data: authUser, error: authError } = await supabase.auth.admin.getUserById(profile.id);
-      
-      if (authError || !authUser.user?.email) {
-        // Fallback: essayer avec le nom d'utilisateur comme email
+      // Pour l'admin, on utilise l'email directement
+      if (username === 'admin') {
         const { error } = await supabase.auth.signInWithPassword({
-          email: `${username}@fooddelivery.local`,
+          email: 'admin@fooddelivery.com',
           password,
         });
         return { error };
       }
 
+      // Pour les autres utilisateurs, on utilise l'email généré
       const { error } = await supabase.auth.signInWithPassword({
-        email: authUser.user.email,
+        email: `${username}@fooddelivery.local`,
         password,
       });
 

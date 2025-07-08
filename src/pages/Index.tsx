@@ -42,20 +42,50 @@ const Index = () => {
   ];
 
   const categories = [
-    { name: "Pizza", icon: "🍕", count: 12 },
-    { name: "Burger", icon: "🍔", count: 8 },
-    { name: "Africain", icon: "🍲", count: 15 },
-    { name: "Asiatique", icon: "🍜", count: 7 },
-    { name: "Desserts", icon: "🍰", count: 9 },
-    { name: "Boissons", icon: "🥤", count: 20 }
+    { 
+      name: "Pizza", 
+      icon: "🍕", 
+      count: 12,
+      image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=150&h=150&fit=crop&crop=center"
+    },
+    { 
+      name: "Burger", 
+      icon: "🍔", 
+      count: 8,
+      image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=150&h=150&fit=crop&crop=center"
+    },
+    { 
+      name: "Africain", 
+      icon: "🍲", 
+      count: 15,
+      image: "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=150&h=150&fit=crop&crop=center"
+    },
+    { 
+      name: "Asiatique", 
+      icon: "🍜", 
+      count: 7,
+      image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=150&h=150&fit=crop&crop=center"
+    },
+    { 
+      name: "Desserts", 
+      icon: "🍰", 
+      count: 9,
+      image: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=150&h=150&fit=crop&crop=center"
+    },
+    { 
+      name: "Boissons", 
+      icon: "🥤", 
+      count: 20,
+      image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=150&h=150&fit=crop&crop=center"
+    }
   ];
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-delivery-orange to-delivery-orange-hover text-white py-16">
+      {/* Hero Section with gradient */}
+      <div className="hero-gradient text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h1 className="text-4xl font-bold mb-4">
@@ -93,13 +123,25 @@ const Index = () => {
         <h2 className="text-2xl font-bold text-gray-900 mb-8">Catégories populaires</h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           {categories.map((category, index) => (
-            <Card key={index} className="hover:shadow-md transition-shadow cursor-pointer">
-              <CardContent className="p-6 text-center">
-                <div className="text-3xl mb-2">{category.icon}</div>
-                <h3 className="font-semibold text-gray-900">{category.name}</h3>
-                <p className="text-sm text-gray-500">{category.count} restaurants</p>
-              </CardContent>
-            </Card>
+            <Link 
+              key={index} 
+              to={`/restaurants?category=${category.name.toLowerCase()}`}
+              className="block"
+            >
+              <Card className="hover:shadow-md transition-shadow cursor-pointer h-full">
+                <CardContent className="p-4 text-center">
+                  <div className="w-16 h-16 mx-auto mb-3 rounded-full overflow-hidden bg-gray-100">
+                    <img 
+                      src={category.image} 
+                      alt={category.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <h3 className="font-semibold text-gray-900 text-sm">{category.name}</h3>
+                  <p className="text-xs text-gray-500">{category.count} restaurants</p>
+                </CardContent>
+              </Card>
+            </Link>
           ))}
         </div>
       </div>
@@ -115,43 +157,45 @@ const Index = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {featuredRestaurants.map((restaurant) => (
-            <Card key={restaurant.id} className="hover:shadow-lg transition-shadow">
-              <div className="relative">
-                <img
-                  src={restaurant.image}
-                  alt={restaurant.name}
-                  className="w-full h-48 object-cover rounded-t-lg"
-                />
-                <Badge className="absolute top-2 right-2 bg-green-500">
-                  Ouvert
-                </Badge>
-              </div>
-              <CardHeader>
-                <div className="flex justify-between items-start">
-                  <div>
-                    <CardTitle className="text-lg">{restaurant.name}</CardTitle>
-                    <CardDescription className="flex items-center mt-1">
-                      <MapPin className="h-4 w-4 mr-1" />
-                      {restaurant.location}
-                    </CardDescription>
-                  </div>
-                  <div className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-1" />
-                    <span className="text-sm font-medium">{restaurant.rating}</span>
-                  </div>
+            <Link key={restaurant.id} to={`/restaurant/${restaurant.id}`}>
+              <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+                <div className="relative">
+                  <img
+                    src={restaurant.image}
+                    alt={restaurant.name}
+                    className="w-full h-48 object-cover rounded-t-lg"
+                  />
+                  <Badge className="absolute top-2 right-2 bg-green-500">
+                    Ouvert
+                  </Badge>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <div className="flex justify-between items-center text-sm text-gray-600 mb-4">
-                  <div className="flex items-center">
-                    <Clock className="h-4 w-4 mr-1" />
-                    {restaurant.deliveryTime}
+                <CardHeader>
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <CardTitle className="text-lg">{restaurant.name}</CardTitle>
+                      <CardDescription className="flex items-center mt-1">
+                        <MapPin className="h-4 w-4 mr-1" />
+                        {restaurant.location}
+                      </CardDescription>
+                    </div>
+                    <div className="flex items-center">
+                      <Star className="h-4 w-4 text-yellow-400 mr-1" />
+                      <span className="text-sm font-medium">{restaurant.rating}</span>
+                    </div>
                   </div>
-                  <div>Livraison: {restaurant.deliveryFee}</div>
-                </div>
-                <Badge variant="secondary">{restaurant.cuisine}</Badge>
-              </CardContent>
-            </Card>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex justify-between items-center text-sm text-gray-600 mb-4">
+                    <div className="flex items-center">
+                      <Clock className="h-4 w-4 mr-1" />
+                      {restaurant.deliveryTime}
+                    </div>
+                    <div>Livraison: {restaurant.deliveryFee}</div>
+                  </div>
+                  <Badge variant="secondary">{restaurant.cuisine}</Badge>
+                </CardContent>
+              </Card>
+            </Link>
           ))}
         </div>
       </div>
