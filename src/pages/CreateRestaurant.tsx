@@ -21,12 +21,13 @@ interface Category {
 
 const CreateRestaurant = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [activeSection, setActiveSection] = useState('basic');
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
   
   const [formData, setFormData] = useState({
+    // Restaurant data
     name: '',
     category_id: '',
     address: '',
@@ -37,6 +38,13 @@ const CreateRestaurant = () => {
     delivery_fee: '2.50',
     minimum_order: '15.00',
     delivery_time: '30',
+    
+    // Owner data
+    owner_username: '',
+    owner_password: '',
+    owner_first_name: '',
+    owner_last_name: '',
+    owner_phone: '',
   });
 
   useEffect(() => {
@@ -62,41 +70,83 @@ const CreateRestaurant = () => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  const generatePassword = () => {
+    const password = Math.random().toString(36).slice(-8);
+    setFormData(prev => ({ ...prev, owner_password: password }));
+    toast.success('Mot de passe généré automatiquement');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      toast.error('Vous devez être connecté pour créer un restaurant');
+    if (!user || profile?.user_type !== 'admin') {
+      toast.error('Seuls les administrateurs peuvent créer des restaurants');
+      return;
+    }
+
+    // Validation
+    const requiredFields = ['name', 'address', 'category_id', 'owner_username', 'owner_first_name', 'owner_last_name'];
+    const missingFields = requiredFields.filter(field => !formData[field as keyof typeof formData]);
+    
+    if (missingFields.length > 0) {
+      toast.error(`Veuillez remplir tous les champs obligatoires: ${missingFields.join(', ')}`);
+      return;
+    }
+
+    if (!formData.owner_password) {
+      generatePassword();
       return;
     }
 
     setLoading(true);
     try {
-      const restaurantData = {
-        ...formData,
-        owner_id: user.id,
-        delivery_fee: parseFloat(formData.delivery_fee),
-        minimum_order: parseFloat(formData.minimum_order),
-        delivery_time: parseInt(formData.delivery_time),
-        is_open: true
-      };
-
-      const { data, error } = await supabase
-        .from('restaurants')
-        .insert([restaurantData])
-        .select()
-        .single();
+      console.log('Calling create-restaurant-with-owner function...');
+      
+      const { data, error } = await supabase.functions.invoke('create-restaurant-with-owner', {
+        body: {
+          // Restaurant data
+          name: formData.name,
+          category_id: formData.category_id,
+          address: formData.address,
+          phone: formData.phone || undefined,
+          email: formData.email || undefined,
+          description: formData.description || undefined,
+          image_url: formData.image_url || undefined,
+          delivery_fee: parseFloat(formData.delivery_fee),
+          minimum_order: parseFloat(formData.minimum_order),
+          delivery_time: parseInt(formData.delivery_time),
+          
+          // Owner data
+          owner_username: formData.owner_username,
+          owner_password: formData.owner_password,
+          owner_first_name: formData.owner_first_name,
+          owner_last_name: formData.owner_last_name,
+          owner_phone: formData.owner_phone || undefined,
+        }
+      });
 
       if (error) {
-        console.error('Supabase error:', error);
+        console.error('Function error:', error);
         throw error;
       }
 
-      console.log('Restaurant created successfully:', data);
-      toast.success('Restaurant créé avec succès !');
-      navigate(`/restaurant-dashboard/${data.id}`);
+      if (!data.success) {
+        throw new Error(data.error || 'Erreur inconnue');
+      }
+
+      console.log('Restaurant and owner created successfully:', data);
+      
+      toast.success(
+        `Restaurant créé avec succès ! Identifiants du propriétaire : 
+        Nom d'utilisateur : ${data.owner.username}
+        Mot de passe temporaire : ${data.owner.temporary_password}`,
+        { duration: 10000 }
+      );
+      
+      navigate('/admin/restaurants');
+      
     } catch (error) {
       console.error('Error creating restaurant:', error);
-      toast.error('Erreur lors de la création du restaurant. Vérifiez que tous les champs requis sont remplis.');
+      toast.error(error.message || 'Erreur lors de la création du restaurant et du compte propriétaire');
     } finally {
       setLoading(false);
     }
@@ -105,7 +155,7 @@ const CreateRestaurant = () => {
   const renderBasicInfo = () => (
     <Card>
       <CardHeader>
-        <CardTitle>Informations de base</CardTitle>
+        <CardTitle>Informations du restaurant</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div>
@@ -224,10 +274,87 @@ const CreateRestaurant = () => {
     </Card>
   );
 
+  const renderOwnerInfo = () => (
+    <Card>
+      <CardHeader>
+        <CardTitle>Informations du propriétaire/manager</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <Label htmlFor="owner_username">Nom d'utilisateur *</Label>
+          <Input
+            id="owner_username"
+            value={formData.owner_username}
+            onChange={(e) => handleInputChange('owner_username', e.target.value)}
+            placeholder="restaurant_owner"
+            required
+          />
+          <p className="text-sm text-gray-600 mt-1">
+            L'email sera généré automatiquement : {formData.owner_username}@fooddelivery.local
+          </p>
+        </div>
+
+        <div>
+          <Label htmlFor="owner_password">Mot de passe temporaire</Label>
+          <div className="flex gap-2">
+            <Input
+              id="owner_password"
+              type="text"
+              value={formData.owner_password}
+              onChange={(e) => handleInputChange('owner_password', e.target.value)}
+              placeholder="Généré automatiquement"
+            />
+            <Button type="button" variant="outline" onClick={generatePassword}>
+              Générer
+            </Button>
+          </div>
+          <p className="text-sm text-gray-600 mt-1">
+            Le propriétaire pourra changer ce mot de passe dans ses paramètres
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="owner_first_name">Prénom *</Label>
+            <Input
+              id="owner_first_name"
+              value={formData.owner_first_name}
+              onChange={(e) => handleInputChange('owner_first_name', e.target.value)}
+              placeholder="Jean"
+              required
+            />
+          </div>
+          <div>
+            <Label htmlFor="owner_last_name">Nom *</Label>
+            <Input
+              id="owner_last_name"
+              value={formData.owner_last_name}
+              onChange={(e) => handleInputChange('owner_last_name', e.target.value)}
+              placeholder="Dupont"
+              required
+            />
+          </div>
+        </div>
+
+        <div>
+          <Label htmlFor="owner_phone">Téléphone</Label>
+          <Input
+            id="owner_phone"
+            value={formData.owner_phone}
+            onChange={(e) => handleInputChange('owner_phone', e.target.value)}
+            placeholder="+237 6XX XXX XXX"
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
+
   const renderContent = () => {
     switch (activeSection) {
       case 'basic':
         return renderBasicInfo();
+      case 'owner':
+        return renderOwnerInfo();
       case 'menu':
         return (
           <Card>
@@ -235,7 +362,7 @@ const CreateRestaurant = () => {
               <CardTitle>Menu</CardTitle>
             </CardHeader>
             <CardContent>
-              <p>Configuration du menu (à implémenter)</p>
+              <p>Configuration du menu (disponible après création du restaurant)</p>
             </CardContent>
           </Card>
         );
@@ -243,6 +370,24 @@ const CreateRestaurant = () => {
         return renderBasicInfo();
     }
   };
+
+  if (!user || profile?.user_type !== 'admin') {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Card className="w-96">
+          <CardHeader>
+            <CardTitle>Accès refusé</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-gray-600 mb-4">Seuls les administrateurs peuvent créer des restaurants.</p>
+            <Button onClick={() => navigate('/')} className="w-full">
+              Retour à l'accueil
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -256,8 +401,8 @@ const CreateRestaurant = () => {
           <main className="flex-1 p-6">
             <div className="max-w-4xl mx-auto">
               <div className="mb-6">
-                <h1 className="text-3xl font-bold">Créer votre restaurant</h1>
-                <p className="text-gray-600">Configurez votre restaurant pour commencer à recevoir des commandes</p>
+                <h1 className="text-3xl font-bold">Créer un restaurant</h1>
+                <p className="text-gray-600">Configurez le restaurant et créez le compte du propriétaire</p>
               </div>
 
               <form onSubmit={handleSubmit}>
@@ -267,16 +412,16 @@ const CreateRestaurant = () => {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => navigate('/')}
+                    onClick={() => navigate('/admin/restaurants')}
                   >
                     Annuler
                   </Button>
                   <Button
                     type="submit"
-                    disabled={loading || !formData.name || !formData.address || !formData.category_id}
+                    disabled={loading}
                     className="bg-delivery-orange hover:bg-delivery-orange-hover"
                   >
-                    {loading ? 'Création...' : 'Créer le restaurant'}
+                    {loading ? 'Création...' : 'Créer le restaurant et le compte'}
                   </Button>
                 </div>
               </form>

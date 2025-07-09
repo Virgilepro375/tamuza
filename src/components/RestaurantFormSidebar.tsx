@@ -1,51 +1,55 @@
 
 import React from 'react';
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import { Store, Menu, Settings, Users, BarChart3 } from 'lucide-react';
+import { Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
+import { Store, User, MenuSquare } from 'lucide-react';
 
 interface RestaurantFormSidebarProps {
   activeSection: string;
   onSectionChange: (section: string) => void;
 }
 
-const menuItems = [
-  { id: 'basic', label: 'Informations de base', icon: Store },
-  { id: 'menu', label: 'Menu', icon: Menu },
-  { id: 'settings', label: 'Paramètres', icon: Settings },
-  { id: 'staff', label: 'Personnel', icon: Users },
-  { id: 'analytics', label: 'Statistiques', icon: BarChart3 },
-];
+export const RestaurantFormSidebar = ({ activeSection, onSectionChange }: RestaurantFormSidebarProps) => {
+  const sections = [
+    {
+      id: 'basic',
+      label: 'Informations du restaurant',
+      icon: Store,
+    },
+    {
+      id: 'owner',
+      label: 'Propriétaire/Manager',
+      icon: User,
+    },
+    {
+      id: 'menu',
+      label: 'Menu',
+      icon: MenuSquare,
+    },
+  ];
 
-export const RestaurantFormSidebar: React.FC<RestaurantFormSidebarProps> = ({
-  activeSection,
-  onSectionChange,
-}) => {
   return (
     <Sidebar className="w-64">
+      <SidebarHeader>
+        <h2 className="text-lg font-semibold px-4 py-2">Configuration</h2>
+      </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Configuration Restaurant</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {menuItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <SidebarMenuItem key={item.id}>
-                    <SidebarMenuButton 
-                      onClick={() => onSectionChange(item.id)}
-                      className={`w-full justify-start ${
-                        activeSection === item.id ? 'bg-primary text-primary-foreground' : ''
-                      }`}
-                    >
-                      <Icon className="mr-2 h-4 w-4" />
-                      {item.label}
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        <SidebarMenu>
+          {sections.map((section) => {
+            const Icon = section.icon;
+            return (
+              <SidebarMenuItem key={section.id}>
+                <SidebarMenuButton 
+                  onClick={() => onSectionChange(section.id)}
+                  isActive={activeSection === section.id}
+                  className="w-full justify-start"
+                >
+                  <Icon className="h-4 w-4 mr-2" />
+                  {section.label}
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            );
+          })}
+        </SidebarMenu>
       </SidebarContent>
     </Sidebar>
   );
