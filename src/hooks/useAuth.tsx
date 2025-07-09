@@ -71,16 +71,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         
         if (!mounted) return;
         
-        if (event === 'SIGNED_OUT') {
-          setSession(null);
-          setUser(null);
+        setSession(session);
+        setUser(session?.user ?? null);
+        
+        if (event === 'SIGNED_OUT' || !session) {
           setProfile(null);
           setLoading(false);
           return;
         }
-        
-        setSession(session);
-        setUser(session?.user ?? null);
         
         if (session?.user) {
           // Use setTimeout to avoid potential recursion issues
@@ -94,7 +92,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             }
           }, 100);
         } else {
-          setProfile(null);
           setLoading(false);
         }
       }
@@ -185,21 +182,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const signOut = async () => {
     try {
       console.log('Signing out user...');
-      setLoading(true);
       
       const { error } = await supabase.auth.signOut();
       
       if (error) {
         console.error('Error signing out:', error);
-      } else {
-        console.log('Successfully signed out');
+        throw error;
       }
       
-      // La déconnexion sera gérée par onAuthStateChange
+      console.log('Successfully signed out');
+      
+      // L'état sera géré par onAuthStateChange
       
     } catch (error) {
       console.error('Sign out error:', error);
-    } finally {
+      // En cas d'erreur, forcer la réinitialisation
+      setSession(null);
+      setUser(null);
+      setProfile(null);
       setLoading(false);
     }
   };
