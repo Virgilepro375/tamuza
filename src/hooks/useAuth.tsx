@@ -11,6 +11,8 @@ interface UserProfile {
   last_name: string | null;
   phone: string | null;
   user_type: 'client' | 'restaurant' | 'admin';
+  created_at: string;
+  updated_at: string;
 }
 
 interface AuthContextType {
@@ -43,7 +45,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         console.error('Error fetching profile:', error);
         return null;
       }
-      return data;
+      
+      // Type assertion pour s'assurer que user_type est du bon type
+      const typedProfile: UserProfile = {
+        ...data,
+        user_type: (data.user_type as 'client' | 'restaurant' | 'admin') || 'client'
+      };
+      
+      return typedProfile;
     } catch (error) {
       console.error('Error fetching profile:', error);
       return null;

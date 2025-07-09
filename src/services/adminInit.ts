@@ -45,7 +45,7 @@ export const initializeAdminUser = async () => {
         } else {
           console.log('Admin profile created successfully');
         }
-      } else if (!profileError && profile.user_type !== 'admin') {
+      } else if (!profileError && profile?.user_type !== 'admin') {
         // Mettre à jour le type d'utilisateur
         const { error: updateError } = await supabase
           .from('profiles')
