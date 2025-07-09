@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,13 +5,14 @@ import { Badge } from "@/components/ui/badge";
 import { MapPin, Clock, Star, Utensils, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 const Index = () => {
   const featuredRestaurants = [
     {
       id: 1,
       name: "Chez Mario",
-      cuisine: "Italien",
+      cuisine: "Italien", 
       rating: 4.5,
       deliveryTime: "25-40 min",
       deliveryFee: "1 250 FCFA",
@@ -199,6 +199,8 @@ const Index = () => {
           ))}
         </div>
       </div>
+
+      <Footer />
     </div>
   );
 };

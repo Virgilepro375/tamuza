@@ -1,21 +1,19 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, User, Lock, Eye, EyeOff, UserPlus } from 'lucide-react';
+import { ArrowLeft, User, Lock, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
-import { createAdminUser } from '@/services/createAdminUser';
 
 const Login = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [creatingAdmin, setCreatingAdmin] = useState(false);
   const { signIn, user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -37,20 +35,11 @@ const Login = () => {
       if (error) {
         console.log('Login error:', error);
         
-        // Pour l'admin, donner des instructions spécifiques
-        if (username === 'admin' && error.message === 'Email not confirmed') {
-          toast({
-            title: "Problème avec l'admin",
-            description: "L'utilisateur admin a un problème de confirmation. Veuillez actualiser la page et réessayer, ou contactez le support.",
-            variant: "destructive"
-          });
-        } else {
-          toast({
-            title: "Erreur de connexion",
-            description: error.message || "Nom d'utilisateur ou mot de passe incorrect",
-            variant: "destructive"
-          });
-        }
+        toast({
+          title: "Erreur de connexion",
+          description: error.message || "Nom d'utilisateur ou mot de passe incorrect",
+          variant: "destructive"
+        });
       } else {
         toast({
           title: "Connexion réussie",
@@ -66,35 +55,6 @@ const Login = () => {
       });
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleCreateAdmin = async () => {
-    setCreatingAdmin(true);
-    
-    try {
-      const result = await createAdminUser();
-      
-      if (result.success) {
-        toast({
-          title: "Utilisateur admin créé",
-          description: "L'utilisateur admin a été créé avec succès. Vous pouvez maintenant vous connecter avec admin / admin123",
-        });
-      } else {
-        toast({
-          title: "Erreur lors de la création",
-          description: result.error?.message || "Erreur lors de la création de l'utilisateur admin",
-          variant: "destructive"
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "Erreur",
-        description: "Une erreur est survenue lors de la création de l'admin",
-        variant: "destructive"
-      });
-    } finally {
-      setCreatingAdmin(false);
     }
   };
 
@@ -167,19 +127,6 @@ const Login = () => {
               {loading ? 'Connexion...' : 'Se connecter'}
             </Button>
           </form>
-          
-          <div className="mt-4 space-y-2">
-            <Button 
-              type="button" 
-              variant="outline"
-              className="w-full"
-              onClick={handleCreateAdmin}
-              disabled={creatingAdmin}
-            >
-              <UserPlus className="h-4 w-4 mr-2" />
-              {creatingAdmin ? 'Création de l\'admin...' : 'Créer l\'utilisateur admin'}
-            </Button>
-          </div>
 
           <div className="mt-4 text-center">
             <p className="text-sm text-gray-600">

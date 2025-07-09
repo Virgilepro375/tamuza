@@ -2,7 +2,6 @@
 import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { initializeAdminUser } from '@/services/adminInit';
 
 interface UserProfile {
   id: string;
@@ -43,6 +42,40 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       if (error) {
         console.error('Error fetching profile:', error);
+        
+        // Si le profil n'existe pas, on le crée automatiquement
+        if (error.code === 'PGRST116') {
+          console.log('Profile not found, creating default profile...');
+          
+          // Récupérer les données utilisateur depuis auth
+          const { data: { user: authUser } } = await supabase.auth.getUser();
+          
+          if (authUser) {
+            const defaultProfile = {
+              id: userId,
+              username: authUser.user_metadata?.username || authUser.email?.split('@')[0] || 'user',
+              first_name: authUser.user_metadata?.first_name || null,
+              last_name: authUser.user_metadata?.last_name || null,
+              phone: null,
+              user_type: authUser.email === 'admin@fooddelivery.com' ? 'admin' : 'client'
+            };
+
+            const { data: newProfile, error: insertError } = await supabase
+              .from('profiles')
+              .insert([defaultProfile])
+              .select()
+              .single();
+
+            if (insertError) {
+              console.error('Error creating profile:', insertError);
+              return null;
+            }
+
+            console.log('Profile created successfully:', newProfile);
+            return newProfile as UserProfile;
+          }
+        }
+        
         return null;
       }
       
@@ -93,9 +126,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       setLoading(false);
     });
-
-    // Initialize admin user on app startup
-    initializeAdminUser().catch(console.error);
 
     return () => subscription.unsubscribe();
   }, []);
