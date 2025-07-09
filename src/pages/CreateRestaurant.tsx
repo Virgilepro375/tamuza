@@ -64,31 +64,39 @@ const CreateRestaurant = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user) {
+      toast.error('Vous devez être connecté pour créer un restaurant');
+      return;
+    }
 
     setLoading(true);
     try {
+      const restaurantData = {
+        ...formData,
+        owner_id: user.id,
+        delivery_fee: parseFloat(formData.delivery_fee),
+        minimum_order: parseFloat(formData.minimum_order),
+        delivery_time: parseInt(formData.delivery_time),
+        is_open: true
+      };
+
       const { data, error } = await supabase
         .from('restaurants')
-        .insert([
-          {
-            ...formData,
-            owner_id: user.id,
-            delivery_fee: parseFloat(formData.delivery_fee),
-            minimum_order: parseFloat(formData.minimum_order),
-            delivery_time: parseInt(formData.delivery_time),
-          }
-        ])
+        .insert([restaurantData])
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Supabase error:', error);
+        throw error;
+      }
 
+      console.log('Restaurant created successfully:', data);
       toast.success('Restaurant créé avec succès !');
       navigate(`/restaurant-dashboard/${data.id}`);
     } catch (error) {
       console.error('Error creating restaurant:', error);
-      toast.error('Erreur lors de la création du restaurant');
+      toast.error('Erreur lors de la création du restaurant. Vérifiez que tous les champs requis sont remplis.');
     } finally {
       setLoading(false);
     }
@@ -265,7 +273,7 @@ const CreateRestaurant = () => {
                   </Button>
                   <Button
                     type="submit"
-                    disabled={loading || !formData.name || !formData.address}
+                    disabled={loading || !formData.name || !formData.address || !formData.category_id}
                     className="bg-delivery-orange hover:bg-delivery-orange-hover"
                   >
                     {loading ? 'Création...' : 'Créer le restaurant'}
