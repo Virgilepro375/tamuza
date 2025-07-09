@@ -49,7 +49,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       console.log('Profile fetched successfully:', data);
       
-      // Type assertion pour s'assurer que user_type est du bon type
       const typedProfile: UserProfile = {
         ...data,
         user_type: (data.user_type as 'client' | 'restaurant' | 'admin') || 'client'
@@ -84,13 +83,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setUser(session?.user ?? null);
         
         if (session?.user) {
-          // Attendre un peu pour que les profils soient créés si nécessaire
+          // Use setTimeout to avoid potential recursion issues
           setTimeout(async () => {
             if (!mounted) return;
             
             const userProfile = await fetchProfile(session.user.id);
-            setProfile(userProfile);
-            setLoading(false);
+            if (mounted) {
+              setProfile(userProfile);
+              setLoading(false);
+            }
           }, 100);
         } else {
           setProfile(null);
@@ -109,10 +110,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       if (session?.user) {
         const userProfile = await fetchProfile(session.user.id);
-        setProfile(userProfile);
+        if (mounted) {
+          setProfile(userProfile);
+        }
       }
       
-      setLoading(false);
+      if (mounted) {
+        setLoading(false);
+      }
     });
 
     return () => {
@@ -182,31 +187,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       console.log('Signing out user...');
       setLoading(true);
       
-      // Réinitialiser l'état local d'abord
-      setSession(null);
-      setUser(null);
-      setProfile(null);
-      
-      // Puis déconnecter de Supabase
       const { error } = await supabase.auth.signOut();
       
       if (error) {
         console.error('Error signing out:', error);
-        // Même en cas d'erreur, on garde l'état local réinitialisé
       } else {
         console.log('Successfully signed out');
       }
       
-      // Forcer une redirection vers la page d'accueil
-      window.location.href = '/';
+      // La déconnexion sera gérée par onAuthStateChange
       
     } catch (error) {
       console.error('Sign out error:', error);
-      // En cas d'erreur, on force quand même la déconnexion locale
-      setSession(null);
-      setUser(null);
-      setProfile(null);
-      window.location.href = '/';
     } finally {
       setLoading(false);
     }
