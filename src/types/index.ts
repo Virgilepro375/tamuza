@@ -6,7 +6,7 @@ export interface Order {
   total_amount: number;
   delivery_type: 'delivery' | 'pickup';
   delivery_address?: string;
-  status: 'en_attente' | 'confirmee' | 'en_preparation' | 'en_livraison' | 'livree' | 'annulee';
+  status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'cancelled';
   notes?: string;
   created_at: string;
   updated_at: string;
@@ -45,7 +45,7 @@ export interface MenuItem {
 export interface Category {
   id: string;
   name: string;
-  description?: string;
+  description?: string;  
   image_url?: string;
   created_at: string;
 }

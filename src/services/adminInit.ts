@@ -13,7 +13,7 @@ export const initializeAdminUser = async () => {
       return;
     }
 
-    const adminUser = existingUser.users.find(user => user.email === 'admin@fooddelivery.com');
+    const adminUser = existingUser?.users?.find(user => user.email === 'admin@fooddelivery.com');
     
     if (adminUser) {
       console.log('Admin user already exists');

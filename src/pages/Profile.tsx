@@ -11,24 +11,24 @@ import { supabase } from '@/integrations/supabase/client';
 
 const getStatusLabel = (status: string) => {
   switch (status) {
-    case 'en_attente': return 'En attente';
-    case 'confirmee': return 'Confirmée';
-    case 'en_preparation': return 'En préparation';
-    case 'en_livraison': return 'En livraison';
-    case 'livree': return 'Livrée';
-    case 'annulee': return 'Annulée';
+    case 'pending': return 'En attente';
+    case 'confirmed': return 'Confirmée';
+    case 'preparing': return 'En préparation';
+    case 'ready': return 'Prêt';
+    case 'delivered': return 'Livrée';
+    case 'cancelled': return 'Annulée';
     default: return 'Inconnu';
   }
 };
 
 const getStatusColor = (status: string) => {
   switch (status) {
-    case 'en_attente': return 'bg-gray-100 text-gray-800';
-    case 'confirmee': return 'bg-blue-100 text-blue-800';
-    case 'en_preparation': return 'bg-yellow-100 text-yellow-800';
-    case 'en_livraison': return 'bg-purple-100 text-purple-800';
-    case 'livree': return 'bg-green-100 text-green-800';
-    case 'annulee': return 'bg-red-100 text-red-800';
+    case 'pending': return 'bg-gray-100 text-gray-800';
+    case 'confirmed': return 'bg-blue-100 text-blue-800';
+    case 'preparing': return 'bg-yellow-100 text-yellow-800';
+    case 'ready': return 'bg-purple-100 text-purple-800';
+    case 'delivered': return 'bg-green-100 text-green-800';
+    case 'cancelled': return 'bg-red-100 text-red-800';
     default: return 'bg-gray-100 text-gray-800';
   }
 };
@@ -53,7 +53,13 @@ const Profile = () => {
           if (error) {
             console.error('Error fetching orders:', error);
           } else {
-            setOrders(data || []);
+            // Type assertion pour s'assurer que les données correspondent à notre interface
+            const typedOrders: Order[] = (data || []).map(order => ({
+              ...order,
+              delivery_type: (order.delivery_type as 'delivery' | 'pickup') || 'delivery',
+              status: (order.status as 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'cancelled') || 'pending'
+            }));
+            setOrders(typedOrders);
           }
         } catch (error) {
           console.error('Error fetching orders:', error);
@@ -125,16 +131,16 @@ const Profile = () => {
                   <User className="h-8 w-8 text-white" />
                 </div>
                 <h2 className="text-xl font-semibold">
-                  {profile.first_name} {profile.last_name}
+                  {profile?.first_name} {profile?.last_name}
                 </h2>
-                <p className="text-gray-600">@{profile.username}</p>
+                <p className="text-gray-600">@{profile?.username}</p>
                 <Badge className={`mt-2 ${
-                  profile.user_type === 'admin' ? 'bg-red-100 text-red-800' :
-                  profile.user_type === 'restaurant' ? 'bg-blue-100 text-blue-800' :
+                  profile?.user_type === 'admin' ? 'bg-red-100 text-red-800' :
+                  profile?.user_type === 'restaurant' ? 'bg-blue-100 text-blue-800' :
                   'bg-green-100 text-green-800'
                 }`}>
-                  {profile.user_type === 'admin' ? 'Administrateur' :
-                   profile.user_type === 'restaurant' ? 'Restaurateur' : 'Client'}
+                  {profile?.user_type === 'admin' ? 'Administrateur' :
+                   profile?.user_type === 'restaurant' ? 'Restaurateur' : 'Client'}
                 </Badge>
               </div>
 
@@ -157,7 +163,7 @@ const Profile = () => {
                 </Button>
                 
                 {/* Bouton Administration pour les admins */}
-                {profile.user_type === 'admin' && (
+                {profile?.user_type === 'admin' && (
                   <Link to="/admin">
                     <Button variant="ghost" className="w-full justify-start">
                       <Settings className="h-4 w-4 mr-2" />
@@ -167,7 +173,7 @@ const Profile = () => {
                 )}
 
                 {/* Bouton Gérer mon restaurant pour les restaurateurs */}
-                {profile.user_type === 'restaurant' && (
+                {profile?.user_type === 'restaurant' && (
                   <Link to="/restaurant-dashboard">
                     <Button variant="ghost" className="w-full justify-start">
                       <Store className="h-4 w-4 mr-2" />
@@ -201,7 +207,7 @@ const Profile = () => {
                       <div>
                         <p className="font-medium">Nom complet</p>
                         <p className="text-sm text-gray-600">
-                          {profile.first_name || 'Non renseigné'} {profile.last_name || ''}
+                          {profile?.first_name || 'Non renseigné'} {profile?.last_name || ''}
                         </p>
                       </div>
                     </div>
@@ -210,7 +216,7 @@ const Profile = () => {
                       <Mail className="h-5 w-5 text-gray-400" />
                       <div>
                         <p className="font-medium">Email</p>
-                        <p className="text-sm text-gray-600">{user.email}</p>
+                        <p className="text-sm text-gray-600">{user?.email}</p>
                       </div>
                     </div>
                     
@@ -218,7 +224,7 @@ const Profile = () => {
                       <Phone className="h-5 w-5 text-gray-400" />
                       <div>
                         <p className="font-medium">Téléphone</p>
-                        <p className="text-sm text-gray-600">{profile.phone || 'Non renseigné'}</p>
+                        <p className="text-sm text-gray-600">{profile?.phone || 'Non renseigné'}</p>
                       </div>
                     </div>
                     
@@ -227,7 +233,7 @@ const Profile = () => {
                       <div>
                         <p className="font-medium">Membre depuis</p>
                         <p className="text-sm text-gray-600">
-                          {new Date(profile.created_at).toLocaleDateString('fr-FR')}
+                          {profile?.created_at ? new Date(profile.created_at).toLocaleDateString('fr-FR') : 'Non disponible'}
                         </p>
                       </div>
                     </div>
