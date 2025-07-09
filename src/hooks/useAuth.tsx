@@ -34,6 +34,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const fetchProfile = async (userId: string) => {
     try {
+      console.log('Fetching profile for user:', userId);
+      
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
@@ -42,42 +44,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       if (error) {
         console.error('Error fetching profile:', error);
-        
-        // Si le profil n'existe pas, on le crée automatiquement
-        if (error.code === 'PGRST116') {
-          console.log('Profile not found, creating default profile...');
-          
-          // Récupérer les données utilisateur depuis auth
-          const { data: { user: authUser } } = await supabase.auth.getUser();
-          
-          if (authUser) {
-            const defaultProfile = {
-              id: userId,
-              username: authUser.user_metadata?.username || authUser.email?.split('@')[0] || 'user',
-              first_name: authUser.user_metadata?.first_name || null,
-              last_name: authUser.user_metadata?.last_name || null,
-              phone: null,
-              user_type: authUser.email === 'admin@fooddelivery.com' ? 'admin' : 'client'
-            };
-
-            const { data: newProfile, error: insertError } = await supabase
-              .from('profiles')
-              .insert([defaultProfile])
-              .select()
-              .single();
-
-            if (insertError) {
-              console.error('Error creating profile:', insertError);
-              return null;
-            }
-
-            console.log('Profile created successfully:', newProfile);
-            return newProfile as UserProfile;
-          }
-        }
-        
         return null;
       }
+      
+      console.log('Profile fetched successfully:', data);
       
       // Type assertion pour s'assurer que user_type est du bon type
       const typedProfile: UserProfile = {
@@ -93,29 +63,39 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   useEffect(() => {
-    // Set up auth state listener FIRST
+    let mounted = true;
+
+    // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        console.log('Auth state changed:', event, session);
+        console.log('Auth state changed:', event, session?.user?.email);
+        
+        if (!mounted) return;
+        
         setSession(session);
         setUser(session?.user ?? null);
         
         if (session?.user) {
-          // Fetch user profile
+          // Attendre un peu pour que les profils soient créés si nécessaire
           setTimeout(async () => {
+            if (!mounted) return;
+            
             const userProfile = await fetchProfile(session.user.id);
             setProfile(userProfile);
-          }, 0);
+            setLoading(false);
+          }, 100);
         } else {
           setProfile(null);
+          setLoading(false);
         }
-        
-        setLoading(false);
       }
     );
 
-    // THEN check for existing session
+    // Check for existing session
     supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!mounted) return;
+      
+      console.log('Initial session check:', session?.user?.email);
       setSession(session);
       setUser(session?.user ?? null);
       
@@ -127,11 +107,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signIn = async (username: string, password: string) => {
     try {
+      setLoading(true);
+      
       // Pour l'admin, on utilise l'email directement
       if (username === 'admin') {
         const { error } = await supabase.auth.signInWithPassword({
@@ -151,11 +136,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } catch (error) {
       console.error('Sign in error:', error);
       return { error: { message: 'Erreur lors de la connexion' } };
+    } finally {
+      setLoading(false);
     }
   };
 
   const signUp = async (username: string, password: string, firstName?: string, lastName?: string) => {
     try {
+      setLoading(true);
+      
       const redirectUrl = `${window.location.origin}/`;
       
       const { error } = await supabase.auth.signUp({
@@ -175,11 +164,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } catch (error) {
       console.error('Sign up error:', error);
       return { error: { message: 'Erreur lors de l\'inscription' } };
+    } finally {
+      setLoading(false);
     }
   };
 
   const signOut = async () => {
+    setLoading(true);
     await supabase.auth.signOut();
+    setProfile(null);
+    setLoading(false);
   };
 
   const value = {

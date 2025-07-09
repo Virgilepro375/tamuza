@@ -35,10 +35,10 @@ const getStatusColor = (status: string) => {
 
 const Profile = () => {
   const navigate = useNavigate();
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, signOut, loading } = useAuth();
   const [activeTab, setActiveTab] = useState('info');
   const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [ordersLoading, setOrdersLoading] = useState(true);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -53,7 +53,6 @@ const Profile = () => {
           if (error) {
             console.error('Error fetching orders:', error);
           } else {
-            // Type assertion pour s'assurer que les données correspondent à notre interface
             const typedOrders: Order[] = (data || []).map(order => ({
               ...order,
               delivery_type: (order.delivery_type as 'delivery' | 'pickup') || 'delivery',
@@ -64,17 +63,19 @@ const Profile = () => {
         } catch (error) {
           console.error('Error fetching orders:', error);
         } finally {
-          setLoading(false);
+          setOrdersLoading(false);
         }
+      } else {
+        setOrdersLoading(false);
       }
     };
 
-    if (user) {
+    if (user && profile) {
       fetchOrders();
     } else {
-      setLoading(false);
+      setOrdersLoading(false);
     }
-  }, [user]);
+  }, [user, profile]);
 
   const handleLogout = async () => {
     await signOut();
@@ -89,12 +90,35 @@ const Profile = () => {
     );
   }
 
-  if (!user || !profile) {
+  // Vérifier si l'utilisateur est connecté mais n'a pas de profil
+  if (user && !profile) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <Card className="w-96">
           <CardHeader>
-            <CardTitle>Accès refusé</CardTitle>
+            <CardTitle>Profil en cours de création</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-gray-600 mb-4">Votre profil est en cours de création. Veuillez patienter...</p>
+            <Button 
+              onClick={() => window.location.reload()} 
+              className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
+            >
+              Actualiser la page
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Vérifier si l'utilisateur n'est pas connecté
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Card className="w-96">
+          <CardHeader>
+            <CardTitle>Connexion requise</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-gray-600 mb-4">Vous devez être connecté pour accéder à cette page.</p>
@@ -252,7 +276,12 @@ const Profile = () => {
                   <CardTitle>Historique des commandes</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {orders.length === 0 ? (
+                  {ordersLoading ? (
+                    <div className="text-center py-8">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-delivery-orange mx-auto"></div>
+                      <p className="text-gray-600 mt-2">Chargement des commandes...</p>
+                    </div>
+                  ) : orders.length === 0 ? (
                     <div className="text-center py-8">
                       <ShoppingBag className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                       <p className="text-gray-600 mb-4">Aucune commande pour le moment</p>
