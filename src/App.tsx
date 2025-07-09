@@ -23,6 +23,7 @@ import AdminSupport from "./pages/AdminSupport";
 import AdminPlanning from "./pages/AdminPlanning";
 import AdminSettings from "./pages/AdminSettings";
 import RestaurantDashboard from "./pages/RestaurantDashboard";
+import CreateRestaurant from "./pages/CreateRestaurant";
 import OrderConfirmation from "./pages/OrderConfirmation";
 import OrderTracking from "./pages/OrderTracking";
 import NotFound from "./pages/NotFound";
@@ -58,6 +59,7 @@ const App = () => (
             <Route path="/admin/settings" element={<AdminSettings />} />
             <Route path="/restaurant-dashboard" element={<RestaurantDashboard />} />
             <Route path="/restaurant-dashboard/:id" element={<RestaurantDashboard />} />
+            <Route path="/create-restaurant" element={<CreateRestaurant />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

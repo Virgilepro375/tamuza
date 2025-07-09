@@ -1,63 +1,69 @@
 
 import { supabase } from '@/integrations/supabase/client';
 
-export const initializeAdminUser = async (): Promise<void> => {
+export const initializeAdminUser = async () => {
   try {
-    // Try to sign in first to check if admin exists and works
-    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-      email: 'admin@fooddelivery.com',
-      password: 'admin123',
-    });
-
-    if (signInData.user && !signInError) {
-      console.log('Admin user already exists and works correctly');
-      // Sign out immediately after checking
-      await supabase.auth.signOut();
+    console.log('Checking admin user...');
+    
+    // Vérifier si l'utilisateur admin existe déjà
+    const { data: existingUser, error: fetchError } = await supabase.auth.admin.listUsers();
+    
+    if (fetchError) {
+      console.error('Error checking existing users:', fetchError);
       return;
     }
 
-    // If we get any error (including email_not_confirmed), we'll try to create a new admin
-    console.log('Admin user needs to be created or fixed, attempting creation...');
-
-  } catch (error) {
-    console.log('Admin user check failed, will attempt to create...');
-  }
-
-  try {
-    // Create admin user - this will work even if user exists but is unconfirmed
-    // Supabase will return a success even if user already exists
-    const { data, error } = await supabase.auth.signUp({
-      email: 'admin@fooddelivery.com',
-      password: 'admin123',
-      options: {
-        emailRedirectTo: `${window.location.origin}/`,
-        data: {
-          username: 'admin',
-          first_name: 'Admin',
-          last_name: 'System'
+    const adminUser = existingUser.users.find(user => user.email === 'admin@fooddelivery.com');
+    
+    if (adminUser) {
+      console.log('Admin user already exists');
+      
+      // Vérifier que le profil admin existe
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', adminUser.id)
+        .single();
+      
+      if (profileError && profileError.code === 'PGRST116') {
+        // Profil n'existe pas, le créer
+        console.log('Creating admin profile...');
+        const { error: insertError } = await supabase
+          .from('profiles')
+          .insert([
+            {
+              id: adminUser.id,
+              username: 'admin',
+              first_name: 'Admin',
+              last_name: 'System',
+              user_type: 'admin'
+            }
+          ]);
+        
+        if (insertError) {
+          console.error('Error creating admin profile:', insertError);
+        } else {
+          console.log('Admin profile created successfully');
+        }
+      } else if (!profileError && profile.user_type !== 'admin') {
+        // Mettre à jour le type d'utilisateur
+        const { error: updateError } = await supabase
+          .from('profiles')
+          .update({ user_type: 'admin' })
+          .eq('id', adminUser.id);
+        
+        if (updateError) {
+          console.error('Error updating admin profile:', updateError);
+        } else {
+          console.log('Admin profile updated successfully');
         }
       }
-    });
-
-    if (error) {
-      // If it's a rate limit error, just log it - the user likely already exists
-      if (error.message.includes('rate limit') || error.message.includes('seconds')) {
-        console.log('Rate limit reached, admin user likely already exists');
-        return;
-      }
       
-      // If user already exists, that's fine for our purposes
-      if (error.message.includes('already registered') || error.message.includes('already been registered')) {
-        console.log('Admin user already exists, this is fine');
-        return;
-      }
-      
-      console.error('Error creating admin user:', error);
       return;
     }
 
-    console.log('Admin user creation completed:', data.user?.id);
+    console.log('Admin user does not exist, this should be handled by migration');
   } catch (error) {
-    console.error('Error in admin initialization:', error);
+    console.error('Error initializing admin user:', error);
   }
 };
