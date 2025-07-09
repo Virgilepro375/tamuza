@@ -72,6 +72,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         
         if (!mounted) return;
         
+        if (event === 'SIGNED_OUT') {
+          setSession(null);
+          setUser(null);
+          setProfile(null);
+          setLoading(false);
+          return;
+        }
+        
         setSession(session);
         setUser(session?.user ?? null);
         
@@ -170,10 +178,38 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const signOut = async () => {
-    setLoading(true);
-    await supabase.auth.signOut();
-    setProfile(null);
-    setLoading(false);
+    try {
+      console.log('Signing out user...');
+      setLoading(true);
+      
+      // Réinitialiser l'état local d'abord
+      setSession(null);
+      setUser(null);
+      setProfile(null);
+      
+      // Puis déconnecter de Supabase
+      const { error } = await supabase.auth.signOut();
+      
+      if (error) {
+        console.error('Error signing out:', error);
+        // Même en cas d'erreur, on garde l'état local réinitialisé
+      } else {
+        console.log('Successfully signed out');
+      }
+      
+      // Forcer une redirection vers la page d'accueil
+      window.location.href = '/';
+      
+    } catch (error) {
+      console.error('Sign out error:', error);
+      // En cas d'erreur, on force quand même la déconnexion locale
+      setSession(null);
+      setUser(null);
+      setProfile(null);
+      window.location.href = '/';
+    } finally {
+      setLoading(false);
+    }
   };
 
   const value = {
