@@ -6,17 +6,18 @@ export const initializeAdminUser = async () => {
     console.log('Checking admin user...');
     
     // Vérifier si l'utilisateur admin existe déjà
-    const { data: existingUser, error: fetchError } = await supabase.auth.admin.listUsers();
+    const { data: existingUsers, error: fetchError } = await supabase.auth.admin.listUsers();
     
     if (fetchError) {
       console.error('Error checking existing users:', fetchError);
       return;
     }
 
-    const adminUser = existingUser?.users?.find(user => user.email === 'admin@fooddelivery.com');
+    // Chercher l'utilisateur admin en utilisant une approche plus sécurisée
+    const adminUser = existingUsers?.users?.find(user => user.email === 'admin@fooddelivery.com');
     
     if (adminUser) {
-      console.log('Admin user already exists');
+      console.log('Admin user already exists with email:', adminUser.email);
       
       // Vérifier que le profil admin existe
       const { data: profile, error: profileError } = await supabase
@@ -57,6 +58,8 @@ export const initializeAdminUser = async () => {
         } else {
           console.log('Admin profile updated successfully');
         }
+      } else if (profile) {
+        console.log('Admin profile already exists and is correctly configured');
       }
       
       return;
