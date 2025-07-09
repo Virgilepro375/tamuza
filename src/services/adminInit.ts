@@ -1,5 +1,6 @@
 
 import { supabase } from '@/integrations/supabase/client';
+import type { User } from '@supabase/supabase-js';
 
 export const initializeAdminUser = async () => {
   try {
@@ -14,7 +15,7 @@ export const initializeAdminUser = async () => {
     }
 
     // Chercher l'utilisateur admin en utilisant une approche plus sécurisée
-    const adminUser = existingUsers?.users?.find(user => user.email === 'admin@fooddelivery.com');
+    const adminUser: User | undefined = existingUsers?.users?.find(user => user.email === 'admin@fooddelivery.com');
     
     if (adminUser) {
       console.log('Admin user already exists with email:', adminUser.email);
