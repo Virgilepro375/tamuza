@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -61,8 +62,8 @@ export const RestaurantForm = ({
     email: '',
     description: '',
     category_id: '',
-    delivery_fee: '2.50',
-    minimum_order: '15.00',
+    delivery_fee: '2500', // Changé pour FCFA
+    minimum_order: '15000', // Changé pour FCFA
     delivery_time: '30',
     
     // Owner info
@@ -91,8 +92,8 @@ export const RestaurantForm = ({
         email: restaurant.email || '',
         description: restaurant.description || '',
         category_id: restaurant.category_id || '',
-        delivery_fee: restaurant.delivery_fee?.toString() || '2.50',
-        minimum_order: restaurant.minimum_order?.toString() || '15.00',
+        delivery_fee: restaurant.delivery_fee?.toString() || '2500',
+        minimum_order: restaurant.minimum_order?.toString() || '15000',
         delivery_time: restaurant.delivery_time?.toString() || '30',
       }));
     } else if (!isEditing) {
@@ -104,8 +105,8 @@ export const RestaurantForm = ({
         email: '',
         description: '',
         category_id: '',
-        delivery_fee: '2.50',
-        minimum_order: '15.00',
+        delivery_fee: '2500',
+        minimum_order: '15000',
         delivery_time: '30',
         owner_first_name: '',
         owner_last_name: '',
@@ -128,6 +129,10 @@ export const RestaurantForm = ({
     } catch (error) {
       console.error('Error fetching categories:', error);
     }
+  };
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   const generateCredentials = () => {
@@ -197,45 +202,48 @@ export const RestaurantForm = ({
           description: "Restaurant mis à jour avec succès",
         });
       } else {
-        // Create new restaurant with owner
-        const { data: authData, error: authError } = await supabase.auth.signUp({
-          email: formData.email || `${formData.owner_username}@temp.com`,
-          password: formData.owner_password,
-          options: {
-            data: {
-              username: formData.owner_username,
-              first_name: formData.owner_first_name,
-              last_name: formData.owner_last_name,
-              phone: formData.owner_phone,
-              user_type: 'restaurant_owner'
-            }
-          }
-        });
-
-        if (authError) throw authError;
+        // Create new restaurant with owner using edge function
+        console.log('Calling create-restaurant-with-owner function...');
         
-        // Create the restaurant
-        const { error: restaurantError } = await supabase
-          .from('restaurants')
-          .insert([{
+        const { data: result, error } = await supabase.functions.invoke('create-restaurant-with-owner', {
+          body: {
+            // Restaurant data
             name: formData.name,
+            category_id: formData.category_id,
             address: formData.address,
-            phone: formData.phone,
-            email: formData.email,
-            description: formData.description,
-            category_id: formData.category_id || null,
+            phone: formData.phone || undefined,
+            email: formData.email || undefined,
+            description: formData.description || undefined,
             delivery_fee: parseFloat(formData.delivery_fee),
             minimum_order: parseFloat(formData.minimum_order),
             delivery_time: parseInt(formData.delivery_time),
-            owner_id: authData.user?.id,
-            is_open: true
-          }]);
+            
+            // Owner data
+            owner_username: formData.owner_username,
+            owner_password: formData.owner_password,
+            owner_first_name: formData.owner_first_name,
+            owner_last_name: formData.owner_last_name,
+            owner_phone: formData.owner_phone || undefined,
+          }
+        });
 
-        if (restaurantError) throw restaurantError;
+        if (error) {
+          console.error('Function error:', error);
+          throw error;
+        }
 
+        if (!result.success) {
+          throw new Error(result.error || 'Erreur inconnue');
+        }
+
+        console.log('Restaurant and owner created successfully:', result);
+        
         toast({
           title: "Succès",
-          description: "Restaurant créé avec succès",
+          description: `Restaurant créé avec succès ! 
+          Identifiants : ${result.owner.username}
+          Mot de passe : ${result.owner.temporary_password}`,
+          duration: 8000,
         });
       }
 
@@ -247,7 +255,7 @@ export const RestaurantForm = ({
       console.error('Error saving restaurant:', error);
       toast({
         title: "Erreur",
-        description: "Impossible de sauvegarder le restaurant",
+        description: error.message || "Impossible de sauvegarder le restaurant",
         variant: "destructive",
       });
     } finally {
@@ -269,7 +277,7 @@ export const RestaurantForm = ({
               <Input
                 id="name"
                 value={formData.name}
-                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                onChange={(e) => handleInputChange('name', e.target.value)}
                 placeholder="Ex: Pizza Palace"
                 required
               />
@@ -280,8 +288,8 @@ export const RestaurantForm = ({
               <Input
                 id="address"
                 value={formData.address}
-                onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
-                placeholder="Ex: 123 Rue de la Paix, Paris"
+                onChange={(e) => handleInputChange('address', e.target.value)}
+                placeholder="Ex: 123 Rue de la Paix, Libreville"
                 required
               />
             </div>
@@ -291,8 +299,8 @@ export const RestaurantForm = ({
               <Input
                 id="phone"
                 value={formData.phone}
-                onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-                placeholder="Ex: 01 23 45 67 89"
+                onChange={(e) => handleInputChange('phone', e.target.value)}
+                placeholder="Ex: 067 203 9338"
               />
             </div>
 
@@ -302,14 +310,14 @@ export const RestaurantForm = ({
                 id="email"
                 type="email"
                 value={formData.email}
-                onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                placeholder="Ex: contact@pizzapalace.fr"
+                onChange={(e) => handleInputChange('email', e.target.value)}
+                placeholder="Ex: contact@pizzapalace.ga"
               />
             </div>
 
             <div>
               <Label htmlFor="category">Catégorie</Label>
-              <Select value={formData.category_id} onValueChange={(value) => setFormData(prev => ({ ...prev, category_id: value }))}>
+              <Select value={formData.category_id} onValueChange={(value) => handleInputChange('category_id', value)}>
                 <SelectTrigger>
                   <SelectValue placeholder="Sélectionner une catégorie" />
                 </SelectTrigger>
@@ -328,7 +336,7 @@ export const RestaurantForm = ({
               <Textarea
                 id="description"
                 value={formData.description}
-                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                onChange={(e) => handleInputChange('description', e.target.value)}
                 placeholder="Décrivez votre restaurant..."
                 rows={3}
               />
@@ -336,23 +344,21 @@ export const RestaurantForm = ({
 
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <Label htmlFor="delivery_fee">Frais de livraison (€)</Label>
+                <Label htmlFor="delivery_fee">Frais de livraison (FCFA)</Label>
                 <Input
                   id="delivery_fee"
                   type="number"
-                  step="0.01"
                   value={formData.delivery_fee}
-                  onChange={(e) => setFormData(prev => ({ ...prev, delivery_fee: e.target.value }))}
+                  onChange={(e) => handleInputChange('delivery_fee', e.target.value)}
                 />
               </div>
               <div>
-                <Label htmlFor="minimum_order">Commande min (€)</Label>
+                <Label htmlFor="minimum_order">Commande min (FCFA)</Label>
                 <Input
                   id="minimum_order"
                   type="number"
-                  step="0.01"
                   value={formData.minimum_order}
-                  onChange={(e) => setFormData(prev => ({ ...prev, minimum_order: e.target.value }))}
+                  onChange={(e) => handleInputChange('minimum_order', e.target.value)}
                 />
               </div>
               <div>
@@ -361,7 +367,7 @@ export const RestaurantForm = ({
                   id="delivery_time"
                   type="number"
                   value={formData.delivery_time}
-                  onChange={(e) => setFormData(prev => ({ ...prev, delivery_time: e.target.value }))}
+                  onChange={(e) => handleInputChange('delivery_time', e.target.value)}
                 />
               </div>
             </div>
@@ -380,7 +386,7 @@ export const RestaurantForm = ({
                 <Input
                   id="owner_first_name"
                   value={formData.owner_first_name}
-                  onChange={(e) => setFormData(prev => ({ ...prev, owner_first_name: e.target.value }))}
+                  onChange={(e) => handleInputChange('owner_first_name', e.target.value)}
                   placeholder="Ex: Jean"
                   required
                 />
@@ -391,7 +397,7 @@ export const RestaurantForm = ({
                 <Input
                   id="owner_last_name"
                   value={formData.owner_last_name}
-                  onChange={(e) => setFormData(prev => ({ ...prev, owner_last_name: e.target.value }))}
+                  onChange={(e) => handleInputChange('owner_last_name', e.target.value)}
                   placeholder="Ex: Dupont"
                   required
                 />
@@ -402,8 +408,8 @@ export const RestaurantForm = ({
                 <Input
                   id="owner_phone"
                   value={formData.owner_phone}
-                  onChange={(e) => setFormData(prev => ({ ...prev, owner_phone: e.target.value }))}
-                  placeholder="Ex: 06 12 34 56 78"
+                  onChange={(e) => handleInputChange('owner_phone', e.target.value)}
+                  placeholder="Ex: 067 123 456"
                 />
               </div>
 
@@ -428,9 +434,8 @@ export const RestaurantForm = ({
                     <Input
                       id="owner_username"
                       value={formData.owner_username}
-                      onChange={(e) => setFormData(prev => ({ ...prev, owner_username: e.target.value }))}
+                      onChange={(e) => handleInputChange('owner_username', e.target.value)}
                       placeholder="Nom d'utilisateur généré"
-                      readOnly
                     />
                     <Button
                       type="button"
@@ -451,9 +456,8 @@ export const RestaurantForm = ({
                       id="owner_password"
                       type="text"
                       value={formData.owner_password}
-                      onChange={(e) => setFormData(prev => ({ ...prev, owner_password: e.target.value }))}
+                      onChange={(e) => handleInputChange('owner_password', e.target.value)}
                       placeholder="Mot de passe généré"
-                      readOnly
                     />
                     <Button
                       type="button"

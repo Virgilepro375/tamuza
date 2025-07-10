@@ -264,7 +264,7 @@ const AdminRestaurants = () => {
                             </Badge>
                           </td>
                           <td className="p-4">
-                            <p className="text-sm">{restaurant.delivery_fee}€ • {restaurant.delivery_time}min</p>
+                            <p className="text-sm">{restaurant.delivery_fee} FCFA • {restaurant.delivery_time}min</p>
                           </td>
                           <td className="p-4 text-right">
                             <DropdownMenu>

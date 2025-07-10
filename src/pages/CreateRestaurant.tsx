@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarProvider } from '@/components/ui/sidebar';
@@ -35,8 +34,8 @@ const CreateRestaurant = () => {
     email: '',
     description: '',
     image_url: '',
-    delivery_fee: '2.50',
-    minimum_order: '15.00',
+    delivery_fee: '2500', // Changé pour FCFA
+    minimum_order: '15000', // Changé pour FCFA
     delivery_time: '30',
     
     // Owner data
@@ -245,7 +244,6 @@ const CreateRestaurant = () => {
             <Input
               id="delivery_fee"
               type="number"
-              step="0.01"
               value={formData.delivery_fee}
               onChange={(e) => handleInputChange('delivery_fee', e.target.value)}
             />
@@ -255,7 +253,6 @@ const CreateRestaurant = () => {
             <Input
               id="minimum_order"
               type="number"
-              step="0.01"
               value={formData.minimum_order}
               onChange={(e) => handleInputChange('minimum_order', e.target.value)}
             />
