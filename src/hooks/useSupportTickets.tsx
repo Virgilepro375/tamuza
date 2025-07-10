@@ -28,7 +28,9 @@ export const useSupportTickets = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setTickets(data || []);
+      
+      // Cast the data to our SupportTicket type since we know the database constraints
+      setTickets((data || []) as SupportTicket[]);
     } catch (error) {
       console.error('Error fetching tickets:', error);
       toast({
@@ -51,7 +53,7 @@ export const useSupportTickets = () => {
 
       if (error) throw error;
       
-      setTickets(prev => [data, ...prev]);
+      setTickets(prev => [data as SupportTicket, ...prev]);
       toast({
         title: "Succès",
         description: "Ticket créé avec succès",
@@ -81,7 +83,7 @@ export const useSupportTickets = () => {
       if (error) throw error;
       
       setTickets(prev => prev.map(ticket => 
-        ticket.id === id ? data : ticket
+        ticket.id === id ? (data as SupportTicket) : ticket
       ));
       
       toast({
