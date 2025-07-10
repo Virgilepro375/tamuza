@@ -64,6 +64,7 @@ Deno.serve(async (req) => {
     // Verify that the current user is an admin
     const { data: { user }, error: userError } = await supabase.auth.getUser()
     if (userError || !user) {
+      console.error('User not authenticated:', userError)
       throw new Error('User not authenticated')
     }
 
@@ -74,16 +75,24 @@ Deno.serve(async (req) => {
       .single()
 
     if (profileError || !profile || profile.user_type !== 'admin') {
+      console.error('Access denied - not admin:', profile)
       throw new Error('Only admins can create restaurants')
     }
 
     // Generate password if not provided
     const password = requestData.owner_password || Math.random().toString(36).slice(-8)
     
+    console.log('Creating user with credentials:', {
+      email: `${requestData.owner_username}@fooddelivery.local`,
+      username: requestData.owner_username,
+      password: password
+    })
+    
     // Create the restaurant owner user account
     const { data: newUser, error: createUserError } = await supabaseAdmin.auth.admin.createUser({
       email: `${requestData.owner_username}@fooddelivery.local`,
       password: password,
+      email_confirm: true, // Confirmer automatiquement l'email
       user_metadata: {
         username: requestData.owner_username,
         first_name: requestData.owner_first_name,

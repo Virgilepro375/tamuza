@@ -127,22 +127,33 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       setLoading(true);
       
-      // Pour l'admin, on utilise l'email directement
+      console.log('Attempting to sign in with username:', username);
+      
+      let email: string;
+      
+      // Pour l'admin, on utilise l'email spécial
       if (username === 'admin') {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: 'admin@fooddelivery.com',
-          password,
-        });
-        return { error };
+        email = 'admin@fooddelivery.com';
+      } else {
+        // Pour tous les autres utilisateurs, on utilise le format standard
+        email = `${username}@fooddelivery.local`;
       }
-
-      // Pour les autres utilisateurs, on utilise l'email généré
-      const { error } = await supabase.auth.signInWithPassword({
-        email: `${username}@fooddelivery.local`,
+      
+      console.log('Using email for login:', email);
+      
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
         password,
       });
 
-      return { error };
+      if (error) {
+        console.error('Sign in error:', error);
+        return { error };
+      }
+      
+      console.log('Sign in successful:', data.user?.email);
+      
+      return { error: null };
     } catch (error) {
       console.error('Sign in error:', error);
       return { error: { message: 'Erreur lors de la connexion' } };
