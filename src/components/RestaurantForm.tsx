@@ -1,395 +1,374 @@
 
-import React, { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Upload, X } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
-import { toast } from 'sonner';
-
-const restaurantSchema = z.object({
-  name: z.string().min(2, 'Le nom doit contenir au moins 2 caractères'),
-  category_id: z.string().min(1, 'La catégorie est requise'),
-  address: z.string().min(5, 'L\'adresse est requise'),
-  phone: z.string().optional(),
-  email: z.string().email('Email invalide').optional(),
-  description: z.string().optional(),
-  delivery_fee: z.string().min(1, 'Les frais de livraison sont requis'),
-  minimum_order: z.string().min(1, 'La commande minimum est requise'),
-  delivery_time: z.string().min(1, 'Le temps de livraison est requis'),
-  image_url: z.string().optional(),
-});
-
-type RestaurantFormData = z.infer<typeof restaurantSchema>;
-
-interface Category {
-  id: string;
-  name: string;
-}
+import { generatePassword, generateUsername } from '@/utils/passwordGenerator';
+import { Copy, RefreshCw } from 'lucide-react';
 
 interface RestaurantFormProps {
-  open: boolean;
-  onClose: () => void;
-  onSubmit: (data: any) => void;
-  restaurant?: any;
-  isEditing?: boolean;
+  categories: any[];
+  onSuccess?: () => void;
 }
 
-export const RestaurantForm = ({ 
-  open, 
-  onClose, 
-  onSubmit, 
-  restaurant, 
-  isEditing = false 
-}: RestaurantFormProps) => {
-  const { user } = useAuth();
-  const [imagePreview, setImagePreview] = useState<string>('');
-  const [categories, setCategories] = useState<Category[]>([]);
+export const RestaurantForm = ({ categories, onSuccess }: RestaurantFormProps) => {
   const [loading, setLoading] = useState(false);
-
-  const form = useForm<RestaurantFormData>({
-    resolver: zodResolver(restaurantSchema),
-    defaultValues: {
-      name: restaurant?.name || '',
-      category_id: restaurant?.category_id || '',
-      address: restaurant?.address || '',
-      phone: restaurant?.phone || '',
-      email: restaurant?.email || '',
-      description: restaurant?.description || '',
-      delivery_fee: restaurant?.delivery_fee?.toString() || '2.50',
-      minimum_order: restaurant?.minimum_order?.toString() || '15.00',
-      delivery_time: restaurant?.delivery_time?.toString() || '30',
-      image_url: restaurant?.image_url || '',
-    },
+  const { toast } = useToast();
+  
+  const [formData, setFormData] = useState({
+    // Restaurant info
+    name: '',
+    address: '',
+    phone: '',
+    email: '',
+    description: '',
+    category_id: '',
+    delivery_fee: '2.50',
+    minimum_order: '15.00',
+    delivery_time: '30',
+    
+    // Owner info
+    owner_first_name: '',
+    owner_last_name: '',
+    owner_phone: '',
+    owner_username: '',
+    owner_password: '',
   });
 
-  useEffect(() => {
-    if (open) {
-      fetchCategories();
-    }
-  }, [open]);
-
-  useEffect(() => {
-    if (restaurant?.image_url) {
-      setImagePreview(restaurant.image_url);
-    }
-  }, [restaurant]);
-
-  const fetchCategories = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('categories')
-        .select('id, name')
-        .order('name');
-      
-      if (error) throw error;
-      setCategories(data || []);
-    } catch (error) {
-      console.error('Error fetching categories:', error);
-      toast.error('Erreur lors du chargement des catégories');
-    }
+  const generateCredentials = () => {
+    const username = generateUsername(formData.owner_first_name, formData.owner_last_name);
+    const password = generatePassword();
+    
+    setFormData(prev => ({
+      ...prev,
+      owner_username: username,
+      owner_password: password
+    }));
   };
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const result = e.target?.result as string;
-        setImagePreview(result);
-        form.setValue('image_url', result);
-      };
-      reader.readAsDataURL(file);
-    }
+  const copyToClipboard = (text: string, type: string) => {
+    navigator.clipboard.writeText(text);
+    toast({
+      title: "Copié",
+      description: `${type} copié dans le presse-papiers`,
+    });
   };
 
-  const handleSubmit = async (data: RestaurantFormData) => {
-    if (!user) {
-      toast.error('Vous devez être connecté');
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.name || !formData.address || !formData.owner_first_name || !formData.owner_last_name) {
+      toast({
+        title: "Erreur",
+        description: "Veuillez remplir tous les champs obligatoires",
+        variant: "destructive",
+      });
       return;
     }
 
     setLoading(true);
+
     try {
-      const restaurantData = {
-        name: data.name,
-        category_id: data.category_id,
-        address: data.address,
-        phone: data.phone || null,
-        email: data.email || null,
-        description: data.description || null,
-        delivery_fee: parseFloat(data.delivery_fee),
-        minimum_order: parseFloat(data.minimum_order),
-        delivery_time: parseInt(data.delivery_time),
-        image_url: data.image_url || null,
-        owner_id: user.id,
-        is_open: true
-      };
+      // First create the user account
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: formData.email || `${formData.owner_username}@temp.com`,
+        password: formData.owner_password,
+        options: {
+          data: {
+            username: formData.owner_username,
+            first_name: formData.owner_first_name,
+            last_name: formData.owner_last_name,
+            user_type: 'restaurant_owner'
+          }
+        }
+      });
 
-      if (isEditing && restaurant?.id) {
-        const { error } = await supabase
-          .from('restaurants')
-          .update(restaurantData)
-          .eq('id', restaurant.id);
-        
-        if (error) throw error;
-        toast.success('Restaurant mis à jour avec succès');
-      } else {
-        const { error } = await supabase
-          .from('restaurants')
-          .insert([restaurantData]);
-        
-        if (error) throw error;
-        toast.success('Restaurant créé avec succès');
-      }
+      if (authError) throw authError;
+      
+      // Create the restaurant
+      const { error: restaurantError } = await supabase
+        .from('restaurants')
+        .insert([{
+          name: formData.name,
+          address: formData.address,
+          phone: formData.phone,
+          email: formData.email,
+          description: formData.description,
+          category_id: formData.category_id || null,
+          delivery_fee: parseFloat(formData.delivery_fee),
+          minimum_order: parseFloat(formData.minimum_order),
+          delivery_time: parseInt(formData.delivery_time),
+          owner_id: authData.user?.id,
+          is_open: true
+        }]);
 
-      onSubmit(restaurantData);
-      form.reset();
-      setImagePreview('');
-      onClose();
+      if (restaurantError) throw restaurantError;
+
+      toast({
+        title: "Succès",
+        description: "Restaurant créé avec succès",
+      });
+
+      // Reset form
+      setFormData({
+        name: '',
+        address: '',
+        phone: '',
+        email: '',
+        description: '',
+        category_id: '',
+        delivery_fee: '2.50',
+        minimum_order: '15.00',
+        delivery_time: '30',
+        owner_first_name: '',
+        owner_last_name: '',
+        owner_phone: '',
+        owner_username: '',
+        owner_password: '',
+      });
+
+      onSuccess?.();
     } catch (error) {
-      console.error('Error saving restaurant:', error);
-      toast.error('Erreur lors de la sauvegarde du restaurant');
+      console.error('Error creating restaurant:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible de créer le restaurant",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>
-            {isEditing ? 'Modifier le restaurant' : 'Ajouter un restaurant'}
-          </DialogTitle>
-        </DialogHeader>
-
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Nom du restaurant</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Nom du restaurant" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="category_id"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Catégorie</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choisir une catégorie" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {categories.map((category) => (
-                        <SelectItem key={category.id} value={category.id}>
-                          {category.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="address"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Adresse</FormLabel>
-                  <FormControl>
-                    <Input placeholder="123 Rue de la Paix, Paris" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Téléphone</FormLabel>
-                    <FormControl>
-                      <Input placeholder="+237 6XX XXX XXX" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder="contact@restaurant.com" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+    <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Restaurant Information */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Informations du restaurant</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="name">Nom du restaurant *</Label>
+              <Input
+                id="name"
+                value={formData.name}
+                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                placeholder="Ex: Pizza Palace"
+                required
               />
             </div>
 
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Description du restaurant" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div>
+              <Label htmlFor="address">Adresse *</Label>
+              <Input
+                id="address"
+                value={formData.address}
+                onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
+                placeholder="Ex: 123 Rue de la Paix, Paris"
+                required
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="phone">Téléphone</Label>
+              <Input
+                id="phone"
+                value={formData.phone}
+                onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                placeholder="Ex: 01 23 45 67 89"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                placeholder="Ex: contact@pizzapalace.fr"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="category">Catégorie</Label>
+              <Select value={formData.category_id} onValueChange={(value) => setFormData(prev => ({ ...prev, category_id: value }))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Sélectionner une catégorie" />
+                </SelectTrigger>
+                <SelectContent className="bg-white">
+                  {categories.map((category) => (
+                    <SelectItem key={category.id} value={category.id}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="description">Description</Label>
+              <Textarea
+                id="description"
+                value={formData.description}
+                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                placeholder="Décrivez votre restaurant..."
+                rows={3}
+              />
+            </div>
 
             <div className="grid grid-cols-3 gap-4">
-              <FormField
-                control={form.control}
-                name="delivery_fee"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Frais de livraison</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="0.01" placeholder="2.50" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div>
+                <Label htmlFor="delivery_fee">Frais de livraison (€)</Label>
+                <Input
+                  id="delivery_fee"
+                  type="number"
+                  step="0.01"
+                  value={formData.delivery_fee}
+                  onChange={(e) => setFormData(prev => ({ ...prev, delivery_fee: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label htmlFor="minimum_order">Commande min (€)</Label>
+                <Input
+                  id="minimum_order"
+                  type="number"
+                  step="0.01"
+                  value={formData.minimum_order}
+                  onChange={(e) => setFormData(prev => ({ ...prev, minimum_order: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label htmlFor="delivery_time">Temps livraison (min)</Label>
+                <Input
+                  id="delivery_time"
+                  type="number"
+                  value={formData.delivery_time}
+                  onChange={(e) => setFormData(prev => ({ ...prev, delivery_time: e.target.value }))}
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-              <FormField
-                control={form.control}
-                name="minimum_order"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Commande minimum</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="0.01" placeholder="15.00" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="delivery_time"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Temps de livraison (min)</FormLabel>
-                    <FormControl>
-                      <Input type="number" placeholder="30" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+        {/* Owner Information */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Propriétaire/Manager</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="owner_first_name">Prénom *</Label>
+              <Input
+                id="owner_first_name"
+                value={formData.owner_first_name}
+                onChange={(e) => setFormData(prev => ({ ...prev, owner_first_name: e.target.value }))}
+                placeholder="Ex: Jean"
+                required
               />
             </div>
 
-            <FormField
-              control={form.control}
-              name="image_url"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Photo du restaurant</FormLabel>
-                  <FormControl>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleImageUpload}
-                          className="hidden"
-                          id="restaurant-image"
-                        />
-                        <label
-                          htmlFor="restaurant-image"
-                          className="flex items-center gap-2 px-3 py-2 border border-input rounded-md cursor-pointer hover:bg-accent"
-                        >
-                          <Upload className="h-4 w-4" />
-                          Choisir une image
-                        </label>
-                      </div>
-                      {imagePreview && (
-                        <div className="relative w-20 h-20">
-                          <img
-                            src={imagePreview}
-                            alt="Aperçu"
-                            className="w-full h-full object-cover rounded-md"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setImagePreview('');
-                              form.setValue('image_url', '');
-                            }}
-                            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="flex justify-end gap-2 pt-4">
-              <Button type="button" variant="outline" onClick={onClose}>
-                Annuler
-              </Button>
-              <Button 
-                type="submit" 
-                disabled={loading}
-                className="bg-delivery-orange hover:bg-delivery-orange-hover"
-              >
-                {loading ? 'Sauvegarde...' : (isEditing ? 'Modifier' : 'Ajouter')}
-              </Button>
+            <div>
+              <Label htmlFor="owner_last_name">Nom *</Label>
+              <Input
+                id="owner_last_name"
+                value={formData.owner_last_name}
+                onChange={(e) => setFormData(prev => ({ ...prev, owner_last_name: e.target.value }))}
+                placeholder="Ex: Dupont"
+                required
+              />
             </div>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+
+            <div>
+              <Label htmlFor="owner_phone">Téléphone</Label>
+              <Input
+                id="owner_phone"
+                value={formData.owner_phone}
+                onChange={(e) => setFormData(prev => ({ ...prev, owner_phone: e.target.value }))}
+                placeholder="Ex: 06 12 34 56 78"
+              />
+            </div>
+
+            <div className="space-y-4 p-4 bg-gray-50 rounded-lg">
+              <div className="flex items-center justify-between">
+                <Label>Identifiants de connexion</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={generateCredentials}
+                  disabled={!formData.owner_first_name || !formData.owner_last_name}
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Générer
+                </Button>
+              </div>
+
+              <div>
+                <Label htmlFor="owner_username">Nom d'utilisateur</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="owner_username"
+                    value={formData.owner_username}
+                    onChange={(e) => setFormData(prev => ({ ...prev, owner_username: e.target.value }))}
+                    placeholder="Nom d'utilisateur généré"
+                    readOnly
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => copyToClipboard(formData.owner_username, 'Nom d\'utilisateur')}
+                    disabled={!formData.owner_username}
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="owner_password">Mot de passe</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="owner_password"
+                    type="text"
+                    value={formData.owner_password}
+                    onChange={(e) => setFormData(prev => ({ ...prev, owner_password: e.target.value }))}
+                    placeholder="Mot de passe généré"
+                    readOnly
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => copyToClipboard(formData.owner_password, 'Mot de passe')}
+                    disabled={!formData.owner_password}
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <p className="text-sm text-gray-600">
+                Ces identifiants pourront être modifiés dans les paramètres du restaurant
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="flex justify-end">
+        <Button type="submit" disabled={loading} className="bg-delivery-orange hover:bg-delivery-orange-hover">
+          {loading ? 'Création en cours...' : 'Créer le restaurant'}
+        </Button>
+      </div>
+    </form>
   );
 };

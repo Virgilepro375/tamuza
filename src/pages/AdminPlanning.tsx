@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { AdminSidebar } from '@/components/AdminSidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,20 +10,20 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { useSchedules } from '@/hooks/useSchedules';
 import {
   Calendar,
   Plus,
   Clock,
   MapPin,
   User,
-  Truck,
   Edit,
   Trash2,
   Eye
 } from 'lucide-react';
 
 interface Event {
-  id: number;
+  id: string;
   title: string;
   type: 'training' | 'maintenance' | 'meeting' | 'delivery';
   date: string;
@@ -50,10 +49,11 @@ const AdminPlanning = () => {
     description: ''
   });
   const { toast } = useToast();
+  const { schedules, loading: schedulesLoading } = useSchedules();
 
   const [events, setEvents] = useState<Event[]>([
     { 
-      id: 1, 
+      id: '1', 
       title: 'Formation nouveaux livreurs',
       type: 'training',
       date: '2024-01-20',
@@ -64,7 +64,7 @@ const AdminPlanning = () => {
       description: 'Formation sur les procédures de livraison et service client'
     },
     { 
-      id: 2, 
+      id: '2', 
       title: 'Maintenance serveurs',
       type: 'maintenance',
       date: '2024-01-22',
@@ -75,7 +75,7 @@ const AdminPlanning = () => {
       description: 'Mise à jour des serveurs et maintenance préventive'
     },
     { 
-      id: 3, 
+      id: '3', 
       title: 'Réunion restaurateurs',
       type: 'meeting',
       date: '2024-01-25',
@@ -138,7 +138,7 @@ const AdminPlanning = () => {
     }
 
     const newEvent: Event = {
-      id: events.length + 1,
+      id: (events.length + 1).toString(),
       title: eventForm.title,
       type: eventForm.type as Event['type'],
       date: eventForm.date,
@@ -188,7 +188,7 @@ const AdminPlanning = () => {
     });
   };
 
-  const handleDeleteEvent = (eventId: number) => {
+  const handleDeleteEvent = (eventId: string) => {
     const updatedEvents = events.filter(event => event.id !== eventId);
     setEvents(updatedEvents);
     
@@ -198,7 +198,7 @@ const AdminPlanning = () => {
     });
   };
 
-  const handleUpdateEventStatus = (eventId: number, newStatus: string) => {
+  const handleUpdateEventStatus = (eventId: string, newStatus: string) => {
     const updatedEvents = events.map(event =>
       event.id === eventId 
         ? { ...event, status: newStatus as Event['status'] }
@@ -247,6 +247,11 @@ const AdminPlanning = () => {
   const getEventsForCalendar = () => {
     const eventDays = events.map(event => parseInt(event.date.split('-')[2]));
     return eventDays;
+  };
+
+  const getDayName = (dayOfWeek: number) => {
+    const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+    return days[dayOfWeek];
   };
 
   return (
@@ -362,7 +367,44 @@ const AdminPlanning = () => {
           </div>
         </header>
 
-        <main className="p-6">
+        <main className="p-6 space-y-6">
+          {/* Section Horaires des restaurants */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Clock className="h-5 w-5 mr-2" />
+                Horaires des restaurants ({schedules.length})
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {schedulesLoading ? (
+                <div className="text-center py-4">Chargement des horaires...</div>
+              ) : schedules.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {schedules.map((schedule) => (
+                    <div key={schedule.id} className="p-4 border rounded-lg">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-medium">{getDayName(schedule.day_of_week)}</h4>
+                        <Badge variant={schedule.is_open ? 'default' : 'secondary'}>
+                          {schedule.is_open ? 'Ouvert' : 'Fermé'}
+                        </Badge>
+                      </div>
+                      {schedule.is_open && (
+                        <p className="text-sm text-gray-600">
+                          {schedule.open_time} - {schedule.close_time}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-gray-500">
+                  Aucun horaire défini
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Calendrier simplifié */}
             <div className="lg:col-span-1">
@@ -501,7 +543,6 @@ const AdminPlanning = () => {
         </main>
       </div>
 
-      {/* Dialog pour voir les détails */}
       <Dialog open={isViewingEvent} onOpenChange={setIsViewingEvent}>
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -559,7 +600,6 @@ const AdminPlanning = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Dialog pour modifier */}
       <Dialog open={isEditingEvent} onOpenChange={(open) => {
         setIsEditingEvent(open);
         if (!open) resetForm();
