@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { generatePassword, generateUsername } from '@/utils/passwordGenerator';
 import { Copy, RefreshCw } from 'lucide-react';
+import { ImageUpload } from './ImageUpload';
 
 interface Category {
   id: string;
@@ -29,6 +30,7 @@ interface Restaurant {
   minimum_order: number;
   delivery_time: number;
   is_open: boolean;
+  image_url: string | null;
 }
 
 interface RestaurantFormProps {
@@ -54,36 +56,88 @@ export const RestaurantForm = ({
   const [availableCategories, setAvailableCategories] = useState<Category[]>(categories);
   const { toast } = useToast();
   
-  const [formData, setFormData] = useState({
+  // État stable pour le formulaire
+  const [formData, setFormData] = useState(() => ({
     // Restaurant info
-    name: '',
-    address: '',
-    phone: '',
-    email: '',
-    description: '',
-    category_id: '',
-    delivery_fee: '2500', // Changé pour FCFA
-    minimum_order: '15000', // Changé pour FCFA
-    delivery_time: '30',
+    name: restaurant?.name || '',
+    address: restaurant?.address || '',
+    phone: restaurant?.phone || '',
+    email: restaurant?.email || '',
+    description: restaurant?.description || '',
+    category_id: restaurant?.category_id || '',
+    delivery_fee: restaurant?.delivery_fee?.toString() || '2500',
+    minimum_order: restaurant?.minimum_order?.toString() || '15000',
+    delivery_time: restaurant?.delivery_time?.toString() || '30',
+    image_url: restaurant?.image_url || '',
     
-    // Owner info
+    // Owner info (seulement pour les nouveaux restaurants)
     owner_first_name: '',
     owner_last_name: '',
     owner_phone: '',
     owner_username: '',
     owner_password: '',
-  });
+  }));
 
-  // Fetch categories if not provided
-  useEffect(() => {
-    if (availableCategories.length === 0) {
-      fetchCategories();
-    }
+  // Gestionnaires d'événements mémorisés
+  const handleInputChange = useCallback((field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
   }, []);
 
-  // Pre-fill form when editing
+  const handleImageChange = useCallback((imageUrl: string) => {
+    setFormData(prev => ({ ...prev, image_url: imageUrl }));
+  }, []);
+
+  const generateCredentials = useCallback(() => {
+    if (!formData.owner_first_name || !formData.owner_last_name) {
+      toast({
+        title: "Erreur",
+        description: "Veuillez d'abord saisir le prénom et le nom",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const username = generateUsername(formData.owner_first_name, formData.owner_last_name);
+    const password = generatePassword();
+    
+    setFormData(prev => ({
+      ...prev,
+      owner_username: username,
+      owner_password: password
+    }));
+  }, [formData.owner_first_name, formData.owner_last_name, toast]);
+
+  const copyToClipboard = useCallback((text: string, type: string) => {
+    navigator.clipboard.writeText(text);
+    toast({
+      title: "Copié",
+      description: `${type} copié dans le presse-papiers`,
+    });
+  }, [toast]);
+
+  // Chargement des catégories
   useEffect(() => {
-    if (isEditing && restaurant) {
+    if (availableCategories.length === 0) {
+      const fetchCategories = async () => {
+        try {
+          const { data, error } = await supabase
+            .from('categories')
+            .select('id, name')
+            .order('name');
+
+          if (error) throw error;
+          setAvailableCategories(data || []);
+        } catch (error) {
+          console.error('Error fetching categories:', error);
+        }
+      };
+      fetchCategories();
+    }
+  }, [availableCategories.length]);
+
+  // Mise à jour du formulaire lors de l'édition
+  useEffect(() => {
+    if (isEditing && restaurant && open) {
       setFormData(prev => ({
         ...prev,
         name: restaurant.name || '',
@@ -95,9 +149,10 @@ export const RestaurantForm = ({
         delivery_fee: restaurant.delivery_fee?.toString() || '2500',
         minimum_order: restaurant.minimum_order?.toString() || '15000',
         delivery_time: restaurant.delivery_time?.toString() || '30',
+        image_url: restaurant.image_url || '',
       }));
-    } else if (!isEditing) {
-      // Reset form for new restaurant
+    } else if (!isEditing && open) {
+      // Reset pour nouveau restaurant
       setFormData({
         name: '',
         address: '',
@@ -108,6 +163,7 @@ export const RestaurantForm = ({
         delivery_fee: '2500',
         minimum_order: '15000',
         delivery_time: '30',
+        image_url: '',
         owner_first_name: '',
         owner_last_name: '',
         owner_phone: '',
@@ -116,43 +172,6 @@ export const RestaurantForm = ({
       });
     }
   }, [isEditing, restaurant, open]);
-
-  const fetchCategories = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('categories')
-        .select('id, name')
-        .order('name');
-
-      if (error) throw error;
-      setAvailableCategories(data || []);
-    } catch (error) {
-      console.error('Error fetching categories:', error);
-    }
-  };
-
-  const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
-
-  const generateCredentials = () => {
-    const username = generateUsername(formData.owner_first_name, formData.owner_last_name);
-    const password = generatePassword();
-    
-    setFormData(prev => ({
-      ...prev,
-      owner_username: username,
-      owner_password: password
-    }));
-  };
-
-  const copyToClipboard = (text: string, type: string) => {
-    navigator.clipboard.writeText(text);
-    toast({
-      title: "Copié",
-      description: `${type} copié dans le presse-papiers`,
-    });
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -166,10 +185,10 @@ export const RestaurantForm = ({
       return;
     }
 
-    if (!isEditing && (!formData.owner_first_name || !formData.owner_last_name)) {
+    if (!isEditing && (!formData.owner_first_name || !formData.owner_last_name || !formData.owner_username || !formData.owner_password)) {
       toast({
         title: "Erreur",
-        description: "Veuillez remplir les informations du propriétaire",
+        description: "Veuillez remplir toutes les informations du propriétaire et générer les identifiants",
         variant: "destructive",
       });
       return;
@@ -179,19 +198,20 @@ export const RestaurantForm = ({
 
     try {
       if (isEditing && restaurant) {
-        // Update existing restaurant
+        // Mise à jour du restaurant existant
         const { error: restaurantError } = await supabase
           .from('restaurants')
           .update({
             name: formData.name,
             address: formData.address,
-            phone: formData.phone,
-            email: formData.email,
-            description: formData.description,
+            phone: formData.phone || null,
+            email: formData.email || null,
+            description: formData.description || null,
             category_id: formData.category_id || null,
             delivery_fee: parseFloat(formData.delivery_fee),
             minimum_order: parseFloat(formData.minimum_order),
             delivery_time: parseInt(formData.delivery_time),
+            image_url: formData.image_url || null,
           })
           .eq('id', restaurant.id);
 
@@ -202,8 +222,24 @@ export const RestaurantForm = ({
           description: "Restaurant mis à jour avec succès",
         });
       } else {
-        // Create new restaurant with owner using edge function
-        console.log('Calling create-restaurant-with-owner function...');
+        // Création d'un nouveau restaurant avec propriétaire
+        console.log('Calling create-restaurant-with-owner function with data:', {
+          name: formData.name,
+          category_id: formData.category_id,
+          address: formData.address,
+          phone: formData.phone,
+          email: formData.email,
+          description: formData.description,
+          image_url: formData.image_url,
+          delivery_fee: parseFloat(formData.delivery_fee),
+          minimum_order: parseFloat(formData.minimum_order),
+          delivery_time: parseInt(formData.delivery_time),
+          owner_username: formData.owner_username,
+          owner_password: formData.owner_password,
+          owner_first_name: formData.owner_first_name,
+          owner_last_name: formData.owner_last_name,
+          owner_phone: formData.owner_phone,
+        });
         
         const { data: result, error } = await supabase.functions.invoke('create-restaurant-with-owner', {
           body: {
@@ -214,6 +250,7 @@ export const RestaurantForm = ({
             phone: formData.phone || undefined,
             email: formData.email || undefined,
             description: formData.description || undefined,
+            image_url: formData.image_url || undefined,
             delivery_fee: parseFloat(formData.delivery_fee),
             minimum_order: parseFloat(formData.minimum_order),
             delivery_time: parseInt(formData.delivery_time),
@@ -232,22 +269,20 @@ export const RestaurantForm = ({
           throw error;
         }
 
-        if (!result.success) {
-          throw new Error(result.error || 'Erreur inconnue');
+        if (!result?.success) {
+          throw new Error(result?.error || 'Erreur inconnue lors de la création');
         }
 
         console.log('Restaurant and owner created successfully:', result);
         
         toast({
           title: "Succès",
-          description: `Restaurant créé avec succès ! 
-          Identifiants : ${result.owner.username}
-          Mot de passe : ${result.owner.temporary_password}`,
+          description: `Restaurant créé avec succès ! Identifiants : ${result.owner.username} / ${result.owner.temporary_password}`,
           duration: 8000,
         });
       }
 
-      // Call callbacks
+      // Callbacks
       onSubmit?.(formData);
       onSuccess?.();
       onClose?.();
@@ -266,7 +301,7 @@ export const RestaurantForm = ({
   const FormContent = () => (
     <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Restaurant Information */}
+        {/* Informations du restaurant */}
         <Card>
           <CardHeader>
             <CardTitle>Informations du restaurant</CardTitle>
@@ -342,6 +377,15 @@ export const RestaurantForm = ({
               />
             </div>
 
+            <div>
+              <Label>Image du restaurant</Label>
+              <ImageUpload
+                value={formData.image_url}
+                onChange={handleImageChange}
+                placeholder="URL de l'image du restaurant"
+              />
+            </div>
+
             <div className="grid grid-cols-3 gap-4">
               <div>
                 <Label htmlFor="delivery_fee">Frais de livraison (FCFA)</Label>
@@ -374,7 +418,7 @@ export const RestaurantForm = ({
           </CardContent>
         </Card>
 
-        {/* Owner Information - Only for new restaurants */}
+        {/* Informations du propriétaire - Seulement pour les nouveaux restaurants */}
         {!isEditing && (
           <Card>
             <CardHeader>
@@ -436,6 +480,7 @@ export const RestaurantForm = ({
                       value={formData.owner_username}
                       onChange={(e) => handleInputChange('owner_username', e.target.value)}
                       placeholder="Nom d'utilisateur généré"
+                      readOnly
                     />
                     <Button
                       type="button"
@@ -458,6 +503,7 @@ export const RestaurantForm = ({
                       value={formData.owner_password}
                       onChange={(e) => handleInputChange('owner_password', e.target.value)}
                       placeholder="Mot de passe généré"
+                      readOnly
                     />
                     <Button
                       type="button"
@@ -493,7 +539,7 @@ export const RestaurantForm = ({
     </form>
   );
 
-  // If open prop is provided, render as dialog
+  // Si open est défini, rendre comme dialog
   if (open !== undefined) {
     return (
       <Dialog open={open} onOpenChange={onClose}>
@@ -509,6 +555,6 @@ export const RestaurantForm = ({
     );
   }
 
-  // Otherwise render normally
+  // Sinon rendre normalement
   return <FormContent />;
 };

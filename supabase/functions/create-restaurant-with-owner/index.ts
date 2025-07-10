@@ -28,13 +28,63 @@ interface CreateRestaurantRequest {
 }
 
 Deno.serve(async (req) => {
+  console.log('=== CREATE RESTAURANT WITH OWNER FUNCTION START ===')
+  
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
+    console.log('Handling CORS preflight request')
     return new Response(null, { headers: corsHeaders })
   }
 
   try {
-    // Create Supabase client with service role key for admin operations
+    console.log('Method:', req.method)
+    console.log('Headers:', Object.fromEntries(req.headers.entries()))
+    
+    // Parse request body
+    let requestData: CreateRestaurantRequest
+    try {
+      requestData = await req.json()
+      console.log('Request data received:', {
+        name: requestData.name,
+        category_id: requestData.category_id,
+        address: requestData.address,
+        owner_username: requestData.owner_username,
+        owner_first_name: requestData.owner_first_name,
+        owner_last_name: requestData.owner_last_name
+      })
+    } catch (error) {
+      console.error('Error parsing request body:', error)
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: 'Invalid request body - must be valid JSON'
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 400,
+        }
+      )
+    }
+
+    // Validate required fields
+    const requiredFields = ['name', 'category_id', 'address', 'owner_username', 'owner_password', 'owner_first_name', 'owner_last_name']
+    const missingFields = requiredFields.filter(field => !requestData[field as keyof CreateRestaurantRequest])
+    
+    if (missingFields.length > 0) {
+      console.error('Missing required fields:', missingFields)
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: `Missing required fields: ${missingFields.join(', ')}`
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 400,
+        }
+      )
+    }
+
+    // Create Supabase clients
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
@@ -43,9 +93,9 @@ Deno.serve(async (req) => {
           autoRefreshToken: false,
           persistSession: false
         }
-    })
+      }
+    )
 
-    // Create regular client for checking current user
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_ANON_KEY') ?? '',
@@ -57,16 +107,25 @@ Deno.serve(async (req) => {
       }
     )
 
-    const requestData: CreateRestaurantRequest = await req.json()
-    
-    console.log('Creating restaurant with owner:', requestData.name)
+    console.log('Supabase clients created successfully')
 
-    // Verify that the current user is an admin
+    // Verify current user is admin
     const { data: { user }, error: userError } = await supabase.auth.getUser()
     if (userError || !user) {
-      console.error('User not authenticated:', userError)
-      throw new Error('User not authenticated')
+      console.error('User authentication failed:', userError)
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: 'User not authenticated'
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 401,
+        }
+      )
     }
+
+    console.log('User authenticated:', user.id)
 
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
@@ -75,24 +134,31 @@ Deno.serve(async (req) => {
       .single()
 
     if (profileError || !profile || profile.user_type !== 'admin') {
-      console.error('Access denied - not admin:', profile)
-      throw new Error('Only admins can create restaurants')
+      console.error('Admin check failed:', profileError, profile)
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: 'Only admins can create restaurants'
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 403,
+        }
+      )
     }
+
+    console.log('Admin verification passed')
 
     // Generate password if not provided
     const password = requestData.owner_password || Math.random().toString(36).slice(-8)
     
-    console.log('Creating user with credentials:', {
-      email: `${requestData.owner_username}@fooddelivery.local`,
-      username: requestData.owner_username,
-      password: password
-    })
+    console.log('Creating user account with email:', `${requestData.owner_username}@fooddelivery.local`)
     
-    // Create the restaurant owner user account
+    // Create restaurant owner user account
     const { data: newUser, error: createUserError } = await supabaseAdmin.auth.admin.createUser({
       email: `${requestData.owner_username}@fooddelivery.local`,
       password: password,
-      email_confirm: true, // Confirmer automatiquement l'email
+      email_confirm: true,
       user_metadata: {
         username: requestData.owner_username,
         first_name: requestData.owner_first_name,
@@ -101,13 +167,22 @@ Deno.serve(async (req) => {
     })
 
     if (createUserError || !newUser.user) {
-      console.error('Error creating user:', createUserError)
-      throw new Error(`Failed to create user account: ${createUserError?.message}`)
+      console.error('User creation failed:', createUserError)
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: `Failed to create user account: ${createUserError?.message || 'Unknown error'}`
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 400,
+        }
+      )
     }
 
     console.log('User created successfully:', newUser.user.id)
 
-    // Create the profile for the restaurant owner
+    // Create profile for restaurant owner
     const { error: profileCreateError } = await supabaseAdmin
       .from('profiles')
       .insert({
@@ -120,15 +195,24 @@ Deno.serve(async (req) => {
       })
 
     if (profileCreateError) {
-      console.error('Error creating profile:', profileCreateError)
-      // Clean up the user if profile creation fails
+      console.error('Profile creation failed:', profileCreateError)
+      // Clean up user
       await supabaseAdmin.auth.admin.deleteUser(newUser.user.id)
-      throw new Error(`Failed to create user profile: ${profileCreateError.message}`)
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: `Failed to create user profile: ${profileCreateError.message}`
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 400,
+        }
+      )
     }
 
     console.log('Profile created successfully')
 
-    // Create the restaurant
+    // Create restaurant
     const restaurantData = {
       name: requestData.name,
       category_id: requestData.category_id,
@@ -137,12 +221,14 @@ Deno.serve(async (req) => {
       email: requestData.email,
       description: requestData.description,
       image_url: requestData.image_url,
-      delivery_fee: requestData.delivery_fee || 2.50,
-      minimum_order: requestData.minimum_order || 15.00,
+      delivery_fee: requestData.delivery_fee || 2500,
+      minimum_order: requestData.minimum_order || 15000,
       delivery_time: requestData.delivery_time || 30,
       owner_id: newUser.user.id,
       is_open: true
     }
+
+    console.log('Creating restaurant with data:', restaurantData)
 
     const { data: restaurant, error: restaurantError } = await supabaseAdmin
       .from('restaurants')
@@ -151,13 +237,23 @@ Deno.serve(async (req) => {
       .single()
 
     if (restaurantError) {
-      console.error('Error creating restaurant:', restaurantError)
-      // Clean up the user and profile if restaurant creation fails
+      console.error('Restaurant creation failed:', restaurantError)
+      // Clean up user and profile
       await supabaseAdmin.auth.admin.deleteUser(newUser.user.id)
-      throw new Error(`Failed to create restaurant: ${restaurantError.message}`)
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: `Failed to create restaurant: ${restaurantError.message}`
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 400,
+        }
+      )
     }
 
     console.log('Restaurant created successfully:', restaurant.id)
+    console.log('=== CREATE RESTAURANT WITH OWNER FUNCTION SUCCESS ===')
 
     return new Response(
       JSON.stringify({
@@ -177,15 +273,17 @@ Deno.serve(async (req) => {
     )
 
   } catch (error) {
-    console.error('Error in create-restaurant-with-owner:', error)
+    console.error('=== CREATE RESTAURANT WITH OWNER FUNCTION ERROR ===')
+    console.error('Unexpected error:', error)
+    console.error('Error stack:', error.stack)
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message || 'An unexpected error occurred'
+        error: `Unexpected error: ${error.message || 'Unknown error occurred'}`
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 400,
+        status: 500,
       }
     )
   }
