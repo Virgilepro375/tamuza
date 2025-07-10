@@ -1,283 +1,280 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Search, Filter, MoreHorizontal, Edit, Eye, UserCheck, UserX } from 'lucide-react';
 import { AdminSidebar } from '@/components/AdminSidebar';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { useToast } from '@/hooks/use-toast';
 import {
-  Users,
-  Search,
-  Eye,
-  Ban,
-  Mail,
-  Phone,
-  UserCheck,
-  UserX
-} from 'lucide-react';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
-interface Client {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  orders: number;
-  totalSpent: string;
-  status: 'active' | 'suspended';
-  joinDate: string;
+interface Profile {
+  id: string;
+  username: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  phone: string | null;
+  user_type: string | null;
+  created_at: string | null;
 }
 
 const AdminClients = () => {
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [isViewingClient, setIsViewingClient] = useState(false);
-  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
-  const { toast } = useToast();
 
-  const [clients, setClients] = useState<Client[]>([
-    { 
-      id: 1, 
-      name: 'Jean Dupont', 
-      email: 'jean@email.com',
-      phone: '+33 6 12 34 56 78',
-      orders: 15,
-      totalSpent: '45000 FCFA',
-      status: 'active',
-      joinDate: '2024-01-15'
-    },
-    { 
-      id: 2, 
-      name: 'Marie Martin', 
-      email: 'marie@email.com',
-      phone: '+33 6 98 76 54 32',
-      orders: 23,
-      totalSpent: '78000 FCFA',
-      status: 'active',
-      joinDate: '2023-12-10'
-    },
-    { 
-      id: 3, 
-      name: 'Pierre Durand', 
-      email: 'pierre@email.com',
-      phone: '+33 6 11 22 33 44',
-      orders: 8,
-      totalSpent: '25000 FCFA',
-      status: 'suspended',
-      joinDate: '2024-01-20'
-    },
-  ]);
+  useEffect(() => {
+    fetchProfiles();
+  }, []);
 
-  const filteredClients = clients.filter(client =>
-    client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    client.email.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const fetchProfiles = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-  const handleViewClient = (client: Client) => {
-    setSelectedClient(client);
-    setIsViewingClient(true);
+      if (error) {
+        console.error('Error fetching profiles:', error);
+        throw error;
+      }
+
+      console.log('Fetched profiles:', data);
+      setProfiles(data || []);
+    } catch (error) {
+      console.error('Error fetching profiles:', error);
+      toast.error('Erreur lors du chargement des profils');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleToggleStatus = (clientId: number) => {
-    const updatedClients = clients.map(client =>
-      client.id === clientId 
-        ? { ...client, status: client.status === 'active' ? 'suspended' : 'active' as 'active' | 'suspended' }
-        : client
-    );
-    setClients(updatedClients);
+  const getDisplayName = (profile: Profile) => {
+    if (profile.first_name && profile.last_name) {
+      return `${profile.first_name} ${profile.last_name}`;
+    }
+    return profile.username || 'Utilisateur sans nom';
+  };
+
+  const getUserTypeLabel = (userType: string | null) => {
+    switch (userType) {
+      case 'admin':
+        return 'Administrateur';
+      case 'restaurant':
+        return 'Propriétaire de restaurant';
+      case 'client':
+        return 'Client';
+      default:
+        return 'Non défini';
+    }
+  };
+
+  const getUserTypeColor = (userType: string | null) => {
+    switch (userType) {
+      case 'admin':
+        return 'bg-red-100 text-red-800';
+      case 'restaurant':
+        return 'bg-blue-100 text-blue-800';
+      case 'client':
+        return 'bg-green-100 text-green-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const filteredProfiles = profiles.filter(profile => {
+    const searchLower = searchTerm.toLowerCase();
+    const displayName = getDisplayName(profile).toLowerCase();
+    const username = (profile.username || '').toLowerCase();
+    const phone = (profile.phone || '').toLowerCase();
     
-    const client = clients.find(c => c.id === clientId);
-    const newStatus = client?.status === 'active' ? 'suspendu' : 'activé';
-    
-    toast({
-      title: "Succès",
-      description: `Client ${newStatus} avec succès`,
-    });
-  };
+    return displayName.includes(searchLower) || 
+           username.includes(searchLower) || 
+           phone.includes(searchLower);
+  });
 
-  const exportClients = () => {
-    toast({
-      title: "Export en cours",
-      description: "Les données des clients sont en cours d'export",
-    });
-  };
+  const clientProfiles = filteredProfiles.filter(p => p.user_type === 'client' || !p.user_type);
+  const restaurantProfiles = filteredProfiles.filter(p => p.user_type === 'restaurant');
+  const adminProfiles = filteredProfiles.filter(p => p.user_type === 'admin');
 
   return (
     <div className="flex min-h-screen bg-gray-50">
       <AdminSidebar />
       
-      <div className="flex-1 overflow-auto">
-        <header className="bg-white shadow-sm border-b">
-          <div className="px-6 py-4">
-            <div className="flex items-center justify-between">
-              <h1 className="text-2xl font-bold text-gray-900">Gestion des clients</h1>
-              <div className="flex space-x-2">
-                <Button variant="outline" onClick={exportClients}>
-                  Exporter
-                </Button>
-              </div>
+      <main className="flex-1 p-6">
+        <div className="max-w-7xl mx-auto">
+          {/* Header */}
+          <div className="flex justify-between items-center mb-6">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Gestion des utilisateurs</h1>
+              <p className="text-gray-600">Gérez tous les utilisateurs de la plateforme</p>
             </div>
           </div>
-        </header>
 
-        <main className="p-6">
-          <div className="mb-6">
-            <div className="relative max-w-md">
+          {/* Search and Filters */}
+          <div className="flex gap-4 mb-6">
+            <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
-                placeholder="Rechercher un client..."
+                placeholder="Rechercher un utilisateur..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
               />
             </div>
+            <Button variant="outline">
+              <Filter className="h-4 w-4 mr-2" />
+              Filtres
+            </Button>
           </div>
 
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Total utilisateurs</p>
+                    <p className="text-2xl font-bold">{profiles.length}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Clients</p>
+                    <p className="text-2xl font-bold text-green-600">{clientProfiles.length}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Restaurateurs</p>
+                    <p className="text-2xl font-bold text-blue-600">{restaurantProfiles.length}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Administrateurs</p>
+                    <p className="text-2xl font-bold text-red-600">{adminProfiles.length}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Users Table */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <Users className="h-5 w-5 mr-2" />
-                Clients ({filteredClients.length})
-              </CardTitle>
+              <CardTitle>Liste des utilisateurs</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {filteredClients.map((client) => (
-                  <div key={client.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex items-center space-x-4">
-                      <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                        <span className="text-blue-600 font-semibold">
-                          {client.name.split(' ').map(n => n[0]).join('')}
-                        </span>
-                      </div>
-                      <div>
-                        <h3 className="font-semibold">{client.name}</h3>
-                        <div className="flex items-center text-sm text-gray-600 space-x-4">
-                          <span className="flex items-center">
-                            <Mail className="h-3 w-3 mr-1" />
-                            {client.email}
-                          </span>
-                          <span className="flex items-center">
-                            <Phone className="h-3 w-3 mr-1" />
-                            {client.phone}
-                          </span>
-                        </div>
-                        <p className="text-xs text-gray-500">
-                          Membre depuis le {client.joinDate}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center space-x-4">
-                      <div className="text-right">
-                        <p className="text-sm font-medium">{client.orders} commandes</p>
-                        <p className="text-sm text-gray-600">{client.totalSpent}</p>
-                      </div>
-                      <Badge variant={client.status === 'active' ? 'default' : 'destructive'}>
-                        {client.status === 'active' ? 'Actif' : 'Suspendu'}
-                      </Badge>
-                      <div className="flex space-x-1">
-                        <Button 
-                          variant="ghost" 
-                          size="sm"
-                          onClick={() => handleViewClient(client)}
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="sm">
-                              {client.status === 'active' ? <Ban className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>
-                                {client.status === 'active' ? 'Suspendre' : 'Réactiver'} le client
-                              </AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Êtes-vous sûr de vouloir {client.status === 'active' ? 'suspendre' : 'réactiver'} le client "{client.name}" ?
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Annuler</AlertDialogCancel>
-                              <AlertDialogAction
-                                onClick={() => handleToggleStatus(client.id)}
-                                className={client.status === 'active' ? "bg-red-600 hover:bg-red-700" : "bg-green-600 hover:bg-green-700"}
-                              >
-                                {client.status === 'active' ? 'Suspendre' : 'Réactiver'}
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {loading ? (
+                <div className="text-center py-8">
+                  <p>Chargement des utilisateurs...</p>
+                </div>
+              ) : filteredProfiles.length === 0 ? (
+                <div className="text-center py-8">
+                  <p className="text-gray-500">Aucun utilisateur trouvé</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b">
+                        <th className="text-left p-4">Utilisateur</th>
+                        <th className="text-left p-4">Type</th>
+                        <th className="text-left p-4">Téléphone</th>
+                        <th className="text-left p-4">Date d'inscription</th>
+                        <th className="text-right p-4">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredProfiles.map((profile) => (
+                        <tr key={profile.id} className="border-b hover:bg-gray-50">
+                          <td className="p-4">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
+                                <span className="text-gray-600 font-medium">
+                                  {getDisplayName(profile).charAt(0).toUpperCase()}
+                                </span>
+                              </div>
+                              <div>
+                                <p className="font-medium">{getDisplayName(profile)}</p>
+                                <p className="text-sm text-gray-600">@{profile.username || 'sans-username'}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="p-4">
+                            <Badge className={getUserTypeColor(profile.user_type)}>
+                              {getUserTypeLabel(profile.user_type)}
+                            </Badge>
+                          </td>
+                          <td className="p-4">
+                            <p className="text-sm">{profile.phone || 'Non renseigné'}</p>
+                          </td>
+                          <td className="p-4">
+                            <p className="text-sm">
+                              {profile.created_at 
+                                ? new Date(profile.created_at).toLocaleDateString('fr-FR')
+                                : 'Non disponible'
+                              }
+                            </p>
+                          </td>
+                          <td className="p-4 text-right">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm">
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem>
+                                  <Eye className="h-4 w-4 mr-2" />
+                                  Voir le profil
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                  <Edit className="h-4 w-4 mr-2" />
+                                  Modifier
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                  <UserCheck className="h-4 w-4 mr-2" />
+                                  Activer
+                                </DropdownMenuItem>
+                                <DropdownMenuItem className="text-red-600">
+                                  <UserX className="h-4 w-4 mr-2" />
+                                  Désactiver
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </CardContent>
           </Card>
-        </main>
-      </div>
-
-      {/* Dialog pour voir les détails */}
-      <Dialog open={isViewingClient} onOpenChange={setIsViewingClient}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Détails du client</DialogTitle>
-          </DialogHeader>
-          {selectedClient && (
-            <div className="space-y-4">
-              <div className="text-center">
-                <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
-                  <span className="text-blue-600 font-semibold text-xl">
-                    {selectedClient.name.split(' ').map(n => n[0]).join('')}
-                  </span>
-                </div>
-              </div>
-              <div className="space-y-3">
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Nom</label>
-                  <p className="font-semibold">{selectedClient.name}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Email</label>
-                  <p>{selectedClient.email}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Téléphone</label>
-                  <p>{selectedClient.phone}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Commandes</label>
-                  <p>{selectedClient.orders} commandes</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Total dépensé</label>
-                  <p className="font-semibold">{selectedClient.totalSpent}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Date d'inscription</label>
-                  <p>{selectedClient.joinDate}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Statut</label>
-                  <div className="mt-1">
-                    <Badge variant={selectedClient.status === 'active' ? 'default' : 'destructive'}>
-                      {selectedClient.status === 'active' ? 'Actif' : 'Suspendu'}
-                    </Badge>
-                  </div>
-                </div>
-              </div>
-              <div className="flex justify-end">
-                <Button onClick={() => setIsViewingClient(false)}>
-                  Fermer
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+        </div>
+      </main>
     </div>
   );
 };

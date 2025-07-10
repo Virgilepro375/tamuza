@@ -1,171 +1,161 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Search, Filter, MoreHorizontal, Eye, Check, X, Clock } from 'lucide-react';
 import { AdminSidebar } from '@/components/AdminSidebar';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useToast } from '@/hooks/use-toast';
 import {
-  ShoppingCart,
-  Search,
-  Eye,
-  Clock,
-  MapPin,
-  User,
-  Filter
-} from 'lucide-react';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface Order {
-  id: number;
-  customer: string;
-  restaurant: string;
-  total: string;
-  status: 'pending' | 'preparing' | 'delivering' | 'delivered' | 'cancelled';
-  address: string;
-  time: string;
-  items: number;
-  phone?: string;
-  details?: string;
+  id: string;
+  total_amount: number;
+  status: string | null;
+  created_at: string | null;
+  delivery_address: string | null;
+  delivery_type: string | null;
+  notes: string | null;
+  restaurants?: {
+    name: string;
+  };
+  profiles?: {
+    first_name: string | null;
+    last_name: string | null;
+    username: string | null;
+  };
 }
 
 const AdminOrders = () => {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [isViewingOrder, setIsViewingOrder] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
-  const { toast } = useToast();
 
-  const [orders, setOrders] = useState<Order[]>([
-    { 
-      id: 1, 
-      customer: 'Jean Dupont',
-      restaurant: 'Pizza Palace',
-      total: '15000 FCFA',
-      status: 'pending',
-      address: '123 Rue de Cocody',
-      time: '12:30',
-      items: 2,
-      phone: '+225 07 12 34 56 78',
-      details: '1x Pizza Margherita, 1x Coca Cola'
-    },
-    { 
-      id: 2, 
-      customer: 'Marie Martin',
-      restaurant: 'Burger King',
-      total: '8500 FCFA',
-      status: 'preparing',
-      address: '456 Avenue du Plateau',
-      time: '12:15',
-      items: 1,
-      phone: '+225 05 98 76 54 32',
-      details: '1x Big Mac Menu'
-    },
-    { 
-      id: 3, 
-      customer: 'Pierre Durand',
-      restaurant: 'Tokyo Sushi',
-      total: '22000 FCFA',
-      status: 'delivering',
-      address: '789 Boulevard de Marcory',
-      time: '11:45',
-      items: 3,
-      phone: '+225 01 11 22 33 44',
-      details: '2x Plateau Sushi, 1x Soupe Miso'
-    },
-    { 
-      id: 4, 
-      customer: 'Sophie Kouame',
-      restaurant: 'Le Gourmet',
-      total: '12000 FCFA',
-      status: 'delivered',
-      address: '321 Rue de Treichville',
-      time: '11:30',
-      items: 2,
-      phone: '+225 07 55 44 33 22',
-      details: '1x Poulet Braisé, 1x Attiéké'
-    },
-  ]);
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  const fetchOrders = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('orders')
+        .select(`
+          *,
+          restaurants (
+            name
+          ),
+          profiles (
+            first_name,
+            last_name,
+            username
+          )
+        `)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching orders:', error);
+        throw error;
+      }
+
+      console.log('Fetched orders:', data);
+      setOrders(data || []);
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+      toast.error('Erreur lors du chargement des commandes');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getStatusLabel = (status: string | null) => {
+    switch (status) {
+      case 'pending':
+        return 'En attente';
+      case 'confirmed':
+        return 'Confirmée';
+      case 'preparing':
+        return 'En préparation';
+      case 'ready':
+        return 'Prête';
+      case 'delivering':
+        return 'En livraison';
+      case 'delivered':
+        return 'Livrée';
+      case 'cancelled':
+        return 'Annulée';
+      default:
+        return 'Statut inconnu';
+    }
+  };
+
+  const getStatusColor = (status: string | null) => {
+    switch (status) {
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'confirmed':
+        return 'bg-blue-100 text-blue-800';
+      case 'preparing':
+        return 'bg-orange-100 text-orange-800';
+      case 'ready':
+        return 'bg-purple-100 text-purple-800';
+      case 'delivering':
+        return 'bg-indigo-100 text-indigo-800';
+      case 'delivered':
+        return 'bg-green-100 text-green-800';
+      case 'cancelled':
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getCustomerName = (order: Order) => {
+    if (order.profiles?.first_name && order.profiles?.last_name) {
+      return `${order.profiles.first_name} ${order.profiles.last_name}`;
+    }
+    return order.profiles?.username || 'Client inconnu';
+  };
 
   const filteredOrders = orders.filter(order => {
-    const matchesSearch = order.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         order.restaurant.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         order.id.toString().includes(searchTerm);
-    const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    const searchLower = searchTerm.toLowerCase();
+    const customerName = getCustomerName(order).toLowerCase();
+    const restaurantName = (order.restaurants?.name || '').toLowerCase();
+    const orderId = order.id.toLowerCase();
+    
+    return customerName.includes(searchLower) || 
+           restaurantName.includes(searchLower) || 
+           orderId.includes(searchLower);
   });
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'pending': return 'secondary';
-      case 'preparing': return 'default';
-      case 'delivering': return 'destructive';
-      case 'delivered': return 'outline';
-      case 'cancelled': return 'destructive';
-      default: return 'secondary';
-    }
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'pending': return 'En attente';
-      case 'preparing': return 'En préparation';
-      case 'delivering': return 'En livraison';
-      case 'delivered': return 'Livrée';
-      case 'cancelled': return 'Annulée';
-      default: return status;
-    }
-  };
-
-  const handleViewOrder = (order: Order) => {
-    setSelectedOrder(order);
-    setIsViewingOrder(true);
-  };
-
-  const handleUpdateOrderStatus = (orderId: number, newStatus: string) => {
-    const updatedOrders = orders.map(order =>
-      order.id === orderId 
-        ? { ...order, status: newStatus as Order['status'] }
-        : order
-    );
-    setOrders(updatedOrders);
-    
-    toast({
-      title: "Succès",
-      description: `Statut de la commande mis à jour: ${getStatusText(newStatus)}`,
-    });
-  };
-
-  const exportOrders = () => {
-    toast({
-      title: "Export en cours",
-      description: "Les données des commandes sont en cours d'export",
-    });
-  };
+  const pendingOrders = orders.filter(o => o.status === 'pending').length;
+  const confirmedOrders = orders.filter(o => o.status === 'confirmed' || o.status === 'preparing').length;
+  const deliveredOrders = orders.filter(o => o.status === 'delivered').length;
 
   return (
     <div className="flex min-h-screen bg-gray-50">
       <AdminSidebar />
       
-      <div className="flex-1 overflow-auto">
-        <header className="bg-white shadow-sm border-b">
-          <div className="px-6 py-4">
-            <div className="flex items-center justify-between">
-              <h1 className="text-2xl font-bold text-gray-900">Gestion des commandes</h1>
-              <div className="flex space-x-2">
-                <Button variant="outline" onClick={exportOrders}>
-                  Exporter
-                </Button>
-              </div>
+      <main className="flex-1 p-6">
+        <div className="max-w-7xl mx-auto">
+          {/* Header */}
+          <div className="flex justify-between items-center mb-6">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Commandes</h1>
+              <p className="text-gray-600">Gérez toutes les commandes de la plateforme</p>
             </div>
           </div>
-        </header>
 
-        <main className="p-6">
-          <div className="mb-6 flex space-x-4">
-            <div className="relative max-w-md">
+          {/* Search and Filters */}
+          <div className="flex gap-4 mb-6">
+            <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
                 placeholder="Rechercher une commande..."
@@ -174,152 +164,157 @@ const AdminOrders = () => {
                 className="pl-10"
               />
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-48">
-                <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Filtrer par statut" />
-              </SelectTrigger>
-              <SelectContent className="bg-white">
-                <SelectItem value="all">Tous les statuts</SelectItem>
-                <SelectItem value="pending">En attente</SelectItem>
-                <SelectItem value="preparing">En préparation</SelectItem>
-                <SelectItem value="delivering">En livraison</SelectItem>
-                <SelectItem value="delivered">Livrées</SelectItem>
-                <SelectItem value="cancelled">Annulées</SelectItem>
-              </SelectContent>
-            </Select>
+            <Button variant="outline">
+              <Filter className="h-4 w-4 mr-2" />
+              Filtres
+            </Button>
           </div>
 
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Total commandes</p>
+                    <p className="text-2xl font-bold">{orders.length}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">En attente</p>
+                    <p className="text-2xl font-bold text-yellow-600">{pendingOrders}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">En cours</p>
+                    <p className="text-2xl font-bold text-blue-600">{confirmedOrders}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Livrées</p>
+                    <p className="text-2xl font-bold text-green-600">{deliveredOrders}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Orders Table */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <ShoppingCart className="h-5 w-5 mr-2" />
-                Commandes ({filteredOrders.length})
-              </CardTitle>
+              <CardTitle>Liste des commandes</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {filteredOrders.map((order) => (
-                  <div key={order.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex items-center space-x-4">
-                      <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                        <ShoppingCart className="h-6 w-6 text-green-600" />
-                      </div>
-                      <div>
-                        <h3 className="font-semibold">Commande #{order.id}</h3>
-                        <div className="flex items-center text-sm text-gray-600 space-x-4">
-                          <span className="flex items-center">
-                            <User className="h-3 w-3 mr-1" />
-                            {order.customer}
-                          </span>
-                          <span>{order.restaurant}</span>
-                        </div>
-                        <div className="flex items-center text-xs text-gray-500 mt-1">
-                          <Clock className="h-3 w-3 mr-1" />
-                          {order.time}
-                          <span className="mx-2">•</span>
-                          <MapPin className="h-3 w-3 mr-1" />
-                          {order.address}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center space-x-4">
-                      <div className="text-right">
-                        <p className="text-sm font-medium">{order.total}</p>
-                        <p className="text-xs text-gray-600">{order.items} article(s)</p>
-                      </div>
-                      <Select 
-                        value={order.status} 
-                        onValueChange={(value) => handleUpdateOrderStatus(order.id, value)}
-                      >
-                        <SelectTrigger className="w-32">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="bg-white">
-                          <SelectItem value="pending">En attente</SelectItem>
-                          <SelectItem value="preparing">En préparation</SelectItem>
-                          <SelectItem value="delivering">En livraison</SelectItem>
-                          <SelectItem value="delivered">Livrée</SelectItem>
-                          <SelectItem value="cancelled">Annulée</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <Button 
-                        variant="ghost" 
-                        size="sm"
-                        onClick={() => handleViewOrder(order)}
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {loading ? (
+                <div className="text-center py-8">
+                  <p>Chargement des commandes...</p>
+                </div>
+              ) : filteredOrders.length === 0 ? (
+                <div className="text-center py-8">
+                  <p className="text-gray-500">Aucune commande trouvée</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b">
+                        <th className="text-left p-4">Commande</th>
+                        <th className="text-left p-4">Client</th>
+                        <th className="text-left p-4">Restaurant</th>
+                        <th className="text-left p-4">Montant</th>
+                        <th className="text-left p-4">Statut</th>
+                        <th className="text-left p-4">Date</th>
+                        <th className="text-right p-4">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredOrders.map((order) => (
+                        <tr key={order.id} className="border-b hover:bg-gray-50">
+                          <td className="p-4">
+                            <div>
+                              <p className="font-medium">#{order.id.slice(0, 8)}</p>
+                              <p className="text-sm text-gray-600">
+                                {order.delivery_type === 'delivery' ? 'Livraison' : 'À emporter'}
+                              </p>
+                            </div>
+                          </td>
+                          <td className="p-4">
+                            <p className="font-medium">{getCustomerName(order)}</p>
+                            <p className="text-sm text-gray-600">
+                              {order.delivery_address || 'Adresse non renseignée'}
+                            </p>
+                          </td>
+                          <td className="p-4">
+                            <p className="text-sm">{order.restaurants?.name || 'Restaurant inconnu'}</p>
+                          </td>
+                          <td className="p-4">
+                            <p className="font-medium">{order.total_amount} FCFA</p>
+                          </td>
+                          <td className="p-4">
+                            <Badge className={getStatusColor(order.status)}>
+                              {getStatusLabel(order.status)}
+                            </Badge>
+                          </td>
+                          <td className="p-4">
+                            <p className="text-sm">
+                              {order.created_at 
+                                ? new Date(order.created_at).toLocaleDateString('fr-FR')
+                                : 'Non disponible'
+                              }
+                            </p>
+                          </td>
+                          <td className="p-4 text-right">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm">
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem>
+                                  <Eye className="h-4 w-4 mr-2" />
+                                  Voir détails
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                  <Check className="h-4 w-4 mr-2" />
+                                  Confirmer
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                  <Clock className="h-4 w-4 mr-2" />
+                                  En préparation
+                                </DropdownMenuItem>
+                                <DropdownMenuItem className="text-red-600">
+                                  <X className="h-4 w-4 mr-2" />
+                                  Annuler
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </CardContent>
           </Card>
-        </main>
-      </div>
-
-      {/* Dialog pour voir les détails */}
-      <Dialog open={isViewingOrder} onOpenChange={setIsViewingOrder}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Détails de la commande</DialogTitle>
-          </DialogHeader>
-          {selectedOrder && (
-            <div className="space-y-4">
-              <div className="text-center">
-                <div className="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto">
-                  <ShoppingCart className="h-8 w-8 text-green-600" />
-                </div>
-                <h3 className="font-semibold mt-2">Commande #{selectedOrder.id}</h3>
-              </div>
-              <div className="space-y-3">
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Client</label>
-                  <p className="font-semibold">{selectedOrder.customer}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Téléphone</label>
-                  <p>{selectedOrder.phone}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Restaurant</label>
-                  <p>{selectedOrder.restaurant}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Adresse de livraison</label>
-                  <p>{selectedOrder.address}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Heure de commande</label>
-                  <p>{selectedOrder.time}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Détails</label>
-                  <p>{selectedOrder.details}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Total</label>
-                  <p className="font-semibold text-lg">{selectedOrder.total}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Statut</label>
-                  <div className="mt-1">
-                    <Badge variant={getStatusColor(selectedOrder.status)}>
-                      {getStatusText(selectedOrder.status)}
-                    </Badge>
-                  </div>
-                </div>
-              </div>
-              <div className="flex justify-end">
-                <Button onClick={() => setIsViewingOrder(false)}>
-                  Fermer
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+        </div>
+      </main>
     </div>
   );
 };

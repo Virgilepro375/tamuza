@@ -1,255 +1,177 @@
 
 import React, { useState } from 'react';
+import { Search, Filter, MoreHorizontal, MessageSquare, User, Clock, CheckCircle } from 'lucide-react';
 import { AdminSidebar } from '@/components/AdminSidebar';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useToast } from '@/hooks/use-toast';
 import {
-  HelpCircle,
-  Search,
-  Eye,
-  MessageSquare,
-  Clock,
-  User,
-  AlertCircle,
-  Send,
-  CheckCircle
-} from 'lucide-react';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
-interface Ticket {
-  id: number;
-  customer: string;
+interface SupportTicket {
+  id: string;
   subject: string;
   message: string;
-  status: 'open' | 'pending' | 'resolved' | 'closed';
-  priority: 'low' | 'medium' | 'high';
-  createdAt: string;
-  responses: number;
-  email?: string;
-  phone?: string;
+  status: 'open' | 'in_progress' | 'resolved' | 'closed';
+  priority: 'low' | 'medium' | 'high' | 'urgent';
+  customer_name: string;
+  customer_email: string;
+  created_at: string;
+  updated_at: string;
 }
 
 const AdminSupport = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [priorityFilter, setPriorityFilter] = useState<string>('all');
-  const [isViewingTicket, setIsViewingTicket] = useState(false);
-  const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
-  const [responseMessage, setResponseMessage] = useState('');
-  const { toast } = useToast();
+  const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
+  const [response, setResponse] = useState('');
 
-  const [tickets, setTickets] = useState<Ticket[]>([
-    { 
-      id: 1, 
-      customer: 'Jean Dupont',
+  // Données d'exemple pour les tickets de support
+  const tickets: SupportTicket[] = [
+    {
+      id: '1',
       subject: 'Problème de livraison',
-      message: 'Ma commande n\'est pas arrivée à temps et le livreur ne répond pas au téléphone.',
+      message: 'Ma commande n\'est pas arrivée après 2 heures d\'attente.',
       status: 'open',
       priority: 'high',
-      createdAt: '2024-01-15 14:30',
-      responses: 2,
-      email: 'jean@email.com',
-      phone: '+225 07 12 34 56 78'
+      customer_name: 'Virgile Kouadio',
+      customer_email: 'virgile@example.com',
+      created_at: '2024-01-10T10:30:00Z',
+      updated_at: '2024-01-10T10:30:00Z'
     },
-    { 
-      id: 2, 
-      customer: 'Marie Martin',
+    {
+      id: '2',
       subject: 'Remboursement demandé',
-      message: 'Je souhaite un remboursement pour ma dernière commande car elle était froide.',
-      status: 'pending',
+      message: 'Je souhaite être remboursé pour ma dernière commande qui était froide.',
+      status: 'in_progress',
       priority: 'medium',
-      createdAt: '2024-01-15 12:15',
-      responses: 1,
-      email: 'marie@email.com',
-      phone: '+225 05 98 76 54 32'
+      customer_name: 'Marie Dupont',
+      customer_email: 'marie@example.com',
+      created_at: '2024-01-09T14:15:00Z',
+      updated_at: '2024-01-09T16:20:00Z'
     },
-    { 
-      id: 3, 
-      customer: 'Pierre Durand',
-      subject: 'Question sur le menu',
-      message: 'Avez-vous des options végétariennes dans vos restaurants partenaires ?',
+    {
+      id: '3',
+      subject: 'Question sur les frais de livraison',
+      message: 'Pourquoi les frais de livraison ont-ils augmenté?',
       status: 'resolved',
       priority: 'low',
-      createdAt: '2024-01-14 16:45',
-      responses: 3,
-      email: 'pierre@email.com',
-      phone: '+225 01 11 22 33 44'
-    },
-  ]);
+      customer_name: 'Paul Martin',
+      customer_email: 'paul@example.com',
+      created_at: '2024-01-08T09:00:00Z',
+      updated_at: '2024-01-08T11:30:00Z'
+    }
+  ];
 
-  const filteredTickets = tickets.filter(ticket => {
-    const matchesSearch = ticket.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         ticket.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         ticket.id.toString().includes(searchTerm);
-    const matchesStatus = statusFilter === 'all' || ticket.status === statusFilter;
-    const matchesPriority = priorityFilter === 'all' || ticket.priority === priorityFilter;
-    return matchesSearch && matchesStatus && matchesPriority;
-  });
-
-  const getStatusColor = (status: string) => {
+  const getStatusLabel = (status: string) => {
     switch (status) {
-      case 'open': return 'destructive';
-      case 'pending': return 'secondary';
-      case 'resolved': return 'default';
-      case 'closed': return 'outline';
-      default: return 'secondary';
+      case 'open':
+        return 'Ouvert';
+      case 'in_progress':
+        return 'En cours';
+      case 'resolved':
+        return 'Résolu';
+      case 'closed':
+        return 'Fermé';
+      default:
+        return 'Inconnu';
     }
   };
 
-  const getStatusText = (status: string) => {
+  const getStatusColor = (status: string) => {
     switch (status) {
-      case 'open': return 'Ouvert';
-      case 'pending': return 'En attente';
-      case 'resolved': return 'Résolu';
-      case 'closed': return 'Fermé';
-      default: return status;
+      case 'open':
+        return 'bg-red-100 text-red-800';
+      case 'in_progress':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'resolved':
+        return 'bg-green-100 text-green-800';
+      case 'closed':
+        return 'bg-gray-100 text-gray-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getPriorityLabel = (priority: string) => {
+    switch (priority) {
+      case 'low':
+        return 'Faible';
+      case 'medium':
+        return 'Moyenne';
+      case 'high':
+        return 'Élevée';
+      case 'urgent':
+        return 'Urgente';
+      default:
+        return 'Inconnue';
     }
   };
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case 'high': return 'destructive';
-      case 'medium': return 'secondary';
-      case 'low': return 'outline';
-      default: return 'secondary';
+      case 'low':
+        return 'bg-blue-100 text-blue-800';
+      case 'medium':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'high':
+        return 'bg-orange-100 text-orange-800';
+      case 'urgent':
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
     }
   };
 
-  const getPriorityText = (priority: string) => {
-    switch (priority) {
-      case 'high': return 'Urgent';
-      case 'medium': return 'Moyen';
-      case 'low': return 'Faible';
-      default: return priority;
-    }
-  };
+  const filteredTickets = tickets.filter(ticket => {
+    const searchLower = searchTerm.toLowerCase();
+    return ticket.subject.toLowerCase().includes(searchLower) ||
+           ticket.customer_name.toLowerCase().includes(searchLower) ||
+           ticket.customer_email.toLowerCase().includes(searchLower);
+  });
 
-  const handleViewTicket = (ticket: Ticket) => {
-    setSelectedTicket(ticket);
-    setIsViewingTicket(true);
-  };
-
-  const handleUpdateTicketStatus = (ticketId: number, newStatus: string) => {
-    const updatedTickets = tickets.map(ticket =>
-      ticket.id === ticketId 
-        ? { ...ticket, status: newStatus as Ticket['status'] }
-        : ticket
-    );
-    setTickets(updatedTickets);
-    
-    toast({
-      title: "Succès",
-      description: `Statut du ticket mis à jour: ${getStatusText(newStatus)}`,
-    });
-  };
+  const openTickets = tickets.filter(t => t.status === 'open').length;
+  const inProgressTickets = tickets.filter(t => t.status === 'in_progress').length;
+  const resolvedTickets = tickets.filter(t => t.status === 'resolved').length;
 
   const handleSendResponse = () => {
-    if (!selectedTicket || !responseMessage.trim()) {
-      toast({
-        title: "Erreur",
-        description: "Veuillez saisir une réponse",
-        variant: "destructive",
-      });
-      return;
+    if (response.trim() && selectedTicket) {
+      // Ici vous pourriez envoyer la réponse à la base de données
+      console.log('Sending response:', response, 'to ticket:', selectedTicket.id);
+      setResponse('');
+      setSelectedTicket(null);
     }
-
-    const updatedTickets = tickets.map(ticket =>
-      ticket.id === selectedTicket.id 
-        ? { ...ticket, responses: ticket.responses + 1, status: 'pending' as Ticket['status'] }
-        : ticket
-    );
-    setTickets(updatedTickets);
-    setResponseMessage('');
-    
-    toast({
-      title: "Succès",
-      description: "Réponse envoyée avec succès",
-    });
   };
-
-  const getStatistics = () => {
-    return {
-      total: tickets.length,
-      open: tickets.filter(t => t.status === 'open').length,
-      pending: tickets.filter(t => t.status === 'pending').length,
-      resolved: tickets.filter(t => t.status === 'resolved').length,
-      urgent: tickets.filter(t => t.priority === 'high').length
-    };
-  };
-
-  const stats = getStatistics();
 
   return (
     <div className="flex min-h-screen bg-gray-50">
       <AdminSidebar />
       
-      <div className="flex-1 overflow-auto">
-        <header className="bg-white shadow-sm border-b">
-          <div className="px-6 py-4">
-            <div className="flex items-center justify-between">
-              <h1 className="text-2xl font-bold text-gray-900">Support client</h1>
-              <div className="flex space-x-2">
-                <Button variant="outline">
-                  Statistiques
-                </Button>
-              </div>
+      <main className="flex-1 p-6">
+        <div className="max-w-7xl mx-auto">
+          {/* Header */}
+          <div className="flex justify-between items-center mb-6">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Support Client</h1>
+              <p className="text-gray-600">Gérez les demandes de support des utilisateurs</p>
             </div>
           </div>
-        </header>
 
-        <main className="p-6">
-          {/* Statistiques */}
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-            <Card>
-              <CardContent className="p-4">
-                <div className="text-center">
-                  <p className="text-2xl font-bold">{stats.total}</p>
-                  <p className="text-xs text-gray-600">Total</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4">
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-red-600">{stats.open}</p>
-                  <p className="text-xs text-gray-600">Ouverts</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4">
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
-                  <p className="text-xs text-gray-600">En attente</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4">
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-green-600">{stats.resolved}</p>
-                  <p className="text-xs text-gray-600">Résolus</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4">
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-red-600">{stats.urgent}</p>
-                  <p className="text-xs text-gray-600">Urgents</p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Filtres */}
-          <div className="mb-6 flex space-x-4">
-            <div className="relative max-w-md">
+          {/* Search and Filters */}
+          <div className="flex gap-4 mb-6">
+            <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
                 placeholder="Rechercher un ticket..."
@@ -258,187 +180,186 @@ const AdminSupport = () => {
                 className="pl-10"
               />
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="Filtrer par statut" />
-              </SelectTrigger>
-              <SelectContent className="bg-white">
-                <SelectItem value="all">Tous les statuts</SelectItem>
-                <SelectItem value="open">Ouverts</SelectItem>
-                <SelectItem value="pending">En attente</SelectItem>
-                <SelectItem value="resolved">Résolus</SelectItem>
-                <SelectItem value="closed">Fermés</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="Filtrer par priorité" />
-              </SelectTrigger>
-              <SelectContent className="bg-white">
-                <SelectItem value="all">Toutes les priorités</SelectItem>
-                <SelectItem value="high">Urgent</SelectItem>
-                <SelectItem value="medium">Moyen</SelectItem>
-                <SelectItem value="low">Faible</SelectItem>
-              </SelectContent>
-            </Select>
+            <Button variant="outline">
+              <Filter className="h-4 w-4 mr-2" />
+              Filtres
+            </Button>
           </div>
 
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Total tickets</p>
+                    <p className="text-2xl font-bold">{tickets.length}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Ouverts</p>
+                    <p className="text-2xl font-bold text-red-600">{openTickets}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">En cours</p>
+                    <p className="text-2xl font-bold text-yellow-600">{inProgressTickets}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Résolus</p>
+                    <p className="text-2xl font-bold text-green-600">{resolvedTickets}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Tickets Table */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <HelpCircle className="h-5 w-5 mr-2" />
-                Tickets de support ({filteredTickets.length})
-              </CardTitle>
+              <CardTitle>Tickets de support</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {filteredTickets.map((ticket) => (
-                  <div key={ticket.id} className="flex items-start justify-between p-4 border rounded-lg">
-                    <div className="flex items-start space-x-4 flex-1">
-                      <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                        <HelpCircle className="h-6 w-6 text-blue-600" />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2 mb-1">
-                          <h3 className="font-semibold">#{ticket.id} - {ticket.subject}</h3>
-                          <Badge variant={getPriorityColor(ticket.priority)}>
-                            {getPriorityText(ticket.priority)}
-                          </Badge>
-                        </div>
-                        <div className="flex items-center text-sm text-gray-600 space-x-4 mb-2">
-                          <span className="flex items-center">
-                            <User className="h-3 w-3 mr-1" />
-                            {ticket.customer}
-                          </span>
-                          <span className="flex items-center">
-                            <Clock className="h-3 w-3 mr-1" />
-                            {ticket.createdAt}
-                          </span>
-                          <span className="flex items-center">
-                            <MessageSquare className="h-3 w-3 mr-1" />
-                            {ticket.responses} réponses
-                          </span>
-                        </div>
-                        <p className="text-sm text-gray-700 line-clamp-2">
-                          {ticket.message}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Select 
-                        value={ticket.status} 
-                        onValueChange={(value) => handleUpdateTicketStatus(ticket.id, value)}
-                      >
-                        <SelectTrigger className="w-32">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="bg-white">
-                          <SelectItem value="open">Ouvert</SelectItem>
-                          <SelectItem value="pending">En attente</SelectItem>
-                          <SelectItem value="resolved">Résolu</SelectItem>
-                          <SelectItem value="closed">Fermé</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <Button 
-                        variant="ghost" 
-                        size="sm"
-                        onClick={() => handleViewTicket(ticket)}
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {filteredTickets.length === 0 ? (
+                <div className="text-center py-8">
+                  <p className="text-gray-500">Aucun ticket trouvé</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b">
+                        <th className="text-left p-4">Sujet</th>
+                        <th className="text-left p-4">Client</th>
+                        <th className="text-left p-4">Priorité</th>
+                        <th className="text-left p-4">Statut</th>
+                        <th className="text-left p-4">Date</th>
+                        <th className="text-right p-4">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredTickets.map((ticket) => (
+                        <tr key={ticket.id} className="border-b hover:bg-gray-50">
+                          <td className="p-4">
+                            <div>
+                              <p className="font-medium">{ticket.subject}</p>
+                              <p className="text-sm text-gray-600 truncate max-w-xs">
+                                {ticket.message}
+                              </p>
+                            </div>
+                          </td>
+                          <td className="p-4">
+                            <div className="flex items-center gap-2">
+                              <User className="h-4 w-4" />
+                              <div>
+                                <p className="font-medium">{ticket.customer_name}</p>
+                                <p className="text-sm text-gray-600">{ticket.customer_email}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="p-4">
+                            <Badge className={getPriorityColor(ticket.priority)}>
+                              {getPriorityLabel(ticket.priority)}
+                            </Badge>
+                          </td>
+                          <td className="p-4">
+                            <Badge className={getStatusColor(ticket.status)}>
+                              {getStatusLabel(ticket.status)}
+                            </Badge>
+                          </td>
+                          <td className="p-4">
+                            <div className="flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              <p className="text-sm">
+                                {new Date(ticket.created_at).toLocaleDateString('fr-FR')}
+                              </p>
+                            </div>
+                          </td>
+                          <td className="p-4 text-right">
+                            <Dialog>
+                              <DialogTrigger asChild>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={() => setSelectedTicket(ticket)}
+                                >
+                                  <MessageSquare className="h-4 w-4" />
+                                </Button>
+                              </DialogTrigger>
+                              <DialogContent className="max-w-2xl">
+                                <DialogHeader>
+                                  <DialogTitle>Ticket #{ticket.id} - {ticket.subject}</DialogTitle>
+                                </DialogHeader>
+                                <div className="space-y-4">
+                                  <div className="p-4 bg-gray-50 rounded-lg">
+                                    <div className="flex justify-between items-start mb-2">
+                                      <div>
+                                        <p className="font-medium">{ticket.customer_name}</p>
+                                        <p className="text-sm text-gray-600">{ticket.customer_email}</p>
+                                      </div>
+                                      <div className="flex gap-2">
+                                        <Badge className={getPriorityColor(ticket.priority)}>
+                                          {getPriorityLabel(ticket.priority)}
+                                        </Badge>
+                                        <Badge className={getStatusColor(ticket.status)}>
+                                          {getStatusLabel(ticket.status)}
+                                        </Badge>
+                                      </div>
+                                    </div>
+                                    <p className="text-gray-800">{ticket.message}</p>
+                                    <p className="text-xs text-gray-500 mt-2">
+                                      {new Date(ticket.created_at).toLocaleString('fr-FR')}
+                                    </p>
+                                  </div>
+                                  
+                                  <div className="space-y-2">
+                                    <label className="text-sm font-medium">Réponse</label>
+                                    <Textarea
+                                      placeholder="Tapez votre réponse ici..."
+                                      value={response}
+                                      onChange={(e) => setResponse(e.target.value)}
+                                      rows={4}
+                                    />
+                                  </div>
+                                  
+                                  <div className="flex justify-end gap-2">
+                                    <Button variant="outline" onClick={() => setSelectedTicket(null)}>
+                                      Annuler
+                                    </Button>
+                                    <Button onClick={handleSendResponse}>
+                                      Envoyer la réponse
+                                    </Button>
+                                  </div>
+                                </div>
+                              </DialogContent>
+                            </Dialog>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </CardContent>
           </Card>
-        </main>
-      </div>
-
-      {/* Dialog pour voir les détails */}
-      <Dialog open={isViewingTicket} onOpenChange={setIsViewingTicket}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Détails du ticket de support</DialogTitle>
-          </DialogHeader>
-          {selectedTicket && (
-            <div className="space-y-4">
-              <div className="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
-                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                  <HelpCircle className="h-6 w-6 text-blue-600" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-semibold">#{selectedTicket.id} - {selectedTicket.subject}</h3>
-                  <div className="flex items-center space-x-2 mt-1">
-                    <Badge variant={getStatusColor(selectedTicket.status)}>
-                      {getStatusText(selectedTicket.status)}
-                    </Badge>
-                    <Badge variant={getPriorityColor(selectedTicket.priority)}>
-                      {getPriorityText(selectedTicket.priority)}
-                    </Badge>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Client</label>
-                  <p className="font-semibold">{selectedTicket.customer}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Date</label>
-                  <p>{selectedTicket.createdAt}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Email</label>
-                  <p>{selectedTicket.email}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Téléphone</label>
-                  <p>{selectedTicket.phone}</p>
-                </div>
-              </div>
-
-              <div>
-                <label className="text-sm font-medium text-gray-500">Message</label>
-                <div className="mt-2 p-4 bg-gray-50 rounded-lg">
-                  <p>{selectedTicket.message}</p>
-                </div>
-              </div>
-
-              <div>
-                <label className="text-sm font-medium text-gray-500">Réponse</label>
-                <Textarea 
-                  placeholder="Tapez votre réponse ici..."
-                  value={responseMessage}
-                  onChange={(e) => setResponseMessage(e.target.value)}
-                  className="mt-2"
-                  rows={4}
-                />
-              </div>
-
-              <div className="flex justify-between">
-                <Button variant="outline" onClick={() => setIsViewingTicket(false)}>
-                  Fermer
-                </Button>
-                <div className="flex space-x-2">
-                  <Button 
-                    variant="outline" 
-                    onClick={() => handleUpdateTicketStatus(selectedTicket.id, 'resolved')}
-                  >
-                    <CheckCircle className="h-4 w-4 mr-2" />
-                    Marquer comme résolu
-                  </Button>
-                  <Button onClick={handleSendResponse}>
-                    <Send className="h-4 w-4 mr-2" />
-                    Envoyer la réponse
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+        </div>
+      </main>
     </div>
   );
 };
