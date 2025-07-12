@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from '@/hooks/use-toast';
 
 export interface Advertisement {
   id: string;
@@ -13,14 +13,13 @@ export interface Advertisement {
   budget: string;
   description?: string;
   image_url?: string;
-  created_at?: string;
-  updated_at?: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export const useAdvertisements = () => {
   const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const { toast } = useToast();
 
   const fetchAdvertisements = async () => {
     try {
@@ -30,7 +29,14 @@ export const useAdvertisements = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setAdvertisements(data || []);
+      
+      // Type assertion pour s'assurer que le status correspond aux valeurs attendues
+      const typedData = data?.map(ad => ({
+        ...ad,
+        status: ad.status as 'active' | 'scheduled' | 'expired'
+      })) || [];
+      
+      setAdvertisements(typedData);
     } catch (error) {
       console.error('Erreur lors du chargement des publicités:', error);
       toast({
@@ -43,27 +49,34 @@ export const useAdvertisements = () => {
     }
   };
 
-  const addAdvertisement = async (adData: Omit<Advertisement, 'id' | 'created_at' | 'updated_at'>) => {
+  const addAdvertisement = async (advertisement: Omit<Advertisement, 'id' | 'created_at' | 'updated_at'>) => {
     try {
       const { data, error } = await supabase
         .from('advertisements')
-        .insert([adData])
+        .insert([advertisement])
         .select()
         .single();
 
       if (error) throw error;
 
-      setAdvertisements(prev => [data, ...prev]);
+      const typedData = {
+        ...data,
+        status: data.status as 'active' | 'scheduled' | 'expired'
+      };
+
+      setAdvertisements(prev => [typedData, ...prev]);
+      
       toast({
         title: "Succès",
-        description: "Publicité ajoutée avec succès",
+        description: "Publicité créée avec succès",
       });
-      return data;
+
+      return typedData;
     } catch (error) {
-      console.error('Erreur lors de l\'ajout de la publicité:', error);
+      console.error('Erreur lors de la création de la publicité:', error);
       toast({
         title: "Erreur",
-        description: "Impossible d'ajouter la publicité",
+        description: "Impossible de créer la publicité",
         variant: "destructive",
       });
       throw error;
@@ -81,17 +94,26 @@ export const useAdvertisements = () => {
 
       if (error) throw error;
 
-      setAdvertisements(prev => prev.map(ad => ad.id === id ? data : ad));
+      const typedData = {
+        ...data,
+        status: data.status as 'active' | 'scheduled' | 'expired'
+      };
+
+      setAdvertisements(prev => 
+        prev.map(ad => ad.id === id ? typedData : ad)
+      );
+
       toast({
         title: "Succès",
-        description: "Publicité modifiée avec succès",
+        description: "Publicité mise à jour avec succès",
       });
-      return data;
+
+      return typedData;
     } catch (error) {
-      console.error('Erreur lors de la modification de la publicité:', error);
+      console.error('Erreur lors de la mise à jour de la publicité:', error);
       toast({
         title: "Erreur",
-        description: "Impossible de modifier la publicité",
+        description: "Impossible de mettre à jour la publicité",
         variant: "destructive",
       });
       throw error;
@@ -108,6 +130,7 @@ export const useAdvertisements = () => {
       if (error) throw error;
 
       setAdvertisements(prev => prev.filter(ad => ad.id !== id));
+      
       toast({
         title: "Succès",
         description: "Publicité supprimée avec succès",
@@ -123,15 +146,15 @@ export const useAdvertisements = () => {
     }
   };
 
-  const uploadAdvertisementImage = async (file: File, adId: string) => {
+  const uploadImage = async (file: File, adId: string) => {
     try {
       const fileExt = file.name.split('.').pop();
-      const fileName = `${adId}-${Date.now()}.${fileExt}`;
+      const fileName = `${adId}.${fileExt}`;
       const filePath = `${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('advertisement-images')
-        .upload(filePath, file);
+        .upload(filePath, file, { upsert: true });
 
       if (uploadError) throw uploadError;
 
@@ -142,6 +165,11 @@ export const useAdvertisements = () => {
       return publicUrl;
     } catch (error) {
       console.error('Erreur lors de l\'upload de l\'image:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible d'uploader l'image",
+        variant: "destructive",
+      });
       throw error;
     }
   };
@@ -156,7 +184,7 @@ export const useAdvertisements = () => {
     addAdvertisement,
     updateAdvertisement,
     deleteAdvertisement,
-    uploadAdvertisementImage,
-    refetch: fetchAdvertisements
+    uploadImage,
+    refreshAdvertisements: fetchAdvertisements,
   };
 };
