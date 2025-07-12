@@ -50,7 +50,8 @@ Deno.serve(async (req) => {
         address: requestData.address,
         owner_username: requestData.owner_username,
         owner_first_name: requestData.owner_first_name,
-        owner_last_name: requestData.owner_last_name
+        owner_last_name: requestData.owner_last_name,
+        image_url: requestData.image_url ? 'provided' : 'not provided'
       })
     } catch (error) {
       console.error('Error parsing request body:', error)
@@ -212,6 +213,13 @@ Deno.serve(async (req) => {
 
     console.log('Profile created successfully')
 
+    // Handle image_url - if it's a blob URL, set to null to avoid database issues
+    let finalImageUrl = requestData.image_url
+    if (finalImageUrl && finalImageUrl.startsWith('blob:')) {
+      console.log('Blob URL detected, setting image_url to null')
+      finalImageUrl = null
+    }
+
     // Create restaurant
     const restaurantData = {
       name: requestData.name,
@@ -220,7 +228,7 @@ Deno.serve(async (req) => {
       phone: requestData.phone,
       email: requestData.email,
       description: requestData.description,
-      image_url: requestData.image_url,
+      image_url: finalImageUrl,
       delivery_fee: requestData.delivery_fee || 2500,
       minimum_order: requestData.minimum_order || 15000,
       delivery_time: requestData.delivery_time || 30,
@@ -228,7 +236,10 @@ Deno.serve(async (req) => {
       is_open: true
     }
 
-    console.log('Creating restaurant with data:', restaurantData)
+    console.log('Creating restaurant with data:', {
+      ...restaurantData,
+      image_url: restaurantData.image_url ? 'provided' : 'null'
+    })
 
     const { data: restaurant, error: restaurantError } = await supabaseAdmin
       .from('restaurants')

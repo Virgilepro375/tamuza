@@ -51,7 +51,7 @@ const Index = () => {
       <Navbar />
       
       {/* Hero Section avec publicités */}
-      <section className="bg-gradient-to-r from-delivery-orange to-orange-600 text-white py-20">
+      <section className="bg-gradient-to-r from-delivery-green to-delivery-orange text-white py-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h1 className="text-5xl font-bold mb-6">
