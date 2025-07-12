@@ -39,7 +39,7 @@ const AdminAds = () => {
   const [adImagePreview, setAdImagePreview] = useState<string>('');
   const [isUploading, setIsUploading] = useState(false);
 
-  const { advertisements, isLoading, addAdvertisement, updateAdvertisement, deleteAdvertisement, uploadAdvertisementImage } = useAdvertisements();
+  const { advertisements, isLoading, addAdvertisement, updateAdvertisement, deleteAdvertisement, uploadImage } = useAdvertisements();
 
   const filteredAds = advertisements.filter(ad =>
     ad.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -85,7 +85,7 @@ const AdminAds = () => {
 
       if (adForm.image) {
         const tempId = Date.now().toString();
-        image_url = await uploadAdvertisementImage(adForm.image, tempId);
+        image_url = await uploadImage(adForm.image, tempId);
       }
 
       await addAdvertisement({
@@ -116,7 +116,7 @@ const AdminAds = () => {
       let image_url = selectedAd.image_url;
 
       if (adForm.image) {
-        image_url = await uploadAdvertisementImage(adForm.image, selectedAd.id);
+        image_url = await uploadImage(adForm.image, selectedAd.id);
       }
 
       await updateAdvertisement(selectedAd.id, {
