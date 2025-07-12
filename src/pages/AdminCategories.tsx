@@ -4,11 +4,11 @@ import { AdminSidebar } from '@/components/AdminSidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Label } from '@/components/ui/label';
-import { useToast } from '@/hooks/use-toast';
+import { Textarea } from '@/components/ui/textarea';
+import { useCategories, Category } from '@/hooks/useCategories';
 import {
   Package,
   Plus,
@@ -16,16 +16,9 @@ import {
   Edit,
   Trash2,
   Eye,
-  Upload
+  Upload,
+  Loader2
 } from 'lucide-react';
-
-interface Category {
-  id: number;
-  name: string;
-  restaurants: number;
-  active: boolean;
-  image: string;
-}
 
 const AdminCategories = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -34,47 +27,12 @@ const AdminCategories = () => {
   const [isViewingCategory, setIsViewingCategory] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [categoryName, setCategoryName] = useState('');
+  const [categoryDescription, setCategoryDescription] = useState('');
   const [categoryImage, setCategoryImage] = useState<File | null>(null);
   const [categoryImagePreview, setCategoryImagePreview] = useState<string>('');
-  const { toast } = useToast();
+  const [isUploading, setIsUploading] = useState(false);
 
-  const [categories, setCategories] = useState<Category[]>([
-    { 
-      id: 1, 
-      name: 'Pizza', 
-      restaurants: 12, 
-      active: true,
-      image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=100&h=100&fit=crop&crop=center'
-    },
-    { 
-      id: 2, 
-      name: 'Burger', 
-      restaurants: 8, 
-      active: true,
-      image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=100&h=100&fit=crop&crop=center'
-    },
-    { 
-      id: 3, 
-      name: 'Sushi', 
-      restaurants: 5, 
-      active: true,
-      image: 'https://images.unsplash.com/photo-1553621042-f6e147245754?w=100&h=100&fit=crop&crop=center'
-    },
-    { 
-      id: 4, 
-      name: 'Café', 
-      restaurants: 6, 
-      active: false,
-      image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=100&h=100&fit=crop&crop=center'
-    },
-    { 
-      id: 5, 
-      name: 'Desserts', 
-      restaurants: 15, 
-      active: true,
-      image: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=100&h=100&fit=crop&crop=center'
-    },
-  ]);
+  const { categories, isLoading, addCategory, updateCategory, deleteCategory, uploadCategoryImage } = useCategories();
 
   const filteredCategories = categories.filter(category =>
     category.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -92,82 +50,62 @@ const AdminCategories = () => {
     }
   };
 
-  const handleAddCategory = () => {
-    if (!categoryName.trim()) {
-      toast({
-        title: "Erreur",
-        description: "Le nom de la catégorie est requis",
-        variant: "destructive",
+  const handleAddCategory = async () => {
+    if (!categoryName.trim()) return;
+
+    try {
+      setIsUploading(true);
+      let image_url = '';
+
+      if (categoryImage) {
+        const tempId = Date.now().toString();
+        image_url = await uploadCategoryImage(categoryImage, tempId);
+      }
+
+      await addCategory({
+        name: categoryName,
+        description: categoryDescription || undefined,
+        image_url: image_url || undefined
       });
-      return;
+
+      resetForm();
+      setIsAddingCategory(false);
+    } catch (error) {
+      console.error('Erreur lors de l\'ajout:', error);
+    } finally {
+      setIsUploading(false);
     }
-
-    const newCategory: Category = {
-      id: categories.length + 1,
-      name: categoryName,
-      restaurants: 0,
-      active: true,
-      image: categoryImagePreview || 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=100&h=100&fit=crop&crop=center'
-    };
-
-    setCategories([...categories, newCategory]);
-    setCategoryName('');
-    setCategoryImage(null);
-    setCategoryImagePreview('');
-    setIsAddingCategory(false);
-    
-    toast({
-      title: "Succès",
-      description: "Catégorie ajoutée avec succès",
-    });
   };
 
-  const handleEditCategory = () => {
+  const handleEditCategory = async () => {
     if (!selectedCategory || !categoryName.trim()) return;
 
-    const updatedCategories = categories.map(cat =>
-      cat.id === selectedCategory.id
-        ? {
-            ...cat,
-            name: categoryName,
-            image: categoryImagePreview || cat.image
-          }
-        : cat
-    );
+    try {
+      setIsUploading(true);
+      let image_url = selectedCategory.image_url;
 
-    setCategories(updatedCategories);
-    setIsEditingCategory(false);
-    setSelectedCategory(null);
-    setCategoryName('');
-    setCategoryImage(null);
-    setCategoryImagePreview('');
-    
-    toast({
-      title: "Succès",
-      description: "Catégorie modifiée avec succès",
-    });
+      if (categoryImage) {
+        image_url = await uploadCategoryImage(categoryImage, selectedCategory.id);
+      }
+
+      await updateCategory(selectedCategory.id, {
+        name: categoryName,
+        description: categoryDescription || undefined,
+        image_url: image_url || undefined
+      });
+
+      resetForm();
+      setIsEditingCategory(false);
+      setSelectedCategory(null);
+    } catch (error) {
+      console.error('Erreur lors de la modification:', error);
+    } finally {
+      setIsUploading(false);
+    }
   };
 
-  const handleToggleStatus = (categoryId: number) => {
-    const updatedCategories = categories.map(cat =>
-      cat.id === categoryId ? { ...cat, active: !cat.active } : cat
-    );
-    setCategories(updatedCategories);
-    
-    toast({
-      title: "Succès",
-      description: "Statut de la catégorie mis à jour",
-    });
-  };
-
-  const handleDeleteCategory = (categoryId: number) => {
-    const updatedCategories = categories.filter(cat => cat.id !== categoryId);
-    setCategories(updatedCategories);
-    
-    toast({
-      title: "Succès",
-      description: "Catégorie supprimée avec succès",
-    });
+  const handleDeleteCategory = async (categoryId: string) => {
+    await deleteCategory(categoryId);
   };
 
   const handleViewCategory = (category: Category) => {
@@ -178,16 +116,29 @@ const AdminCategories = () => {
   const handleEditClick = (category: Category) => {
     setSelectedCategory(category);
     setCategoryName(category.name);
-    setCategoryImagePreview(category.image);
+    setCategoryDescription(category.description || '');
+    setCategoryImagePreview(category.image_url || '');
     setIsEditingCategory(true);
   };
 
   const resetForm = () => {
     setCategoryName('');
+    setCategoryDescription('');
     setCategoryImage(null);
     setCategoryImagePreview('');
     setSelectedCategory(null);
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen bg-gray-50">
+        <AdminSidebar />
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -223,6 +174,15 @@ const AdminCategories = () => {
                       />
                     </div>
                     <div>
+                      <Label htmlFor="categoryDescription">Description</Label>
+                      <Textarea 
+                        id="categoryDescription" 
+                        placeholder="Description de la catégorie"
+                        value={categoryDescription}
+                        onChange={(e) => setCategoryDescription(e.target.value)}
+                      />
+                    </div>
+                    <div>
                       <Label htmlFor="categoryImage">Image de la catégorie</Label>
                       <div className="mt-2">
                         <input
@@ -237,6 +197,7 @@ const AdminCategories = () => {
                           variant="outline"
                           onClick={() => document.getElementById('categoryImage')?.click()}
                           className="w-full"
+                          disabled={isUploading}
                         >
                           <Upload className="h-4 w-4 mr-2" />
                           Choisir une image
@@ -256,10 +217,12 @@ const AdminCategories = () => {
                       <Button 
                         variant="outline" 
                         onClick={() => setIsAddingCategory(false)}
+                        disabled={isUploading}
                       >
                         Annuler
                       </Button>
-                      <Button onClick={handleAddCategory}>
+                      <Button onClick={handleAddCategory} disabled={isUploading}>
+                        {isUploading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                         Ajouter
                       </Button>
                     </div>
@@ -295,29 +258,27 @@ const AdminCategories = () => {
                 {filteredCategories.map((category) => (
                   <div key={category.id} className="flex items-center justify-between p-4 border rounded-lg">
                     <div className="flex items-center space-x-4">
-                      <div className="w-12 h-12 rounded-lg overflow-hidden">
-                        <img 
-                          src={category.image} 
-                          alt={category.name}
-                          className="w-full h-full object-cover"
-                        />
+                      <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-200">
+                        {category.image_url ? (
+                          <img 
+                            src={category.image_url} 
+                            alt={category.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <Package className="h-6 w-6 text-gray-400" />
+                          </div>
+                        )}
                       </div>
                       <div>
                         <h3 className="font-semibold">{category.name}</h3>
-                        <p className="text-sm text-gray-600">
-                          {category.restaurants} restaurants
-                        </p>
+                        {category.description && (
+                          <p className="text-sm text-gray-600">{category.description}</p>
+                        )}
                       </div>
                     </div>
                     <div className="flex items-center space-x-2">
-                      <Button
-                        variant={category.active ? "default" : "secondary"}
-                        size="sm"
-                        onClick={() => handleToggleStatus(category.id)}
-                        className={category.active ? "bg-green-600 hover:bg-green-700" : ""}
-                      >
-                        {category.active ? "Actif" : "Inactif"}
-                      </Button>
                       <Button 
                         variant="ghost" 
                         size="sm"
@@ -375,27 +336,29 @@ const AdminCategories = () => {
           {selectedCategory && (
             <div className="space-y-4">
               <div className="text-center">
-                <img
-                  src={selectedCategory.image}
-                  alt={selectedCategory.name}
-                  className="w-32 h-32 object-cover rounded-lg mx-auto"
-                />
+                {selectedCategory.image_url ? (
+                  <img
+                    src={selectedCategory.image_url}
+                    alt={selectedCategory.name}
+                    className="w-32 h-32 object-cover rounded-lg mx-auto"
+                  />
+                ) : (
+                  <div className="w-32 h-32 bg-gray-200 rounded-lg mx-auto flex items-center justify-center">
+                    <Package className="h-16 w-16 text-gray-400" />
+                  </div>
+                )}
               </div>
               <div className="space-y-2">
                 <div>
                   <Label>Nom</Label>
                   <p className="font-semibold">{selectedCategory.name}</p>
                 </div>
-                <div>
-                  <Label>Restaurants</Label>
-                  <p>{selectedCategory.restaurants} restaurants</p>
-                </div>
-                <div>
-                  <Label>Statut</Label>
-                  <Badge variant={selectedCategory.active ? "default" : "secondary"}>
-                    {selectedCategory.active ? "Actif" : "Inactif"}
-                  </Badge>
-                </div>
+                {selectedCategory.description && (
+                  <div>
+                    <Label>Description</Label>
+                    <p>{selectedCategory.description}</p>
+                  </div>
+                )}
               </div>
               <div className="flex justify-end">
                 <Button onClick={() => setIsViewingCategory(false)}>
@@ -427,6 +390,15 @@ const AdminCategories = () => {
               />
             </div>
             <div>
+              <Label htmlFor="editCategoryDescription">Description</Label>
+              <Textarea 
+                id="editCategoryDescription" 
+                placeholder="Description de la catégorie"
+                value={categoryDescription}
+                onChange={(e) => setCategoryDescription(e.target.value)}
+              />
+            </div>
+            <div>
               <Label htmlFor="editCategoryImage">Image de la catégorie</Label>
               <div className="mt-2">
                 <input
@@ -441,6 +413,7 @@ const AdminCategories = () => {
                   variant="outline"
                   onClick={() => document.getElementById('editCategoryImage')?.click()}
                   className="w-full"
+                  disabled={isUploading}
                 >
                   <Upload className="h-4 w-4 mr-2" />
                   Choisir une image
@@ -460,10 +433,12 @@ const AdminCategories = () => {
               <Button 
                 variant="outline" 
                 onClick={() => setIsEditingCategory(false)}
+                disabled={isUploading}
               >
                 Annuler
               </Button>
-              <Button onClick={handleEditCategory}>
+              <Button onClick={handleEditCategory} disabled={isUploading}>
+                {isUploading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 Modifier
               </Button>
             </div>

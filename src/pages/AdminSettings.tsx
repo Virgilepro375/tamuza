@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import { AdminSidebar } from '@/components/AdminSidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { usePlatformSettings } from '@/hooks/usePlatformSettings';
 import {
   Settings,
   Save,
@@ -15,35 +16,34 @@ import {
   Shield,
   CreditCard,
   Mail,
-  Smartphone
+  Smartphone,
+  Loader2
 } from 'lucide-react';
 
 const AdminSettings = () => {
-  const [settings, setSettings] = useState({
-    siteName: 'FoodDelivery',
-    siteDescription: 'Plateforme de livraison de repas',
-    adminEmail: 'admin@fooddelivery.com',
-    supportPhone: '+225 07 12 34 56 78',
-    deliveryFee: '1500',
-    minOrderAmount: '5000',
-    maxDeliveryDistance: '15',
-    emailNotifications: true,
-    smsNotifications: false,
-    maintenanceMode: false,
-    autoAcceptOrders: true
-  });
+  const { settings, isLoading, updateSettings } = usePlatformSettings();
 
-  const handleInputChange = (key: string, value: any) => {
-    setSettings(prev => ({
-      ...prev,
+  const handleInputChange = (key: keyof typeof settings, value: any) => {
+    updateSettings({
+      ...settings,
       [key]: value
-    }));
+    });
   };
 
   const handleSave = () => {
-    console.log('Paramètres sauvegardés:', settings);
-    // Ici on sauvegarderait les paramètres
+    updateSettings(settings);
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen bg-gray-50">
+        <AdminSidebar />
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-gray-50">

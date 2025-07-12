@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { AdminSidebar } from '@/components/AdminSidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { useToast } from '@/hooks/use-toast';
+import { useAdvertisements, Advertisement } from '@/hooks/useAdvertisements';
 import {
   Megaphone,
   Plus,
@@ -18,75 +17,33 @@ import {
   Trash2,
   Eye,
   Calendar,
-  Upload
+  Upload,
+  Loader2
 } from 'lucide-react';
-
-interface Ad {
-  id: number;
-  title: string;
-  restaurant: string;
-  status: 'active' | 'scheduled' | 'expired';
-  startDate: string;
-  endDate: string;
-  budget: string;
-  description?: string;
-  image?: string;
-}
 
 const AdminAds = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddingAd, setIsAddingAd] = useState(false);
   const [isEditingAd, setIsEditingAd] = useState(false);
   const [isViewingAd, setIsViewingAd] = useState(false);
-  const [selectedAd, setSelectedAd] = useState<Ad | null>(null);
+  const [selectedAd, setSelectedAd] = useState<Advertisement | null>(null);
   const [adForm, setAdForm] = useState({
     title: '',
-    restaurant: '',
+    restaurant_name: '',
     budget: '',
-    startDate: '',
-    endDate: '',
+    start_date: '',
+    end_date: '',
     description: '',
     image: null as File | null
   });
   const [adImagePreview, setAdImagePreview] = useState<string>('');
-  const { toast } = useToast();
+  const [isUploading, setIsUploading] = useState(false);
 
-  const [ads, setAds] = useState<Ad[]>([
-    { 
-      id: 1, 
-      title: 'Promotion Pizza', 
-      restaurant: 'Pizza Palace', 
-      status: 'active',
-      startDate: '2024-01-15',
-      endDate: '2024-02-15',
-      budget: '50000 FCFA',
-      description: 'Grande promotion sur toutes les pizzas'
-    },
-    { 
-      id: 2, 
-      title: 'Burger Week', 
-      restaurant: 'Burger King', 
-      status: 'scheduled',
-      startDate: '2024-02-01',
-      endDate: '2024-02-07',
-      budget: '75000 FCFA',
-      description: 'Semaine spéciale burgers'
-    },
-    { 
-      id: 3, 
-      title: 'Sushi Special', 
-      restaurant: 'Tokyo Sushi', 
-      status: 'expired',
-      startDate: '2024-01-01',
-      endDate: '2024-01-31',
-      budget: '30000 FCFA',
-      description: 'Offre spéciale sushis'
-    },
-  ]);
+  const { advertisements, isLoading, addAdvertisement, updateAdvertisement, deleteAdvertisement, uploadAdvertisementImage } = useAdvertisements();
 
-  const filteredAds = ads.filter(ad =>
+  const filteredAds = advertisements.filter(ad =>
     ad.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    ad.restaurant.toLowerCase().includes(searchTerm.toLowerCase())
+    ad.restaurant_name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const getStatusColor = (status: string) => {
@@ -119,129 +76,129 @@ const AdminAds = () => {
     }
   };
 
-  const handleAddAd = () => {
-    if (!adForm.title.trim() || !adForm.restaurant.trim()) {
-      toast({
-        title: "Erreur",
-        description: "Le titre et le restaurant sont requis",
-        variant: "destructive",
+  const handleAddAd = async () => {
+    if (!adForm.title.trim() || !adForm.restaurant_name.trim()) return;
+
+    try {
+      setIsUploading(true);
+      let image_url = '';
+
+      if (adForm.image) {
+        const tempId = Date.now().toString();
+        image_url = await uploadAdvertisementImage(adForm.image, tempId);
+      }
+
+      await addAdvertisement({
+        title: adForm.title,
+        restaurant_name: adForm.restaurant_name,
+        status: 'scheduled',
+        start_date: adForm.start_date,
+        end_date: adForm.end_date,
+        budget: adForm.budget,
+        description: adForm.description || undefined,
+        image_url: image_url || undefined
       });
-      return;
+
+      resetForm();
+      setIsAddingAd(false);
+    } catch (error) {
+      console.error('Erreur lors de l\'ajout:', error);
+    } finally {
+      setIsUploading(false);
     }
-
-    const newAd: Ad = {
-      id: ads.length + 1,
-      title: adForm.title,
-      restaurant: adForm.restaurant,
-      status: 'scheduled',
-      startDate: adForm.startDate,
-      endDate: adForm.endDate,
-      budget: adForm.budget,
-      description: adForm.description,
-      image: adImagePreview
-    };
-
-    setAds([...ads, newAd]);
-    resetForm();
-    setIsAddingAd(false);
-    
-    toast({
-      title: "Succès",
-      description: "Publicité ajoutée avec succès",
-    });
   };
 
-  const handleEditAd = () => {
+  const handleEditAd = async () => {
     if (!selectedAd || !adForm.title.trim()) return;
 
-    const updatedAds = ads.map(ad =>
-      ad.id === selectedAd.id
-        ? {
-            ...ad,
-            title: adForm.title,
-            restaurant: adForm.restaurant,
-            budget: adForm.budget,
-            startDate: adForm.startDate,
-            endDate: adForm.endDate,
-            description: adForm.description,
-            image: adImagePreview || ad.image
-          }
-        : ad
-    );
+    try {
+      setIsUploading(true);
+      let image_url = selectedAd.image_url;
 
-    setAds(updatedAds);
-    resetForm();
-    setIsEditingAd(false);
-    setSelectedAd(null);
-    
-    toast({
-      title: "Succès",
-      description: "Publicité modifiée avec succès",
-    });
-  };
-
-  const handleToggleStatus = (adId: number) => {
-    const updatedAds = ads.map(ad => {
-      if (ad.id === adId) {
-        let newStatus: 'active' | 'scheduled' | 'expired';
-        if (ad.status === 'active') newStatus = 'expired';
-        else if (ad.status === 'scheduled') newStatus = 'active';
-        else newStatus = 'scheduled';
-        return { ...ad, status: newStatus };
+      if (adForm.image) {
+        image_url = await uploadAdvertisementImage(adForm.image, selectedAd.id);
       }
-      return ad;
-    });
-    setAds(updatedAds);
-    
-    toast({
-      title: "Succès",
-      description: "Statut de la publicité mis à jour",
-    });
+
+      await updateAdvertisement(selectedAd.id, {
+        title: adForm.title,
+        restaurant_name: adForm.restaurant_name,
+        budget: adForm.budget,
+        start_date: adForm.start_date,
+        end_date: adForm.end_date,
+        description: adForm.description || undefined,
+        image_url: image_url || undefined
+      });
+
+      resetForm();
+      setIsEditingAd(false);
+      setSelectedAd(null);
+    } catch (error) {
+      console.error('Erreur lors de la modification:', error);
+    } finally {
+      setIsUploading(false);
+    }
   };
 
-  const handleDeleteAd = (adId: number) => {
-    const updatedAds = ads.filter(ad => ad.id !== adId);
-    setAds(updatedAds);
-    
-    toast({
-      title: "Succès",
-      description: "Publicité supprimée avec succès",
-    });
+  const handleToggleStatus = async (adId: string) => {
+    const ad = advertisements.find(a => a.id === adId);
+    if (!ad) return;
+
+    let newStatus: 'active' | 'scheduled' | 'expired';
+    if (ad.status === 'active') newStatus = 'expired';
+    else if (ad.status === 'scheduled') newStatus = 'active';
+    else newStatus = 'scheduled';
+
+    await updateAdvertisement(adId, { status: newStatus });
   };
 
-  const handleViewAd = (ad: Ad) => {
+  const handleDeleteAd = async (adId: string) => {
+    await deleteAdvertisement(adId);
+  };
+
+  const handleViewAd = (ad: Advertisement) => {
     setSelectedAd(ad);
     setIsViewingAd(true);
   };
 
-  const handleEditClick = (ad: Ad) => {
+  const handleEditClick = (ad: Advertisement) => {
     setSelectedAd(ad);
     setAdForm({
       title: ad.title,
-      restaurant: ad.restaurant,
+      restaurant_name: ad.restaurant_name,
       budget: ad.budget,
-      startDate: ad.startDate,
-      endDate: ad.endDate,
+      start_date: ad.start_date,
+      end_date: ad.end_date,
       description: ad.description || '',
       image: null
     });
-    setAdImagePreview(ad.image || '');
+    setAdImagePreview(ad.image_url || '');
     setIsEditingAd(true);
   };
 
   const resetForm = () => {
     setAdForm({
       title: '',
-      restaurant: '',
+      restaurant_name: '',
       budget: '',
-      startDate: '',
-      endDate: '',
+      start_date: '',
+      end_date: '',
       description: '',
       image: null
     });
     setAdImagePreview('');
     setSelectedAd(null);
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen bg-gray-50">
+        <AdminSidebar />
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -281,8 +238,8 @@ const AdminAds = () => {
                       <Input 
                         id="adRestaurant" 
                         placeholder="Nom du restaurant"
-                        value={adForm.restaurant}
-                        onChange={(e) => setAdForm(prev => ({ ...prev, restaurant: e.target.value }))}
+                        value={adForm.restaurant_name}
+                        onChange={(e) => setAdForm(prev => ({ ...prev, restaurant_name: e.target.value }))}
                       />
                     </div>
                     <div>
@@ -300,8 +257,8 @@ const AdminAds = () => {
                         <Input 
                           id="startDate" 
                           type="date"
-                          value={adForm.startDate}
-                          onChange={(e) => setAdForm(prev => ({ ...prev, startDate: e.target.value }))}
+                          value={adForm.start_date}
+                          onChange={(e) => setAdForm(prev => ({ ...prev, start_date: e.target.value }))}
                         />
                       </div>
                       <div>
@@ -309,8 +266,8 @@ const AdminAds = () => {
                         <Input 
                           id="endDate" 
                           type="date"
-                          value={adForm.endDate}
-                          onChange={(e) => setAdForm(prev => ({ ...prev, endDate: e.target.value }))}
+                          value={adForm.end_date}
+                          onChange={(e) => setAdForm(prev => ({ ...prev, end_date: e.target.value }))}
                         />
                       </div>
                     </div>
@@ -338,6 +295,7 @@ const AdminAds = () => {
                           variant="outline"
                           onClick={() => document.getElementById('adImage')?.click()}
                           className="w-full"
+                          disabled={isUploading}
                         >
                           <Upload className="h-4 w-4 mr-2" />
                           Choisir une image
@@ -357,10 +315,12 @@ const AdminAds = () => {
                       <Button 
                         variant="outline" 
                         onClick={() => setIsAddingAd(false)}
+                        disabled={isUploading}
                       >
                         Annuler
                       </Button>
-                      <Button onClick={handleAddAd}>
+                      <Button onClick={handleAddAd} disabled={isUploading}>
+                        {isUploading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                         Ajouter
                       </Button>
                     </div>
@@ -397,18 +357,18 @@ const AdminAds = () => {
                   <div key={ad.id} className="flex items-center justify-between p-4 border rounded-lg">
                     <div className="flex items-center space-x-4">
                       <div className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center">
-                        {ad.image ? (
-                          <img src={ad.image} alt={ad.title} className="w-full h-full object-cover rounded-lg" />
+                        {ad.image_url ? (
+                          <img src={ad.image_url} alt={ad.title} className="w-full h-full object-cover rounded-lg" />
                         ) : (
                           <Megaphone className="h-6 w-6 text-gray-600" />
                         )}
                       </div>
                       <div>
                         <h3 className="font-semibold">{ad.title}</h3>
-                        <p className="text-sm text-gray-600">{ad.restaurant}</p>
+                        <p className="text-sm text-gray-600">{ad.restaurant_name}</p>
                         <div className="flex items-center text-xs text-gray-500 mt-1">
                           <Calendar className="h-3 w-3 mr-1" />
-                          {ad.startDate} - {ad.endDate}
+                          {ad.start_date} - {ad.end_date}
                         </div>
                       </div>
                     </div>
@@ -480,10 +440,10 @@ const AdminAds = () => {
           </DialogHeader>
           {selectedAd && (
             <div className="space-y-4">
-              {selectedAd.image && (
+              {selectedAd.image_url && (
                 <div className="text-center">
                   <img
-                    src={selectedAd.image}
+                    src={selectedAd.image_url}
                     alt={selectedAd.title}
                     className="w-32 h-32 object-cover rounded-lg mx-auto"
                   />
@@ -496,7 +456,7 @@ const AdminAds = () => {
                 </div>
                 <div>
                   <Label>Restaurant</Label>
-                  <p>{selectedAd.restaurant}</p>
+                  <p>{selectedAd.restaurant_name}</p>
                 </div>
                 <div>
                   <Label>Budget</Label>
@@ -504,7 +464,7 @@ const AdminAds = () => {
                 </div>
                 <div>
                   <Label>Période</Label>
-                  <p>{selectedAd.startDate} - {selectedAd.endDate}</p>
+                  <p>{selectedAd.start_date} - {selectedAd.end_date}</p>
                 </div>
                 {selectedAd.description && (
                   <div>
@@ -553,8 +513,8 @@ const AdminAds = () => {
               <Input 
                 id="editAdRestaurant" 
                 placeholder="Nom du restaurant"
-                value={adForm.restaurant}
-                onChange={(e) => setAdForm(prev => ({ ...prev, restaurant: e.target.value }))}
+                value={adForm.restaurant_name}
+                onChange={(e) => setAdForm(prev => ({ ...prev, restaurant_name: e.target.value }))}
               />
             </div>
             <div>
@@ -572,8 +532,8 @@ const AdminAds = () => {
                 <Input 
                   id="editStartDate" 
                   type="date"
-                  value={adForm.startDate}
-                  onChange={(e) => setAdForm(prev => ({ ...prev, startDate: e.target.value }))}
+                  value={adForm.start_date}
+                  onChange={(e) => setAdForm(prev => ({ ...prev, start_date: e.target.value }))}
                 />
               </div>
               <div>
@@ -581,8 +541,8 @@ const AdminAds = () => {
                 <Input 
                   id="editEndDate" 
                   type="date"
-                  value={adForm.endDate}
-                  onChange={(e) => setAdForm(prev => ({ ...prev, endDate: e.target.value }))}
+                  value={adForm.end_date}
+                  onChange={(e) => setAdForm(prev => ({ ...prev, end_date: e.target.value }))}
                 />
               </div>
             </div>
@@ -629,10 +589,12 @@ const AdminAds = () => {
               <Button 
                 variant="outline" 
                 onClick={() => setIsEditingAd(false)}
+                disabled={isUploading}
               >
                 Annuler
               </Button>
-              <Button onClick={handleEditAd}>
+              <Button onClick={handleEditAd} disabled={isUploading}>
+                {isUploading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 Modifier
               </Button>
             </div>
