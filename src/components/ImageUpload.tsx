@@ -1,7 +1,6 @@
 
 import React, { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { Upload, X, Image as ImageIcon, Loader2 } from 'lucide-react';
@@ -19,18 +18,12 @@ interface ImageUploadProps {
 export const ImageUpload: React.FC<ImageUploadProps> = ({
   value = '',
   onChange,
-  placeholder = 'URL de l\'image',
+  placeholder = 'Sélectionner une image',
   accept = 'image/*',
   bucketName = 'restaurant-images'
 }) => {
-  const [uploadMethod, setUploadMethod] = useState<'url' | 'file'>('url');
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string>(value);
-
-  const handleUrlChange = useCallback((url: string) => {
-    setPreview(url);
-    onChange(url);
-  }, [onChange]);
 
   const uploadFileToSupabase = useCallback(async (file: File): Promise<string | null> => {
     try {
@@ -117,76 +110,34 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Sélecteur de méthode */}
-      <div className="flex gap-2">
-        <Button
-          type="button"
-          variant={uploadMethod === 'url' ? 'default' : 'outline'}
-          size="sm"
-          onClick={() => setUploadMethod('url')}
-          disabled={uploading}
-        >
-          URL
-        </Button>
-        <Button
-          type="button"
-          variant={uploadMethod === 'file' ? 'default' : 'outline'}
-          size="sm"
-          onClick={() => setUploadMethod('file')}
-          disabled={uploading}
-        >
-          {uploading ? (
-            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-          ) : (
-            <Upload className="h-4 w-4 mr-2" />
-          )}
-          Fichier
-        </Button>
-      </div>
-
-      {/* Saisie URL */}
-      {uploadMethod === 'url' && (
-        <div>
-          <Input
-            type="url"
-            placeholder={placeholder}
-            value={uploadMethod === 'url' ? value : ''}
-            onChange={(e) => handleUrlChange(e.target.value)}
-            disabled={uploading}
-          />
-        </div>
-      )}
-
       {/* Upload fichier */}
-      {uploadMethod === 'file' && (
-        <div>
-          <input
-            type="file"
-            accept={accept}
-            onChange={handleFileUpload}
-            disabled={uploading}
-            className="hidden"
-            id="file-upload"
-          />
-          <Label htmlFor="file-upload">
-            <Card className={`border-dashed border-2 cursor-pointer hover:border-gray-400 transition-colors ${uploading ? 'opacity-50 cursor-not-allowed' : ''}`}>
-              <CardContent className="flex flex-col items-center justify-center p-6">
-                {uploading ? (
-                  <Loader2 className="h-8 w-8 text-gray-400 mb-2 animate-spin" />
-                ) : (
-                  <Upload className="h-8 w-8 text-gray-400 mb-2" />
-                )}
-                <p className="text-sm text-gray-600">
-                  {uploading ? 'Upload en cours...' : 'Cliquez pour sélectionner une image'}
-                </p>
-                <p className="text-xs text-gray-400 mt-1">
-                  PNG, JPG, GIF jusqu'à 5MB
-                </p>
-              </CardContent>
-            </Card>
-          </Label>
-        </div>
-      )}
+      <div>
+        <input
+          type="file"
+          accept={accept}
+          onChange={handleFileUpload}
+          disabled={uploading}
+          className="hidden"
+          id="file-upload"
+        />
+        <Label htmlFor="file-upload">
+          <Card className={`border-dashed border-2 cursor-pointer hover:border-gray-400 transition-colors ${uploading ? 'opacity-50 cursor-not-allowed' : ''}`}>
+            <CardContent className="flex flex-col items-center justify-center p-6">
+              {uploading ? (
+                <Loader2 className="h-8 w-8 text-gray-400 mb-2 animate-spin" />
+              ) : (
+                <Upload className="h-8 w-8 text-gray-400 mb-2" />
+              )}
+              <p className="text-sm text-gray-600">
+                {uploading ? 'Upload en cours...' : 'Cliquez pour sélectionner une image'}
+              </p>
+              <p className="text-xs text-gray-400 mt-1">
+                PNG, JPG, GIF jusqu'à 5MB
+              </p>
+            </CardContent>
+          </Card>
+        </Label>
+      </div>
 
       {/* Prévisualisation */}
       {preview && (
@@ -219,13 +170,11 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
               <div className="flex-1">
                 <p className="text-sm font-medium">Image sélectionnée</p>
                 <p className="text-xs text-gray-500 mt-1">
-                  {uploadMethod === 'url' ? 'URL externe' : 'Fichier uploadé'}
+                  Fichier uploadé dans Supabase Storage
                 </p>
-                {preview.startsWith('https://') && (
-                  <p className="text-xs text-green-600 mt-1">
-                    ✓ Image hébergée correctement
-                  </p>
-                )}
+                <p className="text-xs text-green-600 mt-1">
+                  ✓ Image stockée de manière sécurisée
+                </p>
               </div>
             </div>
           </CardContent>
@@ -239,6 +188,9 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
             <div className="text-center">
               <ImageIcon className="h-12 w-12 text-gray-300 mx-auto mb-2" />
               <p className="text-sm text-gray-500">Aucune image sélectionnée</p>
+              <p className="text-xs text-gray-400 mt-1">
+                Upload local sécurisé via Supabase Storage
+              </p>
             </div>
           </CardContent>
         </Card>
