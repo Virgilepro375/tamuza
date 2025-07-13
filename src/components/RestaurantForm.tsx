@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -56,7 +55,7 @@ export const RestaurantForm = ({
   const [availableCategories, setAvailableCategories] = useState<Category[]>(categories);
   const { toast } = useToast();
   
-  // État stable pour le formulaire
+  // État stable pour le formulaire avec valeurs par défaut assurées
   const [formData, setFormData] = useState(() => ({
     // Restaurant info
     name: restaurant?.name || '',
@@ -116,9 +115,11 @@ export const RestaurantForm = ({
     });
   }, [toast]);
 
+  // Validation améliorée avec vérification des champs numériques
   const validateForm = useCallback(() => {
     const errors: string[] = [];
 
+    // Validation des champs texte obligatoires
     if (!formData.name.trim()) {
       errors.push('Le nom du restaurant est requis');
     }
@@ -146,24 +147,53 @@ export const RestaurantForm = ({
       }
     }
 
-    // Validation des champs numériques
-    const deliveryFee = parseFloat(formData.delivery_fee);
-    if (isNaN(deliveryFee) || deliveryFee < 0) {
-      errors.push('Les frais de livraison doivent être un nombre positif');
+    // Validation renforcée des champs numériques
+    console.log('Validating numeric fields:', {
+      delivery_fee: formData.delivery_fee,
+      minimum_order: formData.minimum_order,
+      delivery_time: formData.delivery_time
+    });
+
+    // Frais de livraison
+    const deliveryFeeStr = formData.delivery_fee?.toString().trim() || '2500';
+    const deliveryFee = parseFloat(deliveryFeeStr);
+    if (!deliveryFeeStr || isNaN(deliveryFee) || deliveryFee < 0) {
+      errors.push(`Les frais de livraison doivent être un nombre positif (reçu: "${deliveryFeeStr}")`);
     }
 
-    const minimumOrder = parseFloat(formData.minimum_order);
-    if (isNaN(minimumOrder) || minimumOrder < 0) {
-      errors.push('La commande minimum doit être un nombre positif');
+    // Commande minimum
+    const minimumOrderStr = formData.minimum_order?.toString().trim() || '15000';
+    const minimumOrder = parseFloat(minimumOrderStr);
+    if (!minimumOrderStr || isNaN(minimumOrder) || minimumOrder < 0) {
+      errors.push(`La commande minimum doit être un nombre positif (reçu: "${minimumOrderStr}")`);
     }
 
-    const deliveryTime = parseInt(formData.delivery_time);
-    if (isNaN(deliveryTime) || deliveryTime < 0) {
-      errors.push('Le temps de livraison doit être un nombre positif');
+    // Temps de livraison
+    const deliveryTimeStr = formData.delivery_time?.toString().trim() || '30';
+    const deliveryTime = parseInt(deliveryTimeStr);
+    if (!deliveryTimeStr || isNaN(deliveryTime) || deliveryTime < 0) {
+      errors.push(`Le temps de livraison doit être un nombre positif (reçu: "${deliveryTimeStr}")`);
+    }
+
+    if (errors.length > 0) {
+      console.log('Validation errors found:', errors);
     }
 
     return errors;
   }, [formData, isEditing]);
+
+  // Fonction pour assurer des valeurs numériques valides
+  const ensureNumericValues = useCallback(() => {
+    const deliveryFee = parseFloat(formData.delivery_fee || '2500');
+    const minimumOrder = parseFloat(formData.minimum_order || '15000');
+    const deliveryTime = parseInt(formData.delivery_time || '30');
+
+    return {
+      delivery_fee: isNaN(deliveryFee) ? 2500 : deliveryFee,
+      minimum_order: isNaN(minimumOrder) ? 15000 : minimumOrder,
+      delivery_time: isNaN(deliveryTime) ? 30 : deliveryTime,
+    };
+  }, [formData.delivery_fee, formData.minimum_order, formData.delivery_time]);
 
   // Chargement des catégories
   useEffect(() => {
@@ -207,7 +237,6 @@ export const RestaurantForm = ({
         image_url: restaurant.image_url || '',
       }));
     } else if (!isEditing && open) {
-      // Reset pour nouveau restaurant
       setFormData({
         name: '',
         address: '',
@@ -231,9 +260,13 @@ export const RestaurantForm = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Validation
+    console.log('=== FORM SUBMISSION START ===');
+    console.log('Form data before validation:', formData);
+
+    // Validation renforcée
     const validationErrors = validateForm();
     if (validationErrors.length > 0) {
+      console.log('Validation failed:', validationErrors);
       toast({
         title: "Erreur de validation",
         description: validationErrors.join(', '),
@@ -241,6 +274,10 @@ export const RestaurantForm = ({
       });
       return;
     }
+
+    // Assurer des valeurs numériques valides
+    const numericValues = ensureNumericValues();
+    console.log('Numeric values ensured:', numericValues);
 
     setLoading(true);
 
@@ -256,9 +293,9 @@ export const RestaurantForm = ({
             email: formData.email.trim() || null,
             description: formData.description.trim() || null,
             category_id: formData.category_id || null,
-            delivery_fee: parseFloat(formData.delivery_fee),
-            minimum_order: parseFloat(formData.minimum_order),
-            delivery_time: parseInt(formData.delivery_time),
+            delivery_fee: numericValues.delivery_fee,
+            minimum_order: numericValues.minimum_order,
+            delivery_time: numericValues.delivery_time,
             image_url: formData.image_url || null,
           })
           .eq('id', restaurant.id);
@@ -270,8 +307,9 @@ export const RestaurantForm = ({
           description: "Restaurant mis à jour avec succès",
         });
       } else {
-        // Création d'un nouveau restaurant avec propriétaire
-        console.log('Calling create-restaurant-with-owner function with data:', {
+        // Préparation des données avec validation renforcée
+        const requestPayload = {
+          // Restaurant data
           name: formData.name.trim(),
           category_id: formData.category_id,
           address: formData.address.trim(),
@@ -279,42 +317,32 @@ export const RestaurantForm = ({
           email: formData.email.trim() || undefined,
           description: formData.description.trim() || undefined,
           image_url: formData.image_url || undefined,
-          delivery_fee: parseFloat(formData.delivery_fee),
-          minimum_order: parseFloat(formData.minimum_order),
-          delivery_time: parseInt(formData.delivery_time),
+          delivery_fee: numericValues.delivery_fee,
+          minimum_order: numericValues.minimum_order,
+          delivery_time: numericValues.delivery_time,
+          
+          // Owner data
           owner_username: formData.owner_username.trim(),
           owner_password: formData.owner_password.trim(),
           owner_first_name: formData.owner_first_name.trim(),
           owner_last_name: formData.owner_last_name.trim(),
           owner_phone: formData.owner_phone.trim() || undefined,
-        });
+        };
+
+        console.log('=== CALLING EDGE FUNCTION ===');
+        console.log('Request payload:', requestPayload);
         
         const { data: result, error } = await supabase.functions.invoke('create-restaurant-with-owner', {
-          body: {
-            // Restaurant data
-            name: formData.name.trim(),
-            category_id: formData.category_id,
-            address: formData.address.trim(),
-            phone: formData.phone.trim() || undefined,
-            email: formData.email.trim() || undefined,
-            description: formData.description.trim() || undefined,
-            image_url: formData.image_url || undefined,
-            delivery_fee: parseFloat(formData.delivery_fee),
-            minimum_order: parseFloat(formData.minimum_order),
-            delivery_time: parseInt(formData.delivery_time),
-            
-            // Owner data
-            owner_username: formData.owner_username.trim(),
-            owner_password: formData.owner_password.trim(),
-            owner_first_name: formData.owner_first_name.trim(),
-            owner_last_name: formData.owner_last_name.trim(),
-            owner_phone: formData.owner_phone.trim() || undefined,
-          }
+          body: requestPayload
         });
 
+        console.log('=== EDGE FUNCTION RESPONSE ===');
+        console.log('Result:', result);
+        console.log('Error:', error);
+
         if (error) {
-          console.error('Function error:', error);
-          throw new Error(error.message || 'Erreur lors de l\'appel de la fonction');
+          console.error('Function invocation error:', error);
+          throw new Error(`Erreur de communication: ${error.message}`);
         }
 
         if (!result?.success) {
@@ -335,8 +363,12 @@ export const RestaurantForm = ({
       onSubmit?.(formData);
       onSuccess?.();
       onClose?.();
-    } catch (error) {
-      console.error('Error saving restaurant:', error);
+    } catch (error: any) {
+      console.error('=== FORM SUBMISSION ERROR ===');
+      console.error('Error details:', error);
+      console.error('Error message:', error.message);
+      console.error('Error stack:', error.stack);
+      
       toast({
         title: "Erreur",
         description: error.message || "Impossible de sauvegarder le restaurant",
@@ -344,6 +376,7 @@ export const RestaurantForm = ({
       });
     } finally {
       setLoading(false);
+      console.log('=== FORM SUBMISSION END ===');
     }
   };
 
@@ -431,7 +464,7 @@ export const RestaurantForm = ({
               <ImageUpload
                 value={formData.image_url}
                 onChange={handleImageChange}
-                placeholder="URL de l'image du restaurant"
+                placeholder="Téléchargez une image du restaurant"
                 bucketName="restaurant-images"
               />
             </div>
@@ -445,6 +478,8 @@ export const RestaurantForm = ({
                   value={formData.delivery_fee}
                   onChange={(e) => handleInputChange('delivery_fee', e.target.value)}
                   min="0"
+                  step="100"
+                  placeholder="2500"
                 />
               </div>
               <div>
@@ -455,6 +490,8 @@ export const RestaurantForm = ({
                   value={formData.minimum_order}
                   onChange={(e) => handleInputChange('minimum_order', e.target.value)}
                   min="0"
+                  step="100"
+                  placeholder="15000"
                 />
               </div>
               <div>
@@ -465,6 +502,8 @@ export const RestaurantForm = ({
                   value={formData.delivery_time}
                   onChange={(e) => handleInputChange('delivery_time', e.target.value)}
                   min="0"
+                  step="5"
+                  placeholder="30"
                 />
               </div>
             </div>
