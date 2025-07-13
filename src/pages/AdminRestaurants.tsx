@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, MoreHorizontal, Edit, Trash2, Eye } from 'lucide-react';
 import { AdminSidebar } from '@/components/AdminSidebar';
@@ -13,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { RestaurantForm } from '@/components/RestaurantForm';
+import { SimpleRestaurantForm } from '@/components/SimpleRestaurantForm';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -40,10 +40,27 @@ const AdminRestaurants = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingRestaurant, setEditingRestaurant] = useState<Restaurant | null>(null);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
 
   useEffect(() => {
     fetchRestaurants();
+    fetchCategories();
   }, []);
+
+  const fetchCategories = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('categories')
+        .select('id, name')
+        .order('name');
+
+      if (error) throw error;
+      setCategories(data || []);
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      toast.error('Erreur lors du chargement des catégories');
+    }
+  };
 
   const fetchRestaurants = async () => {
     try {
@@ -99,9 +116,7 @@ const AdminRestaurants = () => {
     }
   };
 
-  const handleFormSubmit = async (data: any) => {
-    console.log('Form submitted with data:', data);
-    // Rafraîchir la liste des restaurants
+  const handleFormSuccess = async () => {
     await fetchRestaurants();
     setShowForm(false);
     setEditingRestaurant(null);
@@ -303,16 +318,30 @@ const AdminRestaurants = () => {
         </div>
       </main>
 
-      <RestaurantForm
-        open={showForm}
-        onClose={() => {
-          setShowForm(false);
-          setEditingRestaurant(null);
-        }}
-        onSubmit={handleFormSubmit}
-        restaurant={editingRestaurant}
-        isEditing={!!editingRestaurant}
-      />
+      {showForm && !editingRestaurant && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg p-6 max-w-4xl max-h-[90vh] overflow-y-auto">
+            <SimpleRestaurantForm
+              categories={categories}
+              onSuccess={handleFormSuccess}
+              onCancel={() => setShowForm(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {editingRestaurant && (
+        <RestaurantForm
+          open={showForm}
+          onClose={() => {
+            setShowForm(false);
+            setEditingRestaurant(null);
+          }}
+          onSubmit={handleFormSuccess}
+          restaurant={editingRestaurant}
+          isEditing={true}
+        />
+      )}
     </div>
   );
 };
