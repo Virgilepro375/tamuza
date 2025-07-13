@@ -9,6 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ImageUpload } from './ImageUpload';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { generatePassword, generateUsername } from '@/utils/passwordGenerator';
+import { Copy, RefreshCw } from 'lucide-react';
 
 interface Category {
   id: string;
@@ -28,6 +30,7 @@ export const SimpleRestaurantForm = ({
 }: SimpleRestaurantFormProps) => {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
+    // Restaurant info
     name: '',
     category_id: '',
     address: '',
@@ -38,6 +41,13 @@ export const SimpleRestaurantForm = ({
     delivery_fee: '2500',
     minimum_order: '15000',
     delivery_time: '30',
+    
+    // Manager info
+    manager_first_name: '',
+    manager_last_name: '',
+    manager_phone: '',
+    manager_username: '',
+    manager_password: '',
   });
 
   const handleInputChange = useCallback((field: string, value: string) => {
@@ -47,6 +57,27 @@ export const SimpleRestaurantForm = ({
   const handleImageChange = useCallback((imageUrl: string) => {
     console.log('Image URL changed:', imageUrl);
     setFormData(prev => ({ ...prev, image_url: imageUrl }));
+  }, []);
+
+  const generateCredentials = useCallback(() => {
+    if (!formData.manager_first_name || !formData.manager_last_name) {
+      toast.error('Veuillez d\'abord saisir le prénom et le nom du manager');
+      return;
+    }
+
+    const username = generateUsername(formData.manager_first_name, formData.manager_last_name);
+    const password = generatePassword();
+    
+    setFormData(prev => ({
+      ...prev,
+      manager_username: username,
+      manager_password: password
+    }));
+  }, [formData.manager_first_name, formData.manager_last_name]);
+
+  const copyToClipboard = useCallback((text: string, type: string) => {
+    navigator.clipboard.writeText(text);
+    toast.success(`${type} copié dans le presse-papiers`);
   }, []);
 
   const validateForm = () => {
@@ -62,6 +93,22 @@ export const SimpleRestaurantForm = ({
 
     if (!formData.category_id) {
       errors.push('Veuillez sélectionner une catégorie');
+    }
+
+    if (!formData.manager_first_name.trim()) {
+      errors.push('Le prénom du manager est requis');
+    }
+
+    if (!formData.manager_last_name.trim()) {
+      errors.push('Le nom du manager est requis');
+    }
+
+    if (!formData.manager_username.trim()) {
+      errors.push('Le nom d\'utilisateur est requis');
+    }
+
+    if (!formData.manager_password.trim()) {
+      errors.push('Le mot de passe est requis');
     }
 
     // Validation des champs numériques
@@ -99,8 +146,48 @@ export const SimpleRestaurantForm = ({
     setLoading(true);
 
     try {
-      // Insertion directe dans la table restaurants
-      const { data, error } = await supabase
+      // Étape 1: Créer le profil du manager
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: `${formData.manager_username}@temp.local`,
+        password: formData.manager_password,
+        options: {
+          data: {
+            username: formData.manager_username,
+            first_name: formData.manager_first_name,
+            last_name: formData.manager_last_name,
+          }
+        }
+      });
+
+      if (authError) {
+        console.error('Auth error:', authError);
+        throw new Error(`Erreur lors de la création du compte manager: ${authError.message}`);
+      }
+
+      const managerId = authData.user?.id;
+      if (!managerId) {
+        throw new Error('Impossible de récupérer l\'ID du manager');
+      }
+
+      // Étape 2: Créer le profil dans la table profiles
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .insert({
+          id: managerId,
+          username: formData.manager_username,
+          first_name: formData.manager_first_name,
+          last_name: formData.manager_last_name,
+          phone: formData.manager_phone || null,
+          user_type: 'restaurant'
+        });
+
+      if (profileError) {
+        console.error('Profile error:', profileError);
+        throw new Error(`Erreur lors de la création du profil: ${profileError.message}`);
+      }
+
+      // Étape 3: Créer le restaurant
+      const { data: restaurantData, error: restaurantError } = await supabase
         .from('restaurants')
         .insert({
           name: formData.name.trim(),
@@ -114,17 +201,20 @@ export const SimpleRestaurantForm = ({
           minimum_order: parseFloat(formData.minimum_order),
           delivery_time: parseInt(formData.delivery_time),
           is_open: true,
+          owner_id: managerId
         })
         .select();
 
-      if (error) {
-        console.error('Database error:', error);
-        throw error;
+      if (restaurantError) {
+        console.error('Restaurant error:', restaurantError);
+        throw new Error(`Erreur lors de la création du restaurant: ${restaurantError.message}`);
       }
 
-      console.log('Restaurant created successfully:', data);
+      console.log('Restaurant created successfully:', restaurantData);
       
-      toast.success('Restaurant créé avec succès !');
+      toast.success(`Restaurant créé avec succès ! Identifiants: ${formData.manager_username} / ${formData.manager_password}`, {
+        duration: 8000,
+      });
       onSuccess?.();
       
     } catch (error: any) {
@@ -139,135 +229,243 @@ export const SimpleRestaurantForm = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl">
-      <Card>
-        <CardHeader>
-          <CardTitle>Créer un nouveau restaurant</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <Label htmlFor="name">Nom du restaurant *</Label>
-            <Input
-              id="name"
-              value={formData.name}
-              onChange={(e) => handleInputChange('name', e.target.value)}
-              placeholder="Ex: Pizza Palace"
-              required
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="address">Adresse *</Label>
-            <Input
-              id="address"
-              value={formData.address}
-              onChange={(e) => handleInputChange('address', e.target.value)}
-              placeholder="Ex: 123 Rue de la Paix, Libreville"
-              required
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="phone">Téléphone</Label>
-            <Input
-              id="phone"
-              value={formData.phone}
-              onChange={(e) => handleInputChange('phone', e.target.value)}
-              placeholder="Ex: +241 01 23 45 67"
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              value={formData.email}
-              onChange={(e) => handleInputChange('email', e.target.value)}
-              placeholder="Ex: contact@pizzapalace.ga"
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="category">Catégorie *</Label>
-            <Select value={formData.category_id} onValueChange={(value) => handleInputChange('category_id', value)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Sélectionner une catégorie" />
-              </SelectTrigger>
-              <SelectContent className="bg-white">
-                {categories.map((category) => (
-                  <SelectItem key={category.id} value={category.id}>
-                    {category.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
-            <Label htmlFor="description">Description</Label>
-            <Textarea
-              id="description"
-              value={formData.description}
-              onChange={(e) => handleInputChange('description', e.target.value)}
-              placeholder="Décrivez votre restaurant..."
-              rows={3}
-            />
-          </div>
-
-          <div>
-            <Label>Image du restaurant</Label>
-            <ImageUpload
-              value={formData.image_url}
-              onChange={handleImageChange}
-              placeholder="Téléchargez une image du restaurant"
-              bucketName="restaurant-images"
-            />
-          </div>
-
-          <div className="grid grid-cols-3 gap-4">
+    <form onSubmit={handleSubmit} className="space-y-6 max-w-6xl">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Informations du restaurant */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Informations du restaurant</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
             <div>
-              <Label htmlFor="delivery_fee">Frais de livraison (FCFA)</Label>
+              <Label htmlFor="name">Nom du restaurant *</Label>
               <Input
-                id="delivery_fee"
-                type="number"
-                value={formData.delivery_fee}
-                onChange={(e) => handleInputChange('delivery_fee', e.target.value)}
-                min="0"
-                step="100"
-                placeholder="2500"
+                id="name"
+                value={formData.name}
+                onChange={(e) => handleInputChange('name', e.target.value)}
+                placeholder="Ex: Pizza Palace"
                 required
               />
             </div>
+
             <div>
-              <Label htmlFor="minimum_order">Commande min (FCFA)</Label>
+              <Label htmlFor="address">Adresse *</Label>
               <Input
-                id="minimum_order"
-                type="number"
-                value={formData.minimum_order}
-                onChange={(e) => handleInputChange('minimum_order', e.target.value)}
-                min="0"
-                step="100"
-                placeholder="15000"
+                id="address"
+                value={formData.address}
+                onChange={(e) => handleInputChange('address', e.target.value)}
+                placeholder="Ex: 123 Rue de la Paix, Libreville"
                 required
               />
             </div>
+
             <div>
-              <Label htmlFor="delivery_time">Temps livraison (min)</Label>
+              <Label htmlFor="phone">Téléphone</Label>
               <Input
-                id="delivery_time"
-                type="number"
-                value={formData.delivery_time}
-                onChange={(e) => handleInputChange('delivery_time', e.target.value)}
-                min="0"
-                step="5"
-                placeholder="30"
+                id="phone"
+                value={formData.phone}
+                onChange={(e) => handleInputChange('phone', e.target.value)}
+                placeholder="Ex: +241 01 23 45 67"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => handleInputChange('email', e.target.value)}
+                placeholder="Ex: contact@pizzapalace.ga"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="category">Catégorie *</Label>
+              <Select value={formData.category_id} onValueChange={(value) => handleInputChange('category_id', value)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Sélectionner une catégorie" />
+                </SelectTrigger>
+                <SelectContent className="bg-white">
+                  {categories.map((category) => (
+                    <SelectItem key={category.id} value={category.id}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="description">Description</Label>
+              <Textarea
+                id="description"
+                value={formData.description}
+                onChange={(e) => handleInputChange('description', e.target.value)}
+                placeholder="Décrivez votre restaurant..."
+                rows={3}
+              />
+            </div>
+
+            <div>
+              <Label>Image du restaurant</Label>
+              <ImageUpload
+                value={formData.image_url}
+                onChange={handleImageChange}
+                placeholder="Téléchargez une image du restaurant"
+                bucketName="restaurant-images"
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-4">
+              <div>
+                <Label htmlFor="delivery_fee">Frais de livraison (FCFA)</Label>
+                <Input
+                  id="delivery_fee"
+                  type="number"
+                  value={formData.delivery_fee}
+                  onChange={(e) => handleInputChange('delivery_fee', e.target.value)}
+                  min="0"
+                  step="100"
+                  placeholder="2500"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="minimum_order">Commande min (FCFA)</Label>
+                <Input
+                  id="minimum_order"
+                  type="number"
+                  value={formData.minimum_order}
+                  onChange={(e) => handleInputChange('minimum_order', e.target.value)}
+                  min="0"
+                  step="100"
+                  placeholder="15000"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="delivery_time">Temps livraison (min)</Label>
+                <Input
+                  id="delivery_time"
+                  type="number"
+                  value={formData.delivery_time}
+                  onChange={(e) => handleInputChange('delivery_time', e.target.value)}
+                  min="0"
+                  step="5"
+                  placeholder="30"
+                  required
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Informations du manager */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Manager du restaurant</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="manager_first_name">Prénom *</Label>
+              <Input
+                id="manager_first_name"
+                value={formData.manager_first_name}
+                onChange={(e) => handleInputChange('manager_first_name', e.target.value)}
+                placeholder="Ex: Jean"
                 required
               />
             </div>
-          </div>
-        </CardContent>
-      </Card>
+
+            <div>
+              <Label htmlFor="manager_last_name">Nom *</Label>
+              <Input
+                id="manager_last_name"
+                value={formData.manager_last_name}
+                onChange={(e) => handleInputChange('manager_last_name', e.target.value)}
+                placeholder="Ex: Dupont"
+                required
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="manager_phone">Téléphone</Label>
+              <Input
+                id="manager_phone"
+                value={formData.manager_phone}
+                onChange={(e) => handleInputChange('manager_phone', e.target.value)}
+                placeholder="Ex: 067 123 456"
+              />
+            </div>
+
+            <div className="space-y-4 p-4 bg-gray-50 rounded-lg">
+              <div className="flex items-center justify-between">
+                <Label>Identifiants de connexion</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={generateCredentials}
+                  disabled={!formData.manager_first_name || !formData.manager_last_name}
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Générer
+                </Button>
+              </div>
+
+              <div>
+                <Label htmlFor="manager_username">Nom d'utilisateur</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="manager_username"
+                    value={formData.manager_username}
+                    onChange={(e) => handleInputChange('manager_username', e.target.value)}
+                    placeholder="Nom d'utilisateur généré"
+                    readOnly
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => copyToClipboard(formData.manager_username, 'Nom d\'utilisateur')}
+                    disabled={!formData.manager_username}
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="manager_password">Mot de passe</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="manager_password"
+                    type="text"
+                    value={formData.manager_password}
+                    onChange={(e) => handleInputChange('manager_password', e.target.value)}
+                    placeholder="Mot de passe généré"
+                    readOnly
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => copyToClipboard(formData.manager_password, 'Mot de passe')}
+                    disabled={!formData.manager_password}
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <p className="text-sm text-gray-600">
+                Ces identifiants pourront être modifiés dans les paramètres du restaurant
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       <div className="flex justify-end gap-2">
         {onCancel && (
