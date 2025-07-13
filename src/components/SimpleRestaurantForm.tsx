@@ -146,9 +146,15 @@ export const SimpleRestaurantForm = ({
     setLoading(true);
 
     try {
-      // Étape 1: Créer le profil du manager
+      let managerId: string;
+      const managerEmail = `${formData.manager_username}@temp.local`;
+
+      // D'abord, vérifier si l'utilisateur existe déjà
+      console.log('Checking if user exists with email:', managerEmail);
+      
+      // Essayer de créer le compte utilisateur
       const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: `${formData.manager_username}@temp.local`,
+        email: managerEmail,
         password: formData.manager_password,
         options: {
           data: {
@@ -160,16 +166,62 @@ export const SimpleRestaurantForm = ({
       });
 
       if (authError) {
-        console.error('Auth error:', authError);
-        throw new Error(`Erreur lors de la création du compte manager: ${authError.message}`);
-      }
+        console.log('Auth error details:', authError);
+        
+        // Si l'utilisateur existe déjà, essayer de le récupérer
+        if (authError.message.includes('User already registered') || authError.message.includes('already registered')) {
+          console.log('User already exists, trying to find existing user...');
+          
+          // Générer un nouveau nom d'utilisateur unique
+          const timestamp = Date.now().toString().slice(-4);
+          const newUsername = `${formData.manager_username}_${timestamp}`;
+          const newEmail = `${newUsername}@temp.local`;
+          
+          console.log('Trying with new username:', newUsername);
+          
+          // Essayer avec le nouveau nom d'utilisateur
+          const { data: newAuthData, error: newAuthError } = await supabase.auth.signUp({
+            email: newEmail,
+            password: formData.manager_password,
+            options: {
+              data: {
+                username: newUsername,
+                first_name: formData.manager_first_name,
+                last_name: formData.manager_last_name,
+              }
+            }
+          });
 
-      const managerId = authData.user?.id;
-      if (!managerId) {
-        throw new Error('Impossible de récupérer l\'ID du manager');
+          if (newAuthError) {
+            console.error('Failed to create user with new username:', newAuthError);
+            throw new Error(`Erreur lors de la création du compte manager: ${newAuthError.message}`);
+          }
+
+          managerId = newAuthData.user?.id;
+          if (!managerId) {
+            throw new Error('Impossible de récupérer l\'ID du manager');
+          }
+
+          // Mettre à jour le nom d'utilisateur dans le formulaire
+          setFormData(prev => ({
+            ...prev,
+            manager_username: newUsername
+          }));
+
+          console.log('Created user with new username:', newUsername, 'ID:', managerId);
+        } else {
+          throw new Error(`Erreur lors de la création du compte manager: ${authError.message}`);
+        }
+      } else {
+        managerId = authData.user?.id;
+        if (!managerId) {
+          throw new Error('Impossible de récupérer l\'ID du manager');
+        }
+        console.log('Created new user with ID:', managerId);
       }
 
       // Étape 2: Créer le profil dans la table profiles
+      console.log('Creating profile for manager ID:', managerId);
       const { error: profileError } = await supabase
         .from('profiles')
         .insert({
@@ -183,10 +235,16 @@ export const SimpleRestaurantForm = ({
 
       if (profileError) {
         console.error('Profile error:', profileError);
-        throw new Error(`Erreur lors de la création du profil: ${profileError.message}`);
+        // Si le profil existe déjà, on continue quand même
+        if (!profileError.message.includes('duplicate key')) {
+          throw new Error(`Erreur lors de la création du profil: ${profileError.message}`);
+        } else {
+          console.log('Profile already exists, continuing...');
+        }
       }
 
       // Étape 3: Créer le restaurant
+      console.log('Creating restaurant with owner ID:', managerId);
       const { data: restaurantData, error: restaurantError } = await supabase
         .from('restaurants')
         .insert({
