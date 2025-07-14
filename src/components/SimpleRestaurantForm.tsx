@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, Save, X, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Save, X, Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { UsernameInput } from '@/components/UsernameInput';
@@ -47,11 +47,51 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [usernameChecking, setUsernameChecking] = useState(false);
+  const [usernameStatus, setUsernameStatus] = useState<'available' | 'taken' | 'checking' | null>(null);
 
   const generateNewPassword = () => {
     const newPassword = generatePassword();
     setManagerData(prev => ({ ...prev, password: newPassword }));
     toast.success('Nouveau mot de passe généré');
+  };
+
+  const checkUsernameAvailability = async (username: string) => {
+    if (!username.trim()) {
+      setUsernameStatus(null);
+      return;
+    }
+
+    const validation = validateUsername(username);
+    if (!validation.isValid) {
+      setUsernameStatus(null);
+      return;
+    }
+
+    setUsernameChecking(true);
+    setUsernameStatus('checking');
+
+    try {
+      const email = generateEmailFromUsername(username);
+      
+      // Vérifier dans auth.users si l'email existe
+      const { data, error } = await supabase.auth.admin.listUsers();
+      
+      if (error) {
+        console.warn('Could not check username availability:', error);
+        setUsernameStatus(null);
+        return;
+      }
+
+      const userExists = data.users.some(user => user.email === email);
+      setUsernameStatus(userExists ? 'taken' : 'available');
+      
+    } catch (error) {
+      console.error('Error checking username:', error);
+      setUsernameStatus(null);
+    } finally {
+      setUsernameChecking(false);
+    }
   };
 
   const handleManagerChange = (field: string, value: string) => {
@@ -66,6 +106,13 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
       ...prev,
       username
     }));
+    
+    // Vérifier la disponibilité avec un délai
+    const timeoutId = setTimeout(() => {
+      checkUsernameAvailability(username);
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
   };
 
   const handleImageChange = (imageUrl: string) => {
@@ -82,6 +129,12 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
     const usernameValidation = validateUsername(managerData.username);
     if (!usernameValidation.isValid) {
       toast.error(`Nom d'utilisateur invalide: ${usernameValidation.error}`);
+      return;
+    }
+
+    // Vérifier si le nom d'utilisateur est disponible
+    if (usernameStatus === 'taken') {
+      toast.error('Ce nom d\'utilisateur est déjà pris. Veuillez en choisir un autre.');
       return;
     }
 
@@ -118,7 +171,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
       // Générer l'email à partir du username
       const managerEmail = generateEmailFromUsername(managerData.username);
       
-      // Appeler la fonction Supabase pour créer le restaurant avec son manager
+      // Appeler la fonction Supabase corrigée pour créer le restaurant avec son manager
       const { data, error } = await supabase.rpc('create_restaurant_user', {
         p_username: managerData.username,
         p_password: managerData.password,
@@ -129,6 +182,15 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
 
       if (error) {
         console.error('Error creating restaurant user:', error);
+        
+        // Gestion spécifique des erreurs de contrainte unique
+        if (error.message?.includes('duplicate key') || error.message?.includes('unique constraint')) {
+          toast.error('Ce nom d\'utilisateur est déjà utilisé. Veuillez en choisir un autre.');
+          setUsernameStatus('taken');
+          setLoading(false);
+          return;
+        }
+        
         throw error;
       }
 
@@ -218,7 +280,15 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
 
     } catch (error: any) {
       console.error('Error in form submission:', error);
-      toast.error(error.message || 'Erreur lors de la création du restaurant');
+      
+      // Gestion améliorée des erreurs
+      if (error.message?.includes('duplicate key') || error.message?.includes('unique constraint')) {
+        toast.error('Une erreur de contrainte unique s\'est produite. Veuillez réessayer avec des informations différentes.');
+      } else if (error.message?.includes('permission denied') || error.message?.includes('RLS')) {
+        toast.error('Erreur de permissions. Assurez-vous d\'être connecté en tant qu\'administrateur.');
+      } else {
+        toast.error(error.message || 'Erreur lors de la création du restaurant');
+      }
     } finally {
       setLoading(false);
     }
@@ -230,7 +300,34 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
                      managerData.password &&
                      restaurantData.name.trim() &&
                      restaurantData.address.trim() &&
-                     restaurantData.categoryId;
+                     restaurantData.categoryId &&
+                     usernameStatus !== 'taken';
+
+  const getUsernameStatusIcon = () => {
+    if (usernameChecking || usernameStatus === 'checking') {
+      return <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-delivery-orange"></div>;
+    }
+    if (usernameStatus === 'available') {
+      return <CheckCircle className="h-4 w-4 text-green-600" />;
+    }
+    if (usernameStatus === 'taken') {
+      return <AlertCircle className="h-4 w-4 text-red-600" />;
+    }
+    return null;
+  };
+
+  const getUsernameStatusMessage = () => {
+    if (usernameStatus === 'available') {
+      return <span className="text-sm text-green-600">Nom d'utilisateur disponible</span>;
+    }
+    if (usernameStatus === 'taken') {
+      return <span className="text-sm text-red-600">Ce nom d'utilisateur est déjà pris</span>;
+    }
+    if (usernameChecking || usernameStatus === 'checking') {
+      return <span className="text-sm text-gray-500">Vérification en cours...</span>;
+    }
+    return null;
+  };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -271,12 +368,30 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
             <CardTitle>Compte Manager</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <UsernameInput
-              value={managerData.username}
-              onChange={handleUsernameChange}
-              disabled={loading}
-              showEmailPreview={true}
-            />
+            <div className="space-y-2">
+              <Label htmlFor="managerUsername">Nom d'utilisateur *</Label>
+              <div className="relative">
+                <Input
+                  id="managerUsername"
+                  value={managerData.username}
+                  onChange={(e) => handleUsernameChange(e.target.value)}
+                  placeholder="Nom d'utilisateur unique"
+                  disabled={loading}
+                  required
+                  className={`pr-10 ${
+                    usernameStatus === 'taken' ? 'border-red-500' :
+                    usernameStatus === 'available' ? 'border-green-500' : ''
+                  }`}
+                />
+                <div className="absolute right-3 top-3">
+                  {getUsernameStatusIcon()}
+                </div>
+              </div>
+              {getUsernameStatusMessage()}
+              <p className="text-xs text-gray-500">
+                Email généré: {managerData.username ? generateEmailFromUsername(managerData.username) : 'username@fooddelivery.local'}
+              </p>
+            </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
