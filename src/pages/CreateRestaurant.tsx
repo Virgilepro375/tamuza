@@ -1,6 +1,7 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { SidebarProvider } from '@/components/ui/sidebar';
+import { RestaurantFormSidebar } from '@/components/RestaurantFormSidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,6 +21,7 @@ interface Category {
 const CreateRestaurant = () => {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
+  const [activeSection, setActiveSection] = useState('basic');
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
   
@@ -226,6 +228,223 @@ const CreateRestaurant = () => {
     }
   };
 
+  const renderBasicInfo = () => (
+    <Card>
+      <CardHeader>
+        <CardTitle>Informations du restaurant</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <Label htmlFor="name">Nom du restaurant *</Label>
+          <Input
+            id="name"
+            value={formData.name}
+            onChange={(e) => handleInputChange('name', e.target.value)}
+            placeholder="Mon Restaurant"
+            required
+          />
+        </div>
+        
+        <div>
+          <Label htmlFor="category">Catégorie *</Label>
+          <Select value={formData.category_id} onValueChange={(value) => handleInputChange('category_id', value)}>
+            <SelectTrigger>
+              <SelectValue placeholder="Choisir une catégorie" />
+            </SelectTrigger>
+            <SelectContent>
+              {categories.map((category) => (
+                <SelectItem key={category.id} value={category.id}>
+                  {category.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div>
+          <Label htmlFor="address">Adresse *</Label>
+          <Input
+            id="address"
+            value={formData.address}
+            onChange={(e) => handleInputChange('address', e.target.value)}
+            placeholder="123 Rue de la Paix, Yaoundé"
+            required
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="phone">Téléphone</Label>
+            <Input
+              id="phone"
+              value={formData.phone}
+              onChange={(e) => handleInputChange('phone', e.target.value)}
+              placeholder="+237 6XX XXX XXX"
+            />
+          </div>
+          <div>
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              value={formData.email}
+              onChange={(e) => handleInputChange('email', e.target.value)}
+              placeholder="contact@monrestaurant.com"
+            />
+          </div>
+        </div>
+
+        <div>
+          <Label htmlFor="description">Description</Label>
+          <Textarea
+            id="description"
+            value={formData.description}
+            onChange={(e) => handleInputChange('description', e.target.value)}
+            placeholder="Décrivez votre restaurant..."
+            rows={3}
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="image_url">URL de l'image</Label>
+          <Input
+            id="image_url"
+            value={formData.image_url}
+            onChange={(e) => handleInputChange('image_url', e.target.value)}
+            placeholder="https://example.com/image.jpg"
+          />
+        </div>
+
+        <div className="grid grid-cols-3 gap-4">
+          <div>
+            <Label htmlFor="delivery_fee">Frais de livraison (FCFA)</Label>
+            <Input
+              id="delivery_fee"
+              type="number"
+              value={formData.delivery_fee}
+              onChange={(e) => handleInputChange('delivery_fee', e.target.value)}
+            />
+          </div>
+          <div>
+            <Label htmlFor="minimum_order">Commande minimum (FCFA)</Label>
+            <Input
+              id="minimum_order"
+              type="number"
+              value={formData.minimum_order}
+              onChange={(e) => handleInputChange('minimum_order', e.target.value)}
+            />
+          </div>
+          <div>
+            <Label htmlFor="delivery_time">Temps de livraison (min)</Label>
+            <Input
+              id="delivery_time"
+              type="number"
+              value={formData.delivery_time}
+              onChange={(e) => handleInputChange('delivery_time', e.target.value)}
+            />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+
+  const renderOwnerInfo = () => (
+    <Card>
+      <CardHeader>
+        <CardTitle>Informations du propriétaire/manager</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <Label htmlFor="owner_username">Nom d'utilisateur *</Label>
+          <Input
+            id="owner_username"
+            value={formData.owner_username}
+            onChange={(e) => handleInputChange('owner_username', e.target.value)}
+            placeholder="restaurant_owner"
+            required
+          />
+          <p className="text-sm text-gray-600 mt-1">
+            L'email sera généré automatiquement : {formData.owner_username}@fooddelivery.local
+          </p>
+        </div>
+
+        <div>
+          <Label htmlFor="owner_password">Mot de passe temporaire</Label>
+          <div className="flex gap-2">
+            <Input
+              id="owner_password"
+              type="text"
+              value={formData.owner_password}
+              onChange={(e) => handleInputChange('owner_password', e.target.value)}
+              placeholder="Généré automatiquement"
+            />
+            <Button type="button" variant="outline" onClick={generatePassword}>
+              Générer
+            </Button>
+          </div>
+          <p className="text-sm text-gray-600 mt-1">
+            Le propriétaire pourra changer ce mot de passe dans ses paramètres
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="owner_first_name">Prénom *</Label>
+            <Input
+              id="owner_first_name"
+              value={formData.owner_first_name}
+              onChange={(e) => handleInputChange('owner_first_name', e.target.value)}
+              placeholder="Jean"
+              required
+            />
+          </div>
+          <div>
+            <Label htmlFor="owner_last_name">Nom *</Label>
+            <Input
+              id="owner_last_name"
+              value={formData.owner_last_name}
+              onChange={(e) => handleInputChange('owner_last_name', e.target.value)}
+              placeholder="Dupont"
+              required
+            />
+          </div>
+        </div>
+
+        <div>
+          <Label htmlFor="owner_phone">Téléphone</Label>
+          <Input
+            id="owner_phone"
+            value={formData.owner_phone}
+            onChange={(e) => handleInputChange('owner_phone', e.target.value)}
+            placeholder="+237 6XX XXX XXX"
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
+
+  const renderContent = () => {
+    switch (activeSection) {
+      case 'basic':
+        return renderBasicInfo();
+      case 'owner':
+        return renderOwnerInfo();
+      case 'menu':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle>Menu</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p>Configuration du menu (disponible après création du restaurant)</p>
+            </CardContent>
+          </Card>
+        );
+      default:
+        return renderBasicInfo();
+    }
+  };
+
   if (!user || profile?.user_type !== 'admin') {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -245,227 +464,45 @@ const CreateRestaurant = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-4xl mx-auto">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold">Créer un restaurant</h1>
-          <p className="text-gray-600">Configurez le restaurant et créez le compte du propriétaire</p>
-        </div>
+    <div className="min-h-screen bg-gray-50">
+      <SidebarProvider>
+        <div className="flex w-full">
+          <RestaurantFormSidebar 
+            activeSection={activeSection}
+            onSectionChange={setActiveSection}
+          />
+          
+          <main className="flex-1 p-6">
+            <div className="max-w-4xl mx-auto">
+              <div className="mb-6">
+                <h1 className="text-3xl font-bold">Créer un restaurant</h1>
+                <p className="text-gray-600">Configurez le restaurant et créez le compte du propriétaire</p>
+              </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Informations du restaurant */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Informations du restaurant</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="name">Nom du restaurant *</Label>
-                  <Input
-                    id="name"
-                    value={formData.name}
-                    onChange={(e) => handleInputChange('name', e.target.value)}
-                    placeholder="Mon Restaurant"
-                    required
-                  />
-                </div>
+              <form onSubmit={handleSubmit}>
+                {renderContent()}
                 
-                <div>
-                  <Label htmlFor="category">Catégorie *</Label>
-                  <Select value={formData.category_id} onValueChange={(value) => handleInputChange('category_id', value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choisir une catégorie" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {categories.map((category) => (
-                        <SelectItem key={category.id} value={category.id}>
-                          {category.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="address">Adresse *</Label>
-                <Input
-                  id="address"
-                  value={formData.address}
-                  onChange={(e) => handleInputChange('address', e.target.value)}
-                  placeholder="123 Rue de la Paix, Yaoundé"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="phone">Téléphone</Label>
-                  <Input
-                    id="phone"
-                    value={formData.phone}
-                    onChange={(e) => handleInputChange('phone', e.target.value)}
-                    placeholder="+237 6XX XXX XXX"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => handleInputChange('email', e.target.value)}
-                    placeholder="contact@monrestaurant.com"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="description">Description</Label>
-                <Textarea
-                  id="description"
-                  value={formData.description}
-                  onChange={(e) => handleInputChange('description', e.target.value)}
-                  placeholder="Décrivez votre restaurant..."
-                  rows={3}
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="image_url">URL de l'image</Label>
-                <Input
-                  id="image_url"
-                  value={formData.image_url}
-                  onChange={(e) => handleInputChange('image_url', e.target.value)}
-                  placeholder="https://example.com/image.jpg"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <Label htmlFor="delivery_fee">Frais de livraison (FCFA)</Label>
-                  <Input
-                    id="delivery_fee"
-                    type="number"
-                    value={formData.delivery_fee}
-                    onChange={(e) => handleInputChange('delivery_fee', e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="minimum_order">Commande minimum (FCFA)</Label>
-                  <Input
-                    id="minimum_order"
-                    type="number"
-                    value={formData.minimum_order}
-                    onChange={(e) => handleInputChange('minimum_order', e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="delivery_time">Temps de livraison (min)</Label>
-                  <Input
-                    id="delivery_time"
-                    type="number"
-                    value={formData.delivery_time}
-                    onChange={(e) => handleInputChange('delivery_time', e.target.value)}
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Informations du propriétaire */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Informations du propriétaire/manager</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="owner_username">Nom d'utilisateur *</Label>
-                <Input
-                  id="owner_username"
-                  value={formData.owner_username}
-                  onChange={(e) => handleInputChange('owner_username', e.target.value)}
-                  placeholder="restaurant_owner"
-                  required
-                />
-                <p className="text-sm text-gray-600 mt-1">
-                  L'email sera généré automatiquement : {formData.owner_username}@fooddelivery.local
-                </p>
-              </div>
-
-              <div>
-                <Label htmlFor="owner_password">Mot de passe temporaire</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="owner_password"
-                    type="text"
-                    value={formData.owner_password}
-                    onChange={(e) => handleInputChange('owner_password', e.target.value)}
-                    placeholder="Généré automatiquement"
-                  />
-                  <Button type="button" variant="outline" onClick={generatePassword}>
-                    Générer
+                <div className="mt-6 flex justify-end space-x-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => navigate('/admin/restaurants')}
+                  >
+                    Annuler
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={loading}
+                    className="bg-delivery-orange hover:bg-delivery-orange-hover"
+                  >
+                    {loading ? 'Création...' : 'Créer le restaurant et le compte'}
                   </Button>
                 </div>
-                <p className="text-sm text-gray-600 mt-1">
-                  Le propriétaire pourra changer ce mot de passe dans ses paramètres
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="owner_first_name">Prénom *</Label>
-                  <Input
-                    id="owner_first_name"
-                    value={formData.owner_first_name}
-                    onChange={(e) => handleInputChange('owner_first_name', e.target.value)}
-                    placeholder="Jean"
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="owner_last_name">Nom *</Label>
-                  <Input
-                    id="owner_last_name"
-                    value={formData.owner_last_name}
-                    onChange={(e) => handleInputChange('owner_last_name', e.target.value)}
-                    placeholder="Dupont"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="owner_phone">Téléphone</Label>
-                <Input
-                  id="owner_phone"
-                  value={formData.owner_phone}
-                  onChange={(e) => handleInputChange('owner_phone', e.target.value)}
-                  placeholder="+237 6XX XXX XXX"
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="flex justify-end space-x-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => navigate('/admin/restaurants')}
-            >
-              Annuler
-            </Button>
-            <Button
-              type="submit"
-              disabled={loading}
-              className="bg-delivery-orange hover:bg-delivery-orange-hover"
-            >
-              {loading ? 'Création...' : 'Créer le restaurant et le compte'}
-            </Button>
-          </div>
-        </form>
-      </div>
+              </form>
+            </div>
+          </main>
+        </div>
+      </SidebarProvider>
     </div>
   );
 };
