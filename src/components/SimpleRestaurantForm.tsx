@@ -102,10 +102,10 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
           return;
         }
 
-        // Vérifier si l'email existe parmi les utilisateurs
-        const userExists = authData.users.some(user => 
-          user.email === email && user.email // S'assurer que email existe
-        );
+        // Vérifier si l'email existe parmi les utilisateurs avec une vérification de type plus sûre
+        const userExists = authData.users.some((user: any) => {
+          return user && typeof user.email === 'string' && user.email === email;
+        });
         
         setUsernameStatus(userExists ? 'taken' : 'available');
         
