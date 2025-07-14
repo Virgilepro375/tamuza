@@ -68,7 +68,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
     }));
   };
 
-  const handleImageUpload = (imageUrl: string) => {
+  const handleImageChange = (imageUrl: string) => {
     setRestaurantData(prev => ({
       ...prev,
       imageUrl
@@ -319,19 +319,11 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
             <div className="space-y-2">
               <Label>Image du restaurant</Label>
               <ImageUpload
-                onImageUpload={handleImageUpload}
-                bucket="restaurant-images"
-                className="w-full"
+                value={restaurantData.imageUrl}
+                onChange={handleImageChange}
+                bucketName="restaurant-images"
+                placeholder="Sélectionner une image du restaurant"
               />
-              {restaurantData.imageUrl && (
-                <div className="mt-2">
-                  <img 
-                    src={restaurantData.imageUrl} 
-                    alt="Aperçu" 
-                    className="w-full h-32 object-cover rounded-md border"
-                  />
-                </div>
-              )}
             </div>
 
             <div className="space-y-2">
