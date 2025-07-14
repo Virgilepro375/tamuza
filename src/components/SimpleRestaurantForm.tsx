@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -74,17 +73,47 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
     try {
       const email = generateEmailFromUsername(username);
       
-      // Vérifier dans auth.users si l'email existe
-      const { data, error } = await supabase.auth.admin.listUsers();
-      
-      if (error) {
-        console.warn('Could not check username availability:', error);
+      // Vérifier d'abord dans la table profiles (plus fiable)
+      const { data: profileData, error: profileError } = await supabase
+        .from('profiles')
+        .select('id, username')
+        .eq('username', username)
+        .maybeSingle();
+
+      if (profileError) {
+        console.warn('Error checking profile:', profileError);
         setUsernameStatus(null);
         return;
       }
 
-      const userExists = data.users.some(user => user.email === email);
-      setUsernameStatus(userExists ? 'taken' : 'available');
+      if (profileData) {
+        setUsernameStatus('taken');
+        return;
+      }
+
+      // Vérification secondaire dans auth.users si nécessaire
+      try {
+        const { data: authData, error: authError } = await supabase.auth.admin.listUsers();
+        
+        if (authError) {
+          console.warn('Could not check auth users:', authError);
+          // Considérer comme disponible si on ne peut pas vérifier
+          setUsernameStatus('available');
+          return;
+        }
+
+        // Vérifier si l'email existe parmi les utilisateurs
+        const userExists = authData.users.some(user => 
+          user.email === email && user.email // S'assurer que email existe
+        );
+        
+        setUsernameStatus(userExists ? 'taken' : 'available');
+        
+      } catch (authCheckError) {
+        console.warn('Auth check failed:', authCheckError);
+        // Si la vérification auth échoue, considérer comme disponible
+        setUsernameStatus('available');
+      }
       
     } catch (error) {
       console.error('Error checking username:', error);
