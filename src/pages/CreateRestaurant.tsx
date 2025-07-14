@@ -75,6 +75,53 @@ const CreateRestaurant = () => {
     toast.success('Mot de passe généré automatiquement');
   };
 
+  const createRestaurantAccount = async () => {
+    const restaurantEmail = `${formData.owner_username}@fooddelivery.local`;
+    
+    try {
+      console.log('Creating restaurant account via HTTP API...');
+      
+      // Utilisation de l'API Supabase Auth directement
+      const response = await fetch('https://lenrhkrapomlnccbbklg.supabase.co/auth/v1/signup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxlbnJoa3JhcG9tbG5jY2Jia2xnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE5ODAzNzIsImV4cCI6MjA2NzU1NjM3Mn0.IN4bbE_Jo-d00gaa2sx35pj9qp6NrB9L7gIcMLA2Luc',
+          'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxlbnJoa3JhcG9tbG5jY2Jia2xnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE5ODAzNzIsImV4cCI6MjA2NzU1NjM3Mn0.IN4bbE_Jo-d00gaa2sx35pj9qp6NrB9L7gIcMLA2Luc'
+        },
+        body: JSON.stringify({
+          email: restaurantEmail,
+          password: formData.owner_password,
+          data: {
+            role: 'restaurant_manager',
+            nom_restaurant: formData.name,
+            username: formData.owner_username,
+            first_name: formData.owner_first_name,
+            last_name: formData.owner_last_name,
+            phone: formData.owner_phone
+          }
+        })
+      });
+
+      const responseData = await response.json();
+      console.log('API Response:', response.status, responseData);
+
+      if (response.status === 200 || response.status === 201) {
+        console.log('✅ Compte restaurant créé avec succès');
+        toast.success('✅ Compte restaurant créé avec succès');
+        return responseData.user?.id;
+      } else {
+        console.error('❌ Erreur : compte non créé', responseData);
+        toast.error('❌ Erreur : compte non créé - ' + (responseData.msg || responseData.message || 'Erreur inconnue'));
+        throw new Error(responseData.msg || responseData.message || 'Erreur lors de la création du compte');
+      }
+    } catch (error) {
+      console.error('Erreur HTTP lors de la création du compte:', error);
+      toast.error('❌ Erreur : compte non créé - ' + error.message);
+      throw error;
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || profile?.user_type !== 'admin') {
@@ -98,25 +145,31 @@ const CreateRestaurant = () => {
 
     setLoading(true);
     try {
-      console.log('Creating restaurant owner user...');
+      // Créer le compte restaurant via HTTP API
+      const ownerId = await createRestaurantAccount();
       
-      // D'abord créer l'utilisateur restaurant avec la fonction SQL
-      const { data: ownerData, error: ownerError } = await supabase
-        .rpc('create_restaurant_user', {
-          p_username: formData.owner_username,
-          p_password: formData.owner_password,
-          p_first_name: formData.owner_first_name,
-          p_last_name: formData.owner_last_name,
-          p_phone: formData.owner_phone || null
-        });
-
-      if (ownerError) {
-        console.error('Error creating restaurant owner:', ownerError);
-        throw new Error('Erreur lors de la création du compte propriétaire: ' + ownerError.message);
+      if (!ownerId) {
+        throw new Error('Impossible de récupérer l\'ID du propriétaire');
       }
 
-      const ownerId = ownerData;
-      console.log('Restaurant owner created with ID:', ownerId);
+      console.log('Creating restaurant with owner ID:', ownerId);
+
+      // Créer le profil dans la table profiles
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .insert({
+          id: ownerId,
+          username: formData.owner_username,
+          first_name: formData.owner_first_name,
+          last_name: formData.owner_last_name,
+          phone: formData.owner_phone || null,
+          user_type: 'restaurant'
+        });
+
+      if (profileError && !profileError.message.includes('duplicate key')) {
+        console.error('Error creating profile:', profileError);
+        throw new Error('Erreur lors de la création du profil: ' + profileError.message);
+      }
 
       // Maintenant créer le restaurant
       const { data: restaurantData, error: restaurantError } = await supabase
