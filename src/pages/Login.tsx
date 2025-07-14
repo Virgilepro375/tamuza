@@ -1,13 +1,15 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, User, Lock, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Lock, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { UsernameInput } from '@/components/UsernameInput';
+import { validateUsername } from '@/utils/authUtils';
 
 const Login = () => {
   const [username, setUsername] = useState('');
@@ -27,6 +29,17 @@ const Login = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    const validation = validateUsername(username);
+    if (!validation.isValid) {
+      toast({
+        title: "Nom d'utilisateur invalide",
+        description: validation.error,
+        variant: "destructive"
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -80,22 +93,13 @@ const Login = () => {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="username">Nom d'utilisateur</Label>
-              <div className="relative">
-                <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                <Input
-                  id="username"
-                  type="text"
-                  placeholder="nom_utilisateur"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="pl-10"
-                  required
-                  disabled={loading}
-                />
-              </div>
-            </div>
+            <UsernameInput
+              value={username}
+              onChange={setUsername}
+              disabled={loading}
+              showEmailPreview={false}
+            />
+            
             <div className="space-y-2">
               <Label htmlFor="password">Mot de passe</Label>
               <div className="relative">
@@ -109,6 +113,7 @@ const Login = () => {
                   className="pl-10 pr-10"
                   required
                   disabled={loading}
+                  autoComplete="current-password"
                 />
                 <button
                   type="button"
@@ -119,10 +124,11 @@ const Login = () => {
                 </button>
               </div>
             </div>
+            
             <Button 
               type="submit" 
               className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
-              disabled={loading}
+              disabled={loading || !validateUsername(username).isValid}
             >
               {loading ? 'Connexion...' : 'Se connecter'}
             </Button>

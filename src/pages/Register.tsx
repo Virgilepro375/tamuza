@@ -1,13 +1,15 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, User, Lock, UserPlus, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Lock, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { UsernameInput } from '@/components/UsernameInput';
+import { validateUsername } from '@/utils/authUtils';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -38,8 +40,25 @@ const Register = () => {
     });
   };
 
+  const handleUsernameChange = (username: string) => {
+    setFormData({
+      ...formData,
+      username
+    });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    const validation = validateUsername(formData.username);
+    if (!validation.isValid) {
+      toast({
+        title: "Nom d'utilisateur invalide",
+        description: validation.error,
+        variant: "destructive"
+      });
+      return;
+    }
     
     if (formData.password !== formData.confirmPassword) {
       toast({
@@ -93,6 +112,10 @@ const Register = () => {
     }
   };
 
+  const isFormValid = validateUsername(formData.username).isValid && 
+                     formData.password.length >= 6 && 
+                     formData.password === formData.confirmPassword;
+
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <Card className="w-full max-w-md">
@@ -112,23 +135,12 @@ const Register = () => {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="username">Nom d'utilisateur *</Label>
-              <div className="relative">
-                <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                <Input
-                  id="username"
-                  name="username"
-                  type="text"
-                  placeholder="nom_utilisateur"
-                  value={formData.username}
-                  onChange={handleChange}
-                  className="pl-10"
-                  required
-                  disabled={loading}
-                />
-              </div>
-            </div>
+            <UsernameInput
+              value={formData.username}
+              onChange={handleUsernameChange}
+              disabled={loading}
+              showEmailPreview={true}
+            />
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -141,6 +153,7 @@ const Register = () => {
                   value={formData.firstName}
                   onChange={handleChange}
                   disabled={loading}
+                  autoComplete="given-name"
                 />
               </div>
               <div className="space-y-2">
@@ -153,6 +166,7 @@ const Register = () => {
                   value={formData.lastName}
                   onChange={handleChange}
                   disabled={loading}
+                  autoComplete="family-name"
                 />
               </div>
             </div>
@@ -171,6 +185,7 @@ const Register = () => {
                   className="pl-10 pr-10"
                   required
                   disabled={loading}
+                  autoComplete="new-password"
                 />
                 <button
                   type="button"
@@ -196,6 +211,7 @@ const Register = () => {
                   className="pl-10 pr-10"
                   required
                   disabled={loading}
+                  autoComplete="new-password"
                 />
                 <button
                   type="button"
@@ -210,7 +226,7 @@ const Register = () => {
             <Button 
               type="submit" 
               className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
-              disabled={loading}
+              disabled={loading || !isFormValid}
             >
               {loading ? 'Inscription...' : 'S\'inscrire'}
               <UserPlus className="ml-2 h-4 w-4" />

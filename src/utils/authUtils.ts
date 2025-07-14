@@ -1,0 +1,52 @@
+
+export const USERNAME_RULES = {
+  MIN_LENGTH: 3,
+  MAX_LENGTH: 20,
+  PATTERN: /^[a-z0-9_-]+$/,
+  DOMAIN: '@fooddelivery.local'
+};
+
+export interface UsernameValidation {
+  isValid: boolean;
+  error?: string;
+}
+
+export const validateUsername = (username: string): UsernameValidation => {
+  if (!username) {
+    return { isValid: false, error: "Le nom d'utilisateur est requis" };
+  }
+
+  if (username.length < USERNAME_RULES.MIN_LENGTH) {
+    return { 
+      isValid: false, 
+      error: `Le nom d'utilisateur doit contenir au moins ${USERNAME_RULES.MIN_LENGTH} caractères` 
+    };
+  }
+
+  if (username.length > USERNAME_RULES.MAX_LENGTH) {
+    return { 
+      isValid: false, 
+      error: `Le nom d'utilisateur ne peut pas dépasser ${USERNAME_RULES.MAX_LENGTH} caractères` 
+    };
+  }
+
+  if (!USERNAME_RULES.PATTERN.test(username)) {
+    return { 
+      isValid: false, 
+      error: "Seules les lettres minuscules, chiffres, tirets (-) et underscores (_) sont autorisés" 
+    };
+  }
+
+  return { isValid: true };
+};
+
+export const generateEmailFromUsername = (username: string): string => {
+  return `${username.toLowerCase()}${USERNAME_RULES.DOMAIN}`;
+};
+
+export const extractUsernameFromEmail = (email: string): string | null => {
+  if (email.endsWith(USERNAME_RULES.DOMAIN)) {
+    return email.replace(USERNAME_RULES.DOMAIN, '');
+  }
+  return null;
+};
