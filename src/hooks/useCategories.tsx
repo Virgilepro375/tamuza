@@ -16,22 +16,43 @@ export const useCategories = () => {
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
-  const fetchCategories = async () => {
+  const fetchCategories = async (retryCount = 0) => {
     try {
+      console.log('Fetching categories, retry count:', retryCount);
+      
       const { data, error } = await supabase
         .from('categories')
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching categories:', error);
+        
+        // Si c'est une erreur de JWT expiré et qu'on n'a pas encore fait de retry
+        if (error.code === 'PGRST301' && retryCount === 0) {
+          console.log('JWT expired, attempting to refresh session for categories...');
+          const { data: { session }, error: refreshError } = await supabase.auth.getSession();
+          
+          if (!refreshError && session) {
+            console.log('Session refreshed, retrying categories fetch...');
+            return fetchCategories(retryCount + 1);
+          }
+        }
+        
+        throw error;
+      }
+      
+      console.log('Categories fetched successfully:', data?.length || 0, 'categories');
       setCategories(data || []);
     } catch (error) {
       console.error('Erreur lors du chargement des catégories:', error);
-      toast({
-        title: "Erreur",
-        description: "Impossible de charger les catégories",
-        variant: "destructive",
-      });
+      if (retryCount === 0) {
+        toast({
+          title: "Erreur",
+          description: "Impossible de charger les catégories",
+          variant: "destructive",
+        });
+      }
     } finally {
       setIsLoading(false);
     }

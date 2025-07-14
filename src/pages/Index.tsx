@@ -20,29 +20,48 @@ const Index = () => {
   // Filtrer les publicités actives
   const activeAds = advertisements.filter(ad => ad.status === 'active');
 
-  useEffect(() => {
-    const fetchRestaurants = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('restaurants')
-          .select(`
-            *,
-            categories (
-              name
-            )
-          `)
-          .eq('is_open', true)
-          .limit(6);
+  const fetchRestaurants = async (retryCount = 0) => {
+    try {
+      console.log('Fetching restaurants, retry count:', retryCount);
+      
+      const { data, error } = await supabase
+        .from('restaurants')
+        .select(`
+          *,
+          categories (
+            name
+          )
+        `)
+        .eq('is_open', true)
+        .limit(6);
 
-        if (error) throw error;
-        setRestaurants(data || []);
-      } catch (error) {
-        console.error('Erreur lors du chargement des restaurants:', error);
-      } finally {
-        setIsLoadingRestaurants(false);
+      if (error) {
+        console.error('Error fetching restaurants:', error);
+        
+        // Si c'est une erreur de JWT expiré et qu'on n'a pas encore fait de retry
+        if (error.code === 'PGRST301' && retryCount === 0) {
+          console.log('JWT expired, attempting to refresh session for restaurants...');
+          const { data: { session }, error: refreshError } = await supabase.auth.getSession();
+          
+          if (!refreshError && session) {
+            console.log('Session refreshed, retrying restaurants fetch...');
+            return fetchRestaurants(retryCount + 1);
+          }
+        }
+        
+        throw error;
       }
-    };
+      
+      console.log('Restaurants fetched successfully:', data?.length || 0, 'restaurants');
+      setRestaurants(data || []);
+    } catch (error) {
+      console.error('Erreur lors du chargement des restaurants:', error);
+    } finally {
+      setIsLoadingRestaurants(false);
+    }
+  };
 
+  useEffect(() => {
     fetchRestaurants();
   }, []);
 
@@ -109,7 +128,7 @@ const Index = () => {
                 </Card>
               ))}
             </div>
-          ) : (
+          ) : categories.length > 0 ? (
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
               {categories.slice(0, 6).map((category) => (
                 <Link key={category.id} to="/restaurants" className="group">
@@ -137,6 +156,11 @@ const Index = () => {
                 </Link>
               ))}
             </div>
+          ) : (
+            <div className="text-center py-8">
+              <ChefHat className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+              <p className="text-gray-600">Aucune catégorie disponible pour le moment</p>
+            </div>
           )}
         </div>
       </section>
@@ -162,7 +186,7 @@ const Index = () => {
                 </Card>
               ))}
             </div>
-          ) : (
+          ) : restaurants.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {restaurants.map((restaurant) => (
                 <Link key={restaurant.id} to={`/restaurant/${restaurant.id}`} className="group">
@@ -204,15 +228,27 @@ const Index = () => {
                 </Link>
               ))}
             </div>
+          ) : (
+            <div className="text-center py-8">
+              <ChefHat className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+              <p className="text-gray-600 mb-4">Aucun restaurant disponible pour le moment</p>
+              <Link to="/restaurants">
+                <Button variant="outline">
+                  Découvrir d'autres restaurants
+                </Button>
+              </Link>
+            </div>
           )}
 
-          <div className="text-center mt-12">
-            <Link to="/restaurants">
-              <Button size="lg" variant="outline">
-                Voir tous les restaurants
-              </Button>
-            </Link>
-          </div>
+          {restaurants.length > 0 && (
+            <div className="text-center mt-12">
+              <Link to="/restaurants">
+                <Button size="lg" variant="outline">
+                  Voir tous les restaurants
+                </Button>
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 

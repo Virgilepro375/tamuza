@@ -21,14 +21,31 @@ export const useAdvertisements = () => {
   const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchAdvertisements = async () => {
+  const fetchAdvertisements = async (retryCount = 0) => {
     try {
+      console.log('Fetching advertisements, retry count:', retryCount);
+      
       const { data, error } = await supabase
         .from('advertisements')
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching advertisements:', error);
+        
+        // Si c'est une erreur de JWT expiré et qu'on n'a pas encore fait de retry
+        if (error.code === 'PGRST301' && retryCount === 0) {
+          console.log('JWT expired, attempting to refresh session for advertisements...');
+          const { data: { session }, error: refreshError } = await supabase.auth.getSession();
+          
+          if (!refreshError && session) {
+            console.log('Session refreshed, retrying advertisements fetch...');
+            return fetchAdvertisements(retryCount + 1);
+          }
+        }
+        
+        throw error;
+      }
       
       // Type assertion pour s'assurer que le status correspond aux valeurs attendues
       const typedData = data?.map(ad => ({
@@ -36,14 +53,17 @@ export const useAdvertisements = () => {
         status: ad.status as 'active' | 'scheduled' | 'expired'
       })) || [];
       
+      console.log('Advertisements fetched successfully:', typedData.length, 'advertisements');
       setAdvertisements(typedData);
     } catch (error) {
       console.error('Erreur lors du chargement des publicités:', error);
-      toast({
-        title: "Erreur",
-        description: "Impossible de charger les publicités",
-        variant: "destructive",
-      });
+      if (retryCount === 0) {
+        toast({
+          title: "Erreur",
+          description: "Impossible de charger les publicités",
+          variant: "destructive",
+        });
+      }
     } finally {
       setIsLoading(false);
     }

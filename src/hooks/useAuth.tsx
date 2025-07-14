@@ -32,9 +32,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchProfile = async (userId: string) => {
+  const fetchProfile = async (userId: string, retryCount = 0): Promise<UserProfile | null> => {
     try {
-      console.log('Fetching profile for user:', userId);
+      console.log('Fetching profile for user:', userId, 'Retry count:', retryCount);
       
       const { data, error } = await supabase
         .from('profiles')
@@ -44,6 +44,23 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       if (error) {
         console.error('Error fetching profile:', error);
+        
+        // Si c'est une erreur de JWT expiré et qu'on n'a pas encore fait de retry
+        if (error.code === 'PGRST301' && retryCount === 0) {
+          console.log('JWT expired, attempting to refresh session...');
+          const { data: { session: refreshedSession }, error: refreshError } = await supabase.auth.getSession();
+          
+          if (refreshError) {
+            console.error('Error refreshing session:', refreshError);
+            return null;
+          }
+          
+          if (refreshedSession) {
+            console.log('Session refreshed successfully, retrying profile fetch...');
+            return fetchProfile(userId, retryCount + 1);
+          }
+        }
+        
         return null;
       }
       
@@ -56,8 +73,41 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       return typedProfile;
     } catch (error) {
-      console.error('Error fetching profile:', error);
+      console.error('Error in fetchProfile:', error);
       return null;
+    }
+  };
+
+  const refreshSessionAndProfile = async () => {
+    try {
+      console.log('Refreshing session and profile...');
+      
+      const { data: { session: currentSession }, error } = await supabase.auth.getSession();
+      
+      if (error) {
+        console.error('Error getting session:', error);
+        setSession(null);
+        setUser(null);
+        setProfile(null);
+        return;
+      }
+
+      console.log('Current session:', currentSession?.user?.email || 'No session');
+      
+      setSession(currentSession);
+      setUser(currentSession?.user ?? null);
+      
+      if (currentSession?.user) {
+        const userProfile = await fetchProfile(currentSession.user.id);
+        setProfile(userProfile);
+      } else {
+        setProfile(null);
+      }
+    } catch (error) {
+      console.error('Error refreshing session and profile:', error);
+      setSession(null);
+      setUser(null);
+      setProfile(null);
     }
   };
 
@@ -80,6 +130,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           return;
         }
         
+        if (event === 'TOKEN_REFRESHED') {
+          console.log('Token refreshed, updating profile...');
+        }
+        
         if (session?.user) {
           // Use setTimeout to avoid potential recursion issues
           setTimeout(async () => {
@@ -97,21 +151,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     );
 
-    // Check for existing session
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (!mounted) return;
-      
-      console.log('Initial session check:', session?.user?.email);
-      setSession(session);
-      setUser(session?.user ?? null);
-      
-      if (session?.user) {
-        const userProfile = await fetchProfile(session.user.id);
-        if (mounted) {
-          setProfile(userProfile);
-        }
-      }
-      
+    // Initial session check
+    refreshSessionAndProfile().finally(() => {
       if (mounted) {
         setLoading(false);
       }
