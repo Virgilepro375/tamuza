@@ -1,71 +1,88 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Star, Clock, MapPin, Plus, Minus, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { supabase } from '@/integrations/supabase/client';
+import { Restaurant, MenuItem, Category } from '@/types';
 
 const RestaurantDetail = () => {
   const { id } = useParams();
   const [cart, setCart] = useState<{ [key: string]: number }>({});
   const [selectedCategory, setSelectedCategory] = useState('Entrées');
+  const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Données simulées du restaurant
-  const restaurant = {
-    id: parseInt(id || '1'),
-    name: 'Chez Mario',
-    category: 'Italien',
-    rating: 4.5,
-    deliveryTime: '25-35 min',
-    deliveryFee: '1250 FCFA',
-    minimumOrder: '5000 FCFA',
-    image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png',
-    address: '123 Rue de la Cuisine, Yaoundé',
-    description: 'Restaurant italien authentique avec des plats traditionnels faits maison'
+  useEffect(() => {
+    if (id) {
+      fetchRestaurantData();
+    }
+  }, [id]);
+
+  const fetchRestaurantData = async () => {
+    try {
+      setLoading(true);
+      
+      // Récupérer les données du restaurant
+      const { data: restaurantData, error: restaurantError } = await supabase
+        .from('restaurants')
+        .select(`
+          *,
+          categories (
+            id,
+            name,
+            description
+          )
+        `)
+        .eq('id', id)
+        .single();
+
+      if (restaurantError) {
+        console.error('Error fetching restaurant:', restaurantError);
+        return;
+      }
+
+      setRestaurant(restaurantData);
+
+      // Récupérer les éléments du menu
+      const { data: menuData, error: menuError } = await supabase
+        .from('menu_items')
+        .select('*')
+        .eq('restaurant_id', id)
+        .eq('is_available', true);
+
+      if (menuError) {
+        console.error('Error fetching menu:', menuError);
+      } else {
+        setMenuItems(menuData || []);
+        
+        // Grouper par catégorie et définir la première catégorie comme sélectionnée
+        const uniqueCategories = Array.from(new Set(menuData?.map(item => item.category).filter(Boolean)));
+        if (uniqueCategories.length > 0) {
+          setSelectedCategory(uniqueCategories[0] || 'Entrées');
+        }
+      }
+
+    } catch (error) {
+      console.error('Error in fetchRestaurantData:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const menuCategories = [
-    {
-      name: 'Entrées',
-      items: [
-        { id: 1, name: 'Bruschetta', price: 2500, description: 'Pain grillé aux tomates et basilic', image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png' },
-        { id: 2, name: 'Antipasti', price: 3500, description: 'Assortiment de charcuterie et fromages italiens', image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png' }
-      ]
-    },
-    {
-      name: 'Pizzas',
-      items: [
-        { id: 3, name: 'Pizza Margherita', price: 6450, description: 'Sauce tomate, mozzarella, basilic frais', image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png' },
-        { id: 4, name: 'Pizza Pepperoni', price: 7500, description: 'Sauce tomate, mozzarella, pepperoni', image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png' },
-        { id: 5, name: 'Pizza Quattro Stagioni', price: 8500, description: 'Quatre saisons avec jambon, champignons, artichauts', image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png' }
-      ]
-    },
-    {
-      name: 'Pâtes',
-      items: [
-        { id: 6, name: 'Spaghetti Carbonara', price: 7000, description: 'Pâtes aux œufs, lardons et parmesan', image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png' },
-        { id: 7, name: 'Lasagnes', price: 8000, description: 'Lasagnes maison à la bolognaise', image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png' }
-      ]
-    },
-    {
-      name: 'Desserts',
-      items: [
-        { id: 8, name: 'Tiramisu', price: 3500, description: 'Dessert italien au café et mascarpone', image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png' },
-        { id: 9, name: 'Panna Cotta', price: 3000, description: 'Crème dessert aux fruits rouges', image: '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png' }
-      ]
-    }
-  ];
-
-  const addToCart = (itemId: number) => {
+  const addToCart = (itemId: string) => {
     setCart(prev => ({
       ...prev,
       [itemId]: (prev[itemId] || 0) + 1
     }));
   };
 
-  const removeFromCart = (itemId: number) => {
+  const removeFromCart = (itemId: string) => {
     setCart(prev => ({
       ...prev,
       [itemId]: Math.max((prev[itemId] || 0) - 1, 0)
@@ -74,7 +91,7 @@ const RestaurantDetail = () => {
 
   const getCartTotal = () => {
     return Object.entries(cart).reduce((total, [itemId, quantity]) => {
-      const item = menuCategories.flatMap(cat => cat.items).find(item => item.id === parseInt(itemId));
+      const item = menuItems.find(item => item.id === itemId);
       return total + (item ? item.price * quantity : 0);
     }, 0);
   };
@@ -82,6 +99,43 @@ const RestaurantDetail = () => {
   const getCartItemsCount = () => {
     return Object.values(cart).reduce((total, quantity) => total + quantity, 0);
   };
+
+  // Grouper les éléments du menu par catégorie
+  const menuCategories = menuItems.reduce((acc, item) => {
+    const category = item.category || 'Autres';
+    if (!acc[category]) {
+      acc[category] = [];
+    }
+    acc[category].push(item);
+    return acc;
+  }, {} as Record<string, MenuItem[]>);
+
+  const categoryNames = Object.keys(menuCategories);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold mb-2">Chargement...</h2>
+          <p className="text-gray-600">Récupération des informations du restaurant</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!restaurant) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold mb-2">Restaurant non trouvé</h2>
+          <p className="text-gray-600 mb-4">Le restaurant demandé n'existe pas ou n'est plus disponible.</p>
+          <Link to="/">
+            <Button>Retour à l'accueil</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -116,21 +170,21 @@ const RestaurantDetail = () => {
             <div className="lg:col-span-2">
               <div className="flex items-start space-x-4">
                 <img 
-                  src={restaurant.image} 
+                  src={restaurant.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'} 
                   alt={restaurant.name}
                   className="w-32 h-32 object-cover rounded-lg"
                 />
                 <div className="flex-1">
                   <h1 className="text-3xl font-bold mb-2">{restaurant.name}</h1>
-                  <p className="text-gray-600 mb-4">{restaurant.description}</p>
+                  <p className="text-gray-600 mb-4">{restaurant.description || 'Restaurant de qualité'}</p>
                   <div className="flex items-center space-x-4 mb-4">
                     <div className="flex items-center">
                       <Star className="h-4 w-4 text-yellow-400 fill-current mr-1" />
-                      <span>{restaurant.rating}</span>
+                      <span>4.5</span>
                     </div>
                     <div className="flex items-center">
                       <Clock className="h-4 w-4 text-gray-400 mr-1" />
-                      <span>{restaurant.deliveryTime}</span>
+                      <span>{restaurant.delivery_time || 30} min</span>
                     </div>
                     <div className="flex items-center">
                       <MapPin className="h-4 w-4 text-gray-400 mr-1" />
@@ -138,8 +192,12 @@ const RestaurantDetail = () => {
                     </div>
                   </div>
                   <div className="flex space-x-2">
-                    <Badge variant="secondary">Livraison {restaurant.deliveryFee}</Badge>
-                    <Badge variant="outline">Commande min. {restaurant.minimumOrder}</Badge>
+                    <Badge variant="secondary">
+                      Livraison {restaurant.delivery_fee?.toLocaleString()} FCFA
+                    </Badge>
+                    <Badge variant="outline">
+                      Commande min. {restaurant.minimum_order?.toLocaleString()} FCFA
+                    </Badge>
                   </div>
                 </div>
               </div>
@@ -150,63 +208,70 @@ const RestaurantDetail = () => {
 
       {/* Menu */}
       <div className="max-w-7xl mx-auto px-4 py-8">
-        <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
-          <TabsList className="grid w-full grid-cols-4 mb-8">
-            {menuCategories.map((category) => (
-              <TabsTrigger key={category.name} value={category.name}>
-                {category.name}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+        {categoryNames.length > 0 ? (
+          <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
+            <TabsList className="grid w-full mb-8" style={{ gridTemplateColumns: `repeat(${categoryNames.length}, 1fr)` }}>
+              {categoryNames.map((category) => (
+                <TabsTrigger key={category} value={category}>
+                  {category}
+                </TabsTrigger>
+              ))}
+            </TabsList>
 
-          {menuCategories.map((category) => (
-            <TabsContent key={category.name} value={category.name}>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {category.items.map((item) => (
-                  <Card key={item.id} className="overflow-hidden">
-                    <div className="h-48 bg-gray-200">
-                      <img 
-                        src={item.image} 
-                        alt={item.name}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <CardContent className="p-4">
-                      <h3 className="font-bold text-lg mb-2">{item.name}</h3>
-                      <p className="text-gray-600 text-sm mb-3">{item.description}</p>
-                      <div className="flex justify-between items-center">
-                        <span className="font-bold text-delivery-orange">
-                          {item.price.toLocaleString()} FCFA
-                        </span>
-                        <div className="flex items-center space-x-2">
-                          {cart[item.id] > 0 && (
-                            <>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => removeFromCart(item.id)}
-                              >
-                                <Minus className="h-4 w-4" />
-                              </Button>
-                              <span className="font-medium">{cart[item.id]}</span>
-                            </>
-                          )}
-                          <Button
-                            size="sm"
-                            className="bg-delivery-orange hover:bg-delivery-orange-hover"
-                            onClick={() => addToCart(item.id)}
-                          >
-                            <Plus className="h-4 w-4" />
-                          </Button>
-                        </div>
+            {categoryNames.map((category) => (
+              <TabsContent key={category} value={category}>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {menuCategories[category].map((item) => (
+                    <Card key={item.id} className="overflow-hidden">
+                      <div className="h-48 bg-gray-200">
+                        <img 
+                          src={item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'} 
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                        />
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
-          ))}
-        </Tabs>
+                      <CardContent className="p-4">
+                        <h3 className="font-bold text-lg mb-2">{item.name}</h3>
+                        <p className="text-gray-600 text-sm mb-3">{item.description || 'Délicieux plat'}</p>
+                        <div className="flex justify-between items-center">
+                          <span className="font-bold text-delivery-orange">
+                            {item.price.toLocaleString()} FCFA
+                          </span>
+                          <div className="flex items-center space-x-2">
+                            {cart[item.id] > 0 && (
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => removeFromCart(item.id)}
+                                >
+                                  <Minus className="h-4 w-4" />
+                                </Button>
+                                <span className="font-medium">{cart[item.id]}</span>
+                              </>
+                            )}
+                            <Button
+                              size="sm"
+                              className="bg-delivery-orange hover:bg-delivery-orange-hover"
+                              onClick={() => addToCart(item.id)}
+                            >
+                              <Plus className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </TabsContent>
+            ))}
+          </Tabs>
+        ) : (
+          <div className="text-center py-20">
+            <h2 className="text-2xl font-semibold mb-4">Menu en cours de préparation</h2>
+            <p className="text-gray-600">Ce restaurant n'a pas encore ajouté d'éléments à son menu.</p>
+          </div>
+        )}
       </div>
 
       {/* Floating Cart Summary */}

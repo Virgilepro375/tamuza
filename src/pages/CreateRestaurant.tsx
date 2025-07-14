@@ -34,8 +34,8 @@ const CreateRestaurant = () => {
     email: '',
     description: '',
     image_url: '',
-    delivery_fee: '2500', // Changé pour FCFA
-    minimum_order: '15000', // Changé pour FCFA
+    delivery_fee: '2500',
+    minimum_order: '15000',
     delivery_time: '30',
     
     // Owner data
@@ -98,53 +98,65 @@ const CreateRestaurant = () => {
 
     setLoading(true);
     try {
-      console.log('Calling create-restaurant-with-owner function...');
+      console.log('Creating restaurant owner user...');
       
-      const { data, error } = await supabase.functions.invoke('create-restaurant-with-owner', {
-        body: {
-          // Restaurant data
+      // D'abord créer l'utilisateur restaurant avec la fonction SQL
+      const { data: ownerData, error: ownerError } = await supabase
+        .rpc('create_restaurant_user', {
+          p_username: formData.owner_username,
+          p_password: formData.owner_password,
+          p_first_name: formData.owner_first_name,
+          p_last_name: formData.owner_last_name,
+          p_phone: formData.owner_phone || null
+        });
+
+      if (ownerError) {
+        console.error('Error creating restaurant owner:', ownerError);
+        throw new Error('Erreur lors de la création du compte propriétaire: ' + ownerError.message);
+      }
+
+      const ownerId = ownerData;
+      console.log('Restaurant owner created with ID:', ownerId);
+
+      // Maintenant créer le restaurant
+      const { data: restaurantData, error: restaurantError } = await supabase
+        .from('restaurants')
+        .insert({
           name: formData.name,
           category_id: formData.category_id,
           address: formData.address,
-          phone: formData.phone || undefined,
-          email: formData.email || undefined,
-          description: formData.description || undefined,
-          image_url: formData.image_url || undefined,
+          phone: formData.phone || null,
+          email: formData.email || null,
+          description: formData.description || null,
+          image_url: formData.image_url || null,
           delivery_fee: parseFloat(formData.delivery_fee),
           minimum_order: parseFloat(formData.minimum_order),
           delivery_time: parseInt(formData.delivery_time),
-          
-          // Owner data
-          owner_username: formData.owner_username,
-          owner_password: formData.owner_password,
-          owner_first_name: formData.owner_first_name,
-          owner_last_name: formData.owner_last_name,
-          owner_phone: formData.owner_phone || undefined,
-        }
-      });
+          owner_id: ownerId,
+          is_open: true,
+        })
+        .select()
+        .single();
 
-      if (error) {
-        console.error('Function error:', error);
-        throw error;
+      if (restaurantError) {
+        console.error('Error creating restaurant:', restaurantError);
+        throw new Error('Erreur lors de la création du restaurant: ' + restaurantError.message);
       }
 
-      if (!data.success) {
-        throw new Error(data.error || 'Erreur inconnue');
-      }
-
-      console.log('Restaurant and owner created successfully:', data);
+      console.log('Restaurant created successfully:', restaurantData);
       
       toast.success(
-        `Restaurant créé avec succès ! Identifiants du propriétaire : 
-        Nom d'utilisateur : ${data.owner.username}
-        Mot de passe temporaire : ${data.owner.temporary_password}`,
+        `Restaurant créé avec succès ! 
+        Identifiants du propriétaire : 
+        Nom d'utilisateur : ${formData.owner_username}
+        Mot de passe : ${formData.owner_password}`,
         { duration: 10000 }
       );
       
       navigate('/admin/restaurants');
       
     } catch (error) {
-      console.error('Error creating restaurant:', error);
+      console.error('Error in handleSubmit:', error);
       toast.error(error.message || 'Erreur lors de la création du restaurant et du compte propriétaire');
     } finally {
       setLoading(false);

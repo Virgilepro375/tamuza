@@ -428,6 +428,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_restaurant_user: {
+        Args: {
+          p_username: string
+          p_password: string
+          p_first_name: string
+          p_last_name: string
+          p_phone: string
+        }
+        Returns: string
+      }
       is_admin: {
         Args: Record<PropertyKey, never>
         Returns: boolean
