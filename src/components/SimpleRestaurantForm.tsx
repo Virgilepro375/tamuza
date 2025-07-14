@@ -135,33 +135,85 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
       const managerId = data;
       console.log('Manager created with ID:', managerId);
 
-      // Créer le restaurant avec le manager
-      const { data: restaurant, error: restaurantError } = await supabase
+      // Vérifier si un restaurant existe déjà pour cet utilisateur
+      const { data: existingRestaurant, error: checkError } = await supabase
         .from('restaurants')
-        .insert({
-          name: restaurantData.name,
-          address: restaurantData.address,
-          phone: restaurantData.phone,
-          email: managerEmail,
-          description: restaurantData.description,
-          category_id: restaurantData.categoryId,
-          owner_id: managerId,
-          delivery_time: restaurantData.deliveryTime,
-          minimum_order: restaurantData.minimumOrder,
-          delivery_fee: restaurantData.deliveryFee,
-          image_url: restaurantData.imageUrl || null
-        })
-        .select()
-        .single();
+        .select('id, name')
+        .eq('owner_id', managerId)
+        .maybeSingle();
 
-      if (restaurantError) {
-        console.error('Error creating restaurant:', restaurantError);
-        throw restaurantError;
+      if (checkError) {
+        console.error('Error checking existing restaurant:', checkError);
+        throw checkError;
       }
 
-      console.log('Restaurant created:', restaurant);
+      if (existingRestaurant) {
+        // Restaurant existe déjà, proposer une mise à jour
+        const confirmUpdate = confirm(
+          `Un restaurant "${existingRestaurant.name}" existe déjà pour cet utilisateur. Voulez-vous le mettre à jour avec les nouvelles informations ?`
+        );
 
-      toast.success('Restaurant et compte manager créés avec succès!');
+        if (confirmUpdate) {
+          // Mettre à jour le restaurant existant
+          const { data: updatedRestaurant, error: updateError } = await supabase
+            .from('restaurants')
+            .update({
+              name: restaurantData.name,
+              address: restaurantData.address,
+              phone: restaurantData.phone,
+              email: managerEmail,
+              description: restaurantData.description,
+              category_id: restaurantData.categoryId,
+              delivery_time: restaurantData.deliveryTime,
+              minimum_order: restaurantData.minimumOrder,
+              delivery_fee: restaurantData.deliveryFee,
+              image_url: restaurantData.imageUrl || null
+            })
+            .eq('id', existingRestaurant.id)
+            .select()
+            .single();
+
+          if (updateError) {
+            console.error('Error updating restaurant:', updateError);
+            throw updateError;
+          }
+
+          console.log('Restaurant updated:', updatedRestaurant);
+          toast.success('Restaurant mis à jour avec succès!');
+        } else {
+          toast.error('Création annulée. Le restaurant existe déjà.');
+          setLoading(false);
+          return;
+        }
+      } else {
+        // Créer un nouveau restaurant
+        const { data: restaurant, error: restaurantError } = await supabase
+          .from('restaurants')
+          .insert({
+            name: restaurantData.name,
+            address: restaurantData.address,
+            phone: restaurantData.phone,
+            email: managerEmail,
+            description: restaurantData.description,
+            category_id: restaurantData.categoryId,
+            owner_id: managerId,
+            delivery_time: restaurantData.deliveryTime,
+            minimum_order: restaurantData.minimumOrder,
+            delivery_fee: restaurantData.deliveryFee,
+            image_url: restaurantData.imageUrl || null
+          })
+          .select()
+          .single();
+
+        if (restaurantError) {
+          console.error('Error creating restaurant:', restaurantError);
+          throw restaurantError;
+        }
+
+        console.log('Restaurant created:', restaurant);
+        toast.success('Restaurant et compte manager créés avec succès!');
+      }
+
       onSuccess();
 
     } catch (error: any) {
