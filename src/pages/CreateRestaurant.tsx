@@ -79,32 +79,33 @@ const CreateRestaurant = () => {
     const restaurantEmail = `${formData.owner_username}@fooddelivery.local`;
     
     try {
-      console.log('Creating restaurant account via HTTP API...');
+      console.log('Creating restaurant account via Admin API...');
       
-      // Utilisation de l'API Supabase Auth directement
-      const response = await fetch('https://lenrhkrapomlnccbbklg.supabase.co/auth/v1/signup', {
+      // Utilisation de l'API Admin Supabase Auth
+      const response = await fetch('https://lenrhkrapomlnccbbklg.supabase.co/auth/v1/admin/users', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxlbnJoa3JhcG9tbG5jY2Jia2xnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE5ODAzNzIsImV4cCI6MjA2NzU1NjM3Mn0.IN4bbE_Jo-d00gaa2sx35pj9qp6NrB9L7gIcMLA2Luc',
-          'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxlbnJoa3JhcG9tbG5jY2Jia2xnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE5ODAzNzIsImV4cCI6MjA2NzU1NjM3Mn0.IN4bbE_Jo-d00gaa2sx35pj9qp6NrB9L7gIcMLA2Luc'
+          'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxlbnJoa3JhcG9tbG5jY2Jia2xnIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1MTk4MDM3MiwiZXhwIjoyMDY3NTU2MzcyfQ.N_dLrOcOK_XHUPsOZKIYz4oZT4kgb8xJ9tEK5tIhN4I',
+          'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxlbnJoa3JhcG9tbG5jY2Jia2xnIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1MTk4MDM3MiwiZXhwIjoyMDY3NTU2MzcyfQ.N_dLrOcOK_XHUPsOZKIYz4oZT4kgb8xJ9tEK5tIhN4I'
         },
         body: JSON.stringify({
           email: restaurantEmail,
           password: formData.owner_password,
-          data: {
+          user_metadata: {
             role: 'restaurant_manager',
-            nom_restaurant: formData.name,
+            restaurant_name: formData.name,
             username: formData.owner_username,
             first_name: formData.owner_first_name,
             last_name: formData.owner_last_name,
             phone: formData.owner_phone
-          }
+          },
+          email_confirm: true
         })
       });
 
       const responseData = await response.json();
-      console.log('API Response:', response.status, responseData);
+      console.log('Admin API Response:', response.status, responseData);
 
       if (response.status === 200 || response.status === 201) {
         console.log('✅ Compte restaurant créé avec succès');
@@ -112,8 +113,19 @@ const CreateRestaurant = () => {
         return responseData.user?.id;
       } else {
         console.error('❌ Erreur : compte non créé', responseData);
-        toast.error('❌ Erreur : compte non créé - ' + (responseData.msg || responseData.message || 'Erreur inconnue'));
-        throw new Error(responseData.msg || responseData.message || 'Erreur lors de la création du compte');
+        
+        // Gestion des erreurs spécifiques
+        let errorMessage = 'Erreur inconnue';
+        if (responseData.message) {
+          errorMessage = responseData.message;
+        } else if (responseData.error_description) {
+          errorMessage = responseData.error_description;
+        } else if (responseData.msg) {
+          errorMessage = responseData.msg;
+        }
+        
+        toast.error('❌ Erreur : compte non créé - ' + errorMessage);
+        throw new Error(errorMessage);
       }
     } catch (error) {
       console.error('Erreur HTTP lors de la création du compte:', error);
@@ -145,7 +157,7 @@ const CreateRestaurant = () => {
 
     setLoading(true);
     try {
-      // Créer le compte restaurant via HTTP API
+      // Créer le compte restaurant via Admin API
       const ownerId = await createRestaurantAccount();
       
       if (!ownerId) {
@@ -201,7 +213,7 @@ const CreateRestaurant = () => {
       toast.success(
         `Restaurant créé avec succès ! 
         Identifiants du propriétaire : 
-        Nom d'utilisateur : ${formData.owner_username}
+        Email : ${formData.owner_username}@fooddelivery.local
         Mot de passe : ${formData.owner_password}`,
         { duration: 10000 }
       );
