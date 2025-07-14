@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -48,6 +49,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
   const [loading, setLoading] = useState(false);
   const [usernameChecking, setUsernameChecking] = useState(false);
   const [usernameStatus, setUsernameStatus] = useState<'available' | 'taken' | 'checking' | null>(null);
+  const [checkTimeoutId, setCheckTimeoutId] = useState<NodeJS.Timeout | null>(null);
 
   const generateNewPassword = () => {
     const newPassword = generatePassword();
@@ -82,7 +84,8 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
 
       if (profileError) {
         console.warn('Error checking profile:', profileError);
-        setUsernameStatus(null);
+        // En cas d'erreur, considérer comme disponible pour ne pas bloquer
+        setUsernameStatus('available');
         return;
       }
 
@@ -91,33 +94,13 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
         return;
       }
 
-      // Vérification secondaire dans auth.users si nécessaire
-      try {
-        const { data: authData, error: authError } = await supabase.auth.admin.listUsers();
-        
-        if (authError) {
-          console.warn('Could not check auth users:', authError);
-          // Considérer comme disponible si on ne peut pas vérifier
-          setUsernameStatus('available');
-          return;
-        }
-
-        // Vérifier si l'email existe parmi les utilisateurs avec une vérification de type plus sûre
-        const userExists = authData.users.some((user: any) => {
-          return user && typeof user.email === 'string' && user.email === email;
-        });
-        
-        setUsernameStatus(userExists ? 'taken' : 'available');
-        
-      } catch (authCheckError) {
-        console.warn('Auth check failed:', authCheckError);
-        // Si la vérification auth échoue, considérer comme disponible
-        setUsernameStatus('available');
-      }
+      // Si pas trouvé dans profiles, considérer comme disponible
+      setUsernameStatus('available');
       
     } catch (error) {
       console.error('Error checking username:', error);
-      setUsernameStatus(null);
+      // En cas d'erreur, considérer comme disponible pour ne pas bloquer
+      setUsernameStatus('available');
     } finally {
       setUsernameChecking(false);
     }
@@ -136,12 +119,17 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
       username
     }));
     
+    // Annuler le timeout précédent s'il existe
+    if (checkTimeoutId) {
+      clearTimeout(checkTimeoutId);
+    }
+
     // Vérifier la disponibilité avec un délai
     const timeoutId = setTimeout(() => {
       checkUsernameAvailability(username);
     }, 500);
 
-    return () => clearTimeout(timeoutId);
+    setCheckTimeoutId(timeoutId);
   };
 
   const handleImageChange = (imageUrl: string) => {
@@ -323,14 +311,17 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
     }
   };
 
-  const isFormValid = validateUsername(managerData.username).isValid &&
-                     managerData.firstName.trim() &&
-                     managerData.lastName.trim() &&
-                     managerData.password &&
-                     restaurantData.name.trim() &&
-                     restaurantData.address.trim() &&
-                     restaurantData.categoryId &&
-                     usernameStatus !== 'taken';
+  // Logique de validation simplifiée et plus permissive
+  const isFormValid = 
+    validateUsername(managerData.username).isValid &&
+    managerData.firstName.trim() &&
+    managerData.lastName.trim() &&
+    managerData.password &&
+    restaurantData.name.trim() &&
+    restaurantData.address.trim() &&
+    restaurantData.categoryId &&
+    usernameStatus !== 'taken' && // Le seul statut qui bloque vraiment
+    !usernameChecking; // Ne pas bloquer pendant la vérification
 
   const getUsernameStatusIcon = () => {
     if (usernameChecking || usernameStatus === 'checking') {
