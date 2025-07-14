@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, MoreHorizontal, Edit, Trash2, Eye } from 'lucide-react';
 import { AdminSidebar } from '@/components/AdminSidebar';
@@ -15,7 +16,7 @@ import { RestaurantForm } from '@/components/RestaurantForm';
 import { SimpleRestaurantForm } from '@/components/SimpleRestaurantForm';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Category } from '@/types/index';
+import { useCategories } from '@/hooks/useCategories';
 
 interface Restaurant {
   id: string;
@@ -41,27 +42,11 @@ const AdminRestaurants = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingRestaurant, setEditingRestaurant] = useState<Restaurant | null>(null);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const { categories } = useCategories();
 
   useEffect(() => {
     fetchRestaurants();
-    fetchCategories();
   }, []);
-
-  const fetchCategories = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('categories')
-        .select('id, name, description, image_url, created_at')
-        .order('name');
-
-      if (error) throw error;
-      setCategories(data || []);
-    } catch (error) {
-      console.error('Error fetching categories:', error);
-      toast.error('Erreur lors du chargement des catégories');
-    }
-  };
 
   const fetchRestaurants = async () => {
     try {
