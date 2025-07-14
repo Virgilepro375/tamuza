@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, MoreHorizontal, Edit, Trash2, Eye } from 'lucide-react';
 import { AdminSidebar } from '@/components/AdminSidebar';
@@ -16,6 +17,7 @@ import { SimpleRestaurantForm } from '@/components/SimpleRestaurantForm';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useCategories } from '@/hooks/useCategories';
+import { Category } from '@/types';
 
 interface Restaurant {
   id: string;

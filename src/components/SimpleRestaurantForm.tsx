@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,12 +12,8 @@ import { toast } from 'sonner';
 import { UsernameInput } from '@/components/UsernameInput';
 import { validateUsername, generateEmailFromUsername } from '@/utils/authUtils';
 import { generatePassword } from '@/utils/passwordGenerator';
-
-interface Category {
-  id: string;
-  name: string;
-  description: string | null;
-}
+import { ImageUpload } from '@/components/ImageUpload';
+import { Category } from '@/types';
 
 interface SimpleRestaurantFormProps {
   categories: Category[];
@@ -38,7 +35,8 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
     categoryId: '',
     deliveryTime: 30,
     minimumOrder: 10,
-    deliveryFee: 2
+    deliveryFee: 2,
+    imageUrl: ''
   });
   const [managerData, setManagerData] = useState({
     username: '',
@@ -67,6 +65,13 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
     setManagerData(prev => ({
       ...prev,
       username
+    }));
+  };
+
+  const handleImageUpload = (imageUrl: string) => {
+    setRestaurantData(prev => ({
+      ...prev,
+      imageUrl
     }));
   };
 
@@ -143,7 +148,8 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
           owner_id: managerId,
           delivery_time: restaurantData.deliveryTime,
           minimum_order: restaurantData.minimumOrder,
-          delivery_fee: restaurantData.deliveryFee
+          delivery_fee: restaurantData.deliveryFee,
+          image_url: restaurantData.imageUrl || null
         })
         .select()
         .single();
@@ -308,6 +314,24 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
                 disabled={loading}
                 required
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Image du restaurant</Label>
+              <ImageUpload
+                onImageUpload={handleImageUpload}
+                bucket="restaurant-images"
+                className="w-full"
+              />
+              {restaurantData.imageUrl && (
+                <div className="mt-2">
+                  <img 
+                    src={restaurantData.imageUrl} 
+                    alt="Aperçu" 
+                    className="w-full h-32 object-cover rounded-md border"
+                  />
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">
