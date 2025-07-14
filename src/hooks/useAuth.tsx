@@ -32,6 +32,54 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const createProfileIfMissing = async (userId: string, userMetadata: any = {}) => {
+    try {
+      console.log('Checking if profile exists for user:', userId);
+      
+      // First check if profile already exists
+      const { data: existingProfile, error: checkError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+
+      if (checkError && checkError.code !== 'PGRST116') {
+        console.error('Error checking existing profile:', checkError);
+        return null;
+      }
+
+      if (existingProfile) {
+        console.log('Profile already exists:', existingProfile);
+        return existingProfile;
+      }
+
+      // Profile doesn't exist, create it
+      console.log('Creating new profile for user:', userId);
+      const { data: newProfile, error: createError } = await supabase
+        .from('profiles')
+        .insert({
+          id: userId,
+          username: userMetadata.username || null,
+          first_name: userMetadata.first_name || null,
+          last_name: userMetadata.last_name || null,
+          user_type: 'client'
+        })
+        .select()
+        .single();
+
+      if (createError) {
+        console.error('Error creating profile:', createError);
+        return null;
+      }
+
+      console.log('Profile created successfully:', newProfile);
+      return newProfile;
+    } catch (error) {
+      console.error('Error in createProfileIfMissing:', error);
+      return null;
+    }
+  };
+
   const fetchProfile = async (userId: string, retryCount = 0): Promise<UserProfile | null> => {
     try {
       console.log('Fetching profile for user:', userId, 'Retry count:', retryCount);
@@ -44,6 +92,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       if (error) {
         console.error('Error fetching profile:', error);
+        
+        // Si le profil n'existe pas, essayons de le créer
+        if (error.code === 'PGRST116') {
+          console.log('Profile not found, attempting to create...');
+          const newProfile = await createProfileIfMissing(userId);
+          if (newProfile) {
+            const typedProfile: UserProfile = {
+              ...newProfile,
+              user_type: (newProfile.user_type as 'client' | 'restaurant' | 'admin') || 'client'
+            };
+            return typedProfile;
+          }
+        }
         
         // Si c'est une erreur de JWT expiré et qu'on n'a pas encore fait de retry
         if (error.code === 'PGRST301' && retryCount === 0) {
