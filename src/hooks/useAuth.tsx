@@ -1,4 +1,3 @@
-
 import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
@@ -19,8 +18,8 @@ interface AuthContextType {
   session: Session | null;
   profile: UserProfile | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: any }>;
-  signUp: (email: string, password: string, firstName?: string, lastName?: string) => Promise<{ error: any }>;
+  signIn: (username: string, password: string) => Promise<{ error: any }>;
+  signUp: (username: string, password: string, firstName?: string, lastName?: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
 }
 
@@ -59,7 +58,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         .from('profiles')
         .insert({
           id: userId,
-          username: userMetadata.email?.split('@')[0] || null,
+          username: userMetadata.username || null,
           first_name: userMetadata.first_name || null,
           last_name: userMetadata.last_name || null,
           user_type: 'client'
@@ -225,16 +224,44 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, []);
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (username: string, password: string) => {
     try {
       setLoading(true);
       
-      console.log('Attempting to sign in with email:', email);
+      console.log('Attempting to sign in with username:', username);
       
-      const { data, error } = await supabase.auth.signInWithPassword({
+      let email: string;
+      
+      // Pour l'admin, on utilise l'email spécial
+      if (username === 'admin') {
+        email = 'admin@fooddelivery.com';
+      } else {
+        // Pour tous les autres utilisateurs, on essaie d'abord avec @temp.local (pour les comptes créés via le formulaire)
+        // puis avec @fooddelivery.local (pour les comptes créés manuellement)
+        email = `${username}@temp.local`;
+      }
+      
+      console.log('Using email for login:', email);
+      
+      let { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
+
+      // Si la connexion échoue avec @temp.local, essayons avec @fooddelivery.local
+      if (error && username !== 'admin') {
+        console.log('First attempt failed, trying with @fooddelivery.local');
+        email = `${username}@fooddelivery.local`;
+        console.log('Using email for login (second attempt):', email);
+        
+        const secondAttempt = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        
+        data = secondAttempt.data;
+        error = secondAttempt.error;
+      }
 
       if (error) {
         console.error('Sign in error:', error);
@@ -252,18 +279,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const signUp = async (email: string, password: string, firstName?: string, lastName?: string) => {
+  const signUp = async (username: string, password: string, firstName?: string, lastName?: string) => {
     try {
       setLoading(true);
       
       const redirectUrl = `${window.location.origin}/`;
       
       const { error } = await supabase.auth.signUp({
-        email,
+        email: `${username}@fooddelivery.local`,
         password,
         options: {
           emailRedirectTo: redirectUrl,
           data: {
+            username,
             first_name: firstName,
             last_name: lastName,
           }
