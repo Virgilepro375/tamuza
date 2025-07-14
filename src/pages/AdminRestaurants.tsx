@@ -17,6 +17,7 @@ import { SimpleRestaurantForm } from '@/components/SimpleRestaurantForm';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useCategories } from '@/hooks/useCategories';
+import { Category } from '@/types/index';
 
 interface Restaurant {
   id: string;
