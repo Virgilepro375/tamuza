@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, User, Lock, UserPlus, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Mail, Lock, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 
 const Register = () => {
   const [formData, setFormData] = useState({
-    username: '',
+    email: '',
     firstName: '',
     lastName: '',
     password: '',
@@ -63,7 +63,7 @@ const Register = () => {
 
     try {
       const { error } = await signUp(
-        formData.username,
+        formData.email,
         formData.password,
         formData.firstName,
         formData.lastName
@@ -113,15 +113,15 @@ const Register = () => {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="username">Nom d'utilisateur *</Label>
+              <Label htmlFor="email">Email *</Label>
               <div className="relative">
-                <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
-                  id="username"
-                  name="username"
-                  type="text"
-                  placeholder="nom_utilisateur"
-                  value={formData.username}
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="votre@email.com"
+                  value={formData.email}
                   onChange={handleChange}
                   className="pl-10"
                   required
