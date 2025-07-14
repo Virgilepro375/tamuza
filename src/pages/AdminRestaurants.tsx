@@ -15,6 +15,7 @@ import { RestaurantForm } from '@/components/RestaurantForm';
 import { SimpleRestaurantForm } from '@/components/SimpleRestaurantForm';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { Category } from '@/types/index';
 
 interface Restaurant {
   id: string;
@@ -40,7 +41,7 @@ const AdminRestaurants = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingRestaurant, setEditingRestaurant] = useState<Restaurant | null>(null);
-  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
 
   useEffect(() => {
     fetchRestaurants();
@@ -51,7 +52,7 @@ const AdminRestaurants = () => {
     try {
       const { data, error } = await supabase
         .from('categories')
-        .select('id, name')
+        .select('id, name, description, image_url, created_at')
         .order('name');
 
       if (error) throw error;
@@ -80,7 +81,7 @@ const AdminRestaurants = () => {
         throw error;
       }
 
-      console.log('Fetched restaurants:', data);
+      console.log('Fetched restaurants:', data?.length || 0, 'restaurants');
       setRestaurants(data || []);
     } catch (error) {
       console.error('Error fetching restaurants:', error);
