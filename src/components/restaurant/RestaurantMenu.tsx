@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,21 +9,18 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Edit, Trash2, Search } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Plus, Edit, Trash2, Search, Settings } from 'lucide-react';
 import { useMenuItems } from '@/hooks/useMenuItems';
+import { useCategories } from '@/hooks/useCategories';
+import { ImageUpload } from '@/components/ImageUpload';
+import { CategoryManager } from '@/components/CategoryManager';
 import { toast } from 'sonner';
-
-const categories = [
-  'Entrées',
-  'Plats principaux', 
-  'Desserts',
-  'Boissons',
-  'Accompagnements'
-];
 
 export function RestaurantMenu() {
   const { id } = useParams();
   const { menuItems, loading, error, addMenuItem, updateMenuItem, deleteMenuItem } = useMenuItems(id || '');
+  const { categories } = useCategories();
   
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -109,8 +107,8 @@ export function RestaurantMenu() {
 
   // Grouper les éléments par catégorie pour les statistiques
   const categoriesWithCount = categories.map(category => ({
-    name: category,
-    count: menuItems.filter(item => item.category === category).length
+    name: category.name,
+    count: menuItems.filter(item => item.category === category.name).length
   }));
 
   if (loading) {
@@ -137,200 +135,217 @@ export function RestaurantMenu() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h2 className="text-2xl font-bold">Gestion du Menu</h2>
-          <p className="text-gray-600">Gérez vos plats et leur disponibilité</p>
-        </div>
-        <Dialog open={isAddingItem} onOpenChange={setIsAddingItem}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="h-4 w-4 mr-2" />
-              Ajouter un plat
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Ajouter un plat</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="itemName">Nom du plat *</Label>
-                <Input 
-                  id="itemName" 
-                  placeholder="Ex: Pizza Margherita"
-                  value={newItem.name}
-                  onChange={(e) => setNewItem({...newItem, name: e.target.value})}
-                />
-              </div>
-              <div>
-                <Label htmlFor="itemDescription">Description</Label>
-                <Textarea 
-                  id="itemDescription" 
-                  placeholder="Description du plat..."
-                  value={newItem.description}
-                  onChange={(e) => setNewItem({...newItem, description: e.target.value})}
-                />
-              </div>
-              <div>
-                <Label htmlFor="itemPrice">Prix (FCFA) *</Label>
-                <Input 
-                  id="itemPrice" 
-                  type="number" 
-                  step="0.01" 
-                  placeholder="2500"
-                  value={newItem.price}
-                  onChange={(e) => setNewItem({...newItem, price: e.target.value})}
-                />
-              </div>
-              <div>
-                <Label htmlFor="itemCategory">Catégorie *</Label>
-                <Select value={newItem.category} onValueChange={(value) => setNewItem({...newItem, category: value})}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner une catégorie" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category} value={category}>
-                        {category}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="itemImage">URL de l'image</Label>
-                <Input 
-                  id="itemImage" 
-                  placeholder="https://..."
-                  value={newItem.image_url}
-                  onChange={(e) => setNewItem({...newItem, image_url: e.target.value})}
-                />
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setIsAddingItem(false)}>
-                  Annuler
-                </Button>
-                <Button onClick={handleAddItem}>
-                  Ajouter
-                </Button>
-              </div>
+      <Tabs defaultValue="menu" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="menu">Gestion du Menu</TabsTrigger>
+          <TabsTrigger value="categories">
+            <Settings className="h-4 w-4 mr-2" />
+            Catégories
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="categories">
+          <CategoryManager />
+        </TabsContent>
+
+        <TabsContent value="menu" className="space-y-6">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h2 className="text-2xl font-bold">Gestion du Menu</h2>
+              <p className="text-gray-600">Gérez vos plats et leur disponibilité</p>
             </div>
-          </DialogContent>
-        </Dialog>
-      </div>
-
-      {/* Categories Statistics */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Catégories</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            {categoriesWithCount.map((category) => (
-              <div key={category.name} className="p-4 border rounded-lg hover:bg-gray-50">
-                <h3 className="font-medium">{category.name}</h3>
-                <p className="text-sm text-gray-600">{category.count} plats</p>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Search and Filter */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <Input
-            placeholder="Rechercher un plat..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant={selectedCategory === 'all' ? 'default' : 'outline'}
-            onClick={() => setSelectedCategory('all')}
-          >
-            Tous
-          </Button>
-          {categories.map((category) => (
-            <Button
-              key={category}
-              variant={selectedCategory === category ? 'default' : 'outline'}
-              onClick={() => setSelectedCategory(category)}
-            >
-              {category}
-            </Button>
-          ))}
-        </div>
-      </div>
-
-      {/* Menu Items */}
-      <div className="space-y-4">
-        {filteredItems.length > 0 ? (
-          filteredItems.map((item) => (
-            <Card key={item.id}>
-              <CardContent className="p-6">
-                <div className="flex items-center gap-4">
-                  <img
-                    src={item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'}
-                    alt={item.name}
-                    className="w-20 h-20 object-cover rounded-lg"
-                  />
-                  <div className="flex-1">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h3 className="font-semibold text-lg">{item.name}</h3>
-                        <p className="text-gray-600 text-sm mb-2">{item.description || 'Aucune description'}</p>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-lg">{item.price.toLocaleString()} FCFA</span>
-                          <Badge variant="secondary">{item.category}</Badge>
-                          <Badge 
-                            variant={item.is_available ? 'default' : 'destructive'}
-                            className="cursor-pointer"
-                            onClick={() => toggleAvailability(item)}
-                          >
-                            {item.is_available ? 'Disponible' : 'Indisponible'}
-                          </Badge>
-                        </div>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => setEditingItem(item)}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => handleDeleteItem(item.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
+            <Dialog open={isAddingItem} onOpenChange={setIsAddingItem}>
+              <DialogTrigger asChild>
+                <Button>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Ajouter un plat
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Ajouter un plat</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="itemName">Nom du plat *</Label>
+                    <Input 
+                      id="itemName" 
+                      placeholder="Ex: Pizza Margherita"
+                      value={newItem.name}
+                      onChange={(e) => setNewItem({...newItem, name: e.target.value})}
+                    />
                   </div>
+                  <div>
+                    <Label htmlFor="itemDescription">Description</Label>
+                    <Textarea 
+                      id="itemDescription" 
+                      placeholder="Description du plat..."
+                      value={newItem.description}
+                      onChange={(e) => setNewItem({...newItem, description: e.target.value})}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="itemPrice">Prix (FCFA) *</Label>
+                    <Input 
+                      id="itemPrice" 
+                      type="number" 
+                      step="0.01" 
+                      placeholder="2500"
+                      value={newItem.price}
+                      onChange={(e) => setNewItem({...newItem, price: e.target.value})}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="itemCategory">Catégorie *</Label>
+                    <Select value={newItem.category} onValueChange={(value) => setNewItem({...newItem, category: value})}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionner une catégorie" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {categories.map((category) => (
+                          <SelectItem key={category.id} value={category.name}>
+                            {category.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Image du plat</Label>
+                    <ImageUpload
+                      value={newItem.image_url}
+                      onChange={(url) => setNewItem({...newItem, image_url: url})}
+                      bucketName="restaurant-images"
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button variant="outline" onClick={() => setIsAddingItem(false)}>
+                      Annuler
+                    </Button>
+                    <Button onClick={handleAddItem}>
+                      Ajouter
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {/* Categories Statistics */}
+          {categoriesWithCount.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Catégories</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {categoriesWithCount.map((category) => (
+                    <div key={category.name} className="p-4 border rounded-lg hover:bg-gray-50">
+                      <h3 className="font-medium">{category.name}</h3>
+                      <p className="text-sm text-gray-600">{category.count} plats</p>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
-          ))
-        ) : (
-          <Card>
-            <CardContent className="p-12 text-center">
-              <p className="text-gray-500 mb-4">Aucun plat trouvé</p>
-              <Button onClick={() => setIsAddingItem(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Ajouter votre premier plat
+          )}
+
+          {/* Search and Filter */}
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                placeholder="Rechercher un plat..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              <Button
+                variant={selectedCategory === 'all' ? 'default' : 'outline'}
+                onClick={() => setSelectedCategory('all')}
+              >
+                Tous
               </Button>
-            </CardContent>
-          </Card>
-        )}
-      </div>
+              {categories.map((category) => (
+                <Button
+                  key={category.id}
+                  variant={selectedCategory === category.name ? 'default' : 'outline'}
+                  onClick={() => setSelectedCategory(category.name)}
+                >
+                  {category.name}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          {/* Menu Items */}
+          <div className="space-y-4">
+            {filteredItems.length > 0 ? (
+              filteredItems.map((item) => (
+                <Card key={item.id}>
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-4">
+                      <img
+                        src={item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'}
+                        alt={item.name}
+                        className="w-20 h-20 object-cover rounded-lg"
+                      />
+                      <div className="flex-1">
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <h3 className="font-semibold text-lg">{item.name}</h3>
+                            <p className="text-gray-600 text-sm mb-2">{item.description || 'Aucune description'}</p>
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-lg">{item.price.toLocaleString()} FCFA</span>
+                              <Badge variant="secondary">{item.category}</Badge>
+                              <Badge 
+                                variant={item.is_available ? 'default' : 'destructive'}
+                                className="cursor-pointer"
+                                onClick={() => toggleAvailability(item)}
+                              >
+                                {item.is_available ? 'Disponible' : 'Indisponible'}
+                              </Badge>
+                            </div>
+                          </div>
+                          <div className="flex gap-2">
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => setEditingItem(item)}
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => handleDeleteItem(item.id)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            ) : (
+              <Card>
+                <CardContent className="p-12 text-center">
+                  <p className="text-gray-500 mb-4">Aucun plat trouvé</p>
+                  <Button onClick={() => setIsAddingItem(true)}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Ajouter votre premier plat
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
