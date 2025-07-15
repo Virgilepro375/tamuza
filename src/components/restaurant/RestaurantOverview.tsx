@@ -1,8 +1,8 @@
-
 import React from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { TrendingUp, DollarSign, ShoppingCart, Users, Star } from 'lucide-react';
 import { useRestaurantStats } from '@/hooks/useRestaurantStats';
@@ -110,143 +110,145 @@ export function RestaurantOverview() {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
-        {statsData.map((stat, index) => (
-          <Card key={index}>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600 mb-1">{stat.title}</p>
-                  <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
-                  {stat.subtitle && (
-                    <p className="text-xs text-gray-500 mt-1">{stat.subtitle}</p>
-                  )}
-                  {stat.change && (
-                    <p className={`text-xs mt-1 ${stat.color}`}>{stat.change}</p>
-                  )}
+    <TooltipProvider>
+      <div className="space-y-6">
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+          {statsData.map((stat, index) => (
+            <Card key={index}>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600 mb-1">{stat.title}</p>
+                    <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
+                    {stat.subtitle && (
+                      <p className="text-xs text-gray-500 mt-1">{stat.subtitle}</p>
+                    )}
+                    {stat.change && (
+                      <p className={`text-xs mt-1 ${stat.color}`}>{stat.change}</p>
+                    )}
+                  </div>
+                  <div className={`w-12 h-12 ${stat.bgColor} rounded-lg flex items-center justify-center`}>
+                    <stat.icon className={`h-6 w-6 ${stat.color}`} />
+                  </div>
                 </div>
-                <div className={`w-12 h-12 ${stat.bgColor} rounded-lg flex items-center justify-center`}>
-                  <stat.icon className={`h-6 w-6 ${stat.color}`} />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Charts et Quick Actions */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Revenue Chart */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Revenus de la semaine</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={revenueData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="name" />
+                    <YAxis />
+                    <Tooltip />
+                    <Line 
+                      type="monotone" 
+                      dataKey="revenue" 
+                      stroke={chartConfig.revenue.color}
+                      strokeWidth={2}
+                      dot={{ fill: chartConfig.revenue.color }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Orders Chart */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Commandes par heure</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={orderData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="name" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="orders" fill={chartConfig.orders.color} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <ShoppingCart className="h-5 w-5 mr-2" />
+                Commandes récentes
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {stats.totalOrders > 0 ? (
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm">Commandes en cours</span>
+                    <span className="text-sm font-medium text-blue-600">{stats.pendingOrders}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm">Total commandes</span>
+                    <span className="text-sm font-medium text-green-600">{stats.totalOrders}</span>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-center py-4 text-gray-500">Aucune commande pour le moment</p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Star className="h-5 w-5 mr-2" />
+                Avis récents
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-4 text-gray-500">
+                <p>Aucun avis pour le moment</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <TrendingUp className="h-5 w-5 mr-2" />
+                Performance
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm">Clients actifs</span>
+                  <span className="text-sm font-medium">{stats.activeClients}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm">Panier moyen</span>
+                  <span className="text-sm font-medium">{Math.round(stats.averageBasket).toLocaleString()} FCFA</span>
                 </div>
               </div>
             </CardContent>
           </Card>
-        ))}
+        </div>
       </div>
-
-      {/* Charts et Quick Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Revenue Chart */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Revenus de la semaine</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={revenueData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip />
-                  <Line 
-                    type="monotone" 
-                    dataKey="revenue" 
-                    stroke={chartConfig.revenue.color}
-                    strokeWidth={2}
-                    dot={{ fill: chartConfig.revenue.color }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Orders Chart */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Commandes par heure</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={orderData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip />
-                  <Bar dataKey="orders" fill={chartConfig.orders.color} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <ShoppingCart className="h-5 w-5 mr-2" />
-              Commandes récentes
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {stats.totalOrders > 0 ? (
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Commandes en cours</span>
-                  <span className="text-sm font-medium text-blue-600">{stats.pendingOrders}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Total commandes</span>
-                  <span className="text-sm font-medium text-green-600">{stats.totalOrders}</span>
-                </div>
-              </div>
-            ) : (
-              <p className="text-center py-4 text-gray-500">Aucune commande pour le moment</p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Star className="h-5 w-5 mr-2" />
-              Avis récents
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center py-4 text-gray-500">
-              <p>Aucun avis pour le moment</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <TrendingUp className="h-5 w-5 mr-2" />
-              Performance
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-sm">Clients actifs</span>
-                <span className="text-sm font-medium">{stats.activeClients}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm">Panier moyen</span>
-                <span className="text-sm font-medium">{Math.round(stats.averageBasket).toLocaleString()} FCFA</span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+    </TooltipProvider>
   );
 }
