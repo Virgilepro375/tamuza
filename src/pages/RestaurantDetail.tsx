@@ -3,19 +3,27 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Star, Clock, MapPin, Plus, Minus, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { Restaurant, MenuItem, Category } from '@/types';
+import { useCart } from '@/hooks/useCart';
+import { toast } from 'sonner';
 
 const RestaurantDetail = () => {
   const { id } = useParams();
-  const [cart, setCart] = useState<{ [key: string]: number }>({});
+  const { 
+    addToCart, 
+    removeFromCart, 
+    getCartItemsCount, 
+    getCartTotal, 
+    getItemQuantity 
+  } = useCart();
+  
   const [selectedCategory, setSelectedCategory] = useState('Entrées');
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -75,29 +83,16 @@ const RestaurantDetail = () => {
     }
   };
 
-  const addToCart = (itemId: string) => {
-    setCart(prev => ({
-      ...prev,
-      [itemId]: (prev[itemId] || 0) + 1
-    }));
+  const handleAddToCart = (item: MenuItem) => {
+    if (!restaurant) return;
+    
+    addToCart(item, restaurant.name, restaurant.id);
+    toast.success(`${item.name} ajouté au panier`);
   };
 
-  const removeFromCart = (itemId: string) => {
-    setCart(prev => ({
-      ...prev,
-      [itemId]: Math.max((prev[itemId] || 0) - 1, 0)
-    }));
-  };
-
-  const getCartTotal = () => {
-    return Object.entries(cart).reduce((total, [itemId, quantity]) => {
-      const item = menuItems.find(item => item.id === itemId);
-      return total + (item ? item.price * quantity : 0);
-    }, 0);
-  };
-
-  const getCartItemsCount = () => {
-    return Object.values(cart).reduce((total, quantity) => total + quantity, 0);
+  const handleRemoveFromCart = (item: MenuItem) => {
+    removeFromCart(item.id);
+    toast.success(`${item.name} retiré du panier`);
   };
 
   // Grouper les éléments du menu par catégorie
@@ -221,47 +216,50 @@ const RestaurantDetail = () => {
             {categoryNames.map((category) => (
               <TabsContent key={category} value={category}>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {menuCategories[category].map((item) => (
-                    <Card key={item.id} className="overflow-hidden">
-                      <div className="h-48 bg-gray-200">
-                        <img 
-                          src={item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'} 
-                          alt={item.name}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <CardContent className="p-4">
-                        <h3 className="font-bold text-lg mb-2">{item.name}</h3>
-                        <p className="text-gray-600 text-sm mb-3">{item.description || 'Délicieux plat'}</p>
-                        <div className="flex justify-between items-center">
-                          <span className="font-bold text-delivery-orange">
-                            {item.price.toLocaleString()} FCFA
-                          </span>
-                          <div className="flex items-center space-x-2">
-                            {cart[item.id] > 0 && (
-                              <>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => removeFromCart(item.id)}
-                                >
-                                  <Minus className="h-4 w-4" />
-                                </Button>
-                                <span className="font-medium">{cart[item.id]}</span>
-                              </>
-                            )}
-                            <Button
-                              size="sm"
-                              className="bg-delivery-orange hover:bg-delivery-orange-hover"
-                              onClick={() => addToCart(item.id)}
-                            >
-                              <Plus className="h-4 w-4" />
-                            </Button>
-                          </div>
+                  {menuCategories[category].map((item) => {
+                    const quantity = getItemQuantity(item.id);
+                    return (
+                      <Card key={item.id} className="overflow-hidden">
+                        <div className="h-48 bg-gray-200">
+                          <img 
+                            src={item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'} 
+                            alt={item.name}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+                        <CardContent className="p-4">
+                          <h3 className="font-bold text-lg mb-2">{item.name}</h3>
+                          <p className="text-gray-600 text-sm mb-3">{item.description || 'Délicieux plat'}</p>
+                          <div className="flex justify-between items-center">
+                            <span className="font-bold text-delivery-orange">
+                              {item.price.toLocaleString()} FCFA
+                            </span>
+                            <div className="flex items-center space-x-2">
+                              {quantity > 0 && (
+                                <>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handleRemoveFromCart(item)}
+                                  >
+                                    <Minus className="h-4 w-4" />
+                                  </Button>
+                                  <span className="font-medium">{quantity}</span>
+                                </>
+                              )}
+                              <Button
+                                size="sm"
+                                className="bg-delivery-orange hover:bg-delivery-orange-hover"
+                                onClick={() => handleAddToCart(item)}
+                              >
+                                <Plus className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
                 </div>
               </TabsContent>
             ))}
