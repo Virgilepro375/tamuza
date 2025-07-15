@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -120,8 +119,8 @@ export function RestaurantOrders() {
       }
 
       toast.success('Statut de la commande mis à jour');
-      fetchOrders(); // Recharger les commandes
       setSelectedOrder(null); // Fermer la modal
+      // Ne pas recharger manuellement, laisser le temps réel faire le travail
     } catch (error) {
       console.error('Erreur:', error);
       toast.error('Erreur lors de la mise à jour du statut');
@@ -130,6 +129,32 @@ export function RestaurantOrders() {
 
   useEffect(() => {
     fetchOrders();
+  }, [id]);
+
+  // Écouter les mises à jour en temps réel
+  useEffect(() => {
+    if (!id) return;
+
+    const channel = supabase
+      .channel('orders-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'orders',
+          filter: `restaurant_id=eq.${id}`
+        },
+        (payload) => {
+          console.log('Mise à jour des commandes en temps réel:', payload);
+          fetchOrders();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [id]);
 
   if (loading) {
@@ -181,7 +206,7 @@ export function RestaurantOrders() {
             <p className="text-gray-500 text-center py-8">Aucune commande en attente</p>
           ) : (
             pendingOrders.map((order) => (
-              <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} />
+              <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
             ))
           )}
         </TabsContent>
@@ -191,7 +216,7 @@ export function RestaurantOrders() {
             <p className="text-gray-500 text-center py-8">Aucune commande en préparation</p>
           ) : (
             preparingOrders.map((order) => (
-              <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} />
+              <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
             ))
           )}
         </TabsContent>
@@ -201,7 +226,7 @@ export function RestaurantOrders() {
             <p className="text-gray-500 text-center py-8">Aucune commande prête</p>
           ) : (
             readyOrders.map((order) => (
-              <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} />
+              <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
             ))
           )}
         </TabsContent>
@@ -211,7 +236,7 @@ export function RestaurantOrders() {
             <p className="text-gray-500 text-center py-8">Aucune commande</p>
           ) : (
             orders.map((order) => (
-              <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} />
+              <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
             ))
           )}
         </TabsContent>
@@ -331,7 +356,15 @@ export function RestaurantOrders() {
   );
 }
 
-function OrderCard({ order, onSelect }: { order: RestaurantOrder; onSelect: (order: RestaurantOrder) => void }) {
+function OrderCard({ 
+  order, 
+  onSelect, 
+  updateStatus 
+}: { 
+  order: RestaurantOrder; 
+  onSelect: (order: RestaurantOrder) => void;
+  updateStatus: (orderId: string, status: string) => void;
+}) {
   const customerName = order.profiles?.first_name || order.profiles?.last_name 
     ? `${order.profiles.first_name || ''} ${order.profiles.last_name || ''}`.trim()
     : 'Client';
@@ -375,11 +408,19 @@ function OrderCard({ order, onSelect }: { order: RestaurantOrder; onSelect: (ord
         </div>
 
         {order.status === 'pending' && (
-          <div className="flex gap-2 mt-3">
-            <Button size="sm" variant="outline" className="text-red-600">
+          <div className="flex gap-2 mt-3" onClick={(e) => e.stopPropagation()}>
+            <Button 
+              size="sm" 
+              variant="outline" 
+              className="text-red-600"
+              onClick={() => updateStatus(order.id, 'cancelled')}
+            >
               Refuser
             </Button>
-            <Button size="sm">
+            <Button 
+              size="sm"
+              onClick={() => updateStatus(order.id, 'confirmed')}
+            >
               Accepter
             </Button>
           </div>

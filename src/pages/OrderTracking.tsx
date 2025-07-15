@@ -81,6 +81,34 @@ const OrderTracking = () => {
     fetchOrder();
   }, [orderId, user]);
 
+  // Écouter les mises à jour en temps réel du statut de la commande
+  useEffect(() => {
+    if (!orderId) return;
+
+    const channel = supabase
+      .channel('order-status-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'orders',
+          filter: `id=eq.${orderId}`
+        },
+        (payload) => {
+          console.log('Mise à jour du statut de la commande en temps réel:', payload);
+          if (payload.new && order) {
+            setOrder(prev => prev ? { ...prev, status: payload.new.status } : null);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [orderId, order]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
