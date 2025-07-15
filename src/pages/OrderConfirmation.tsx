@@ -1,13 +1,53 @@
 
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle, Clock, MapPin, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { useOrders } from '@/hooks/useOrders';
+import { useAuth } from '@/hooks/useAuth';
 
 const OrderConfirmation = () => {
-  const orderNumber = '#FD' + Math.random().toString().slice(2, 8);
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { getLatestOrder, loading } = useOrders();
+  
+  const latestOrder = getLatestOrder();
+
+  useEffect(() => {
+    if (!user) {
+      navigate('/login');
+    }
+  }, [user, navigate]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-delivery-orange mx-auto"></div>
+          <p className="mt-4 text-gray-600">Chargement de votre commande...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!latestOrder) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-gray-600 mb-4">Aucune commande trouvée</p>
+          <Link to="/restaurants">
+            <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
+              Découvrir les restaurants
+            </Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const orderNumber = '#' + latestOrder.id.slice(-6).toUpperCase();
   
   return (
     <div className="min-h-screen bg-gray-50">
@@ -27,7 +67,11 @@ const OrderConfirmation = () => {
             <CardTitle className="flex items-center justify-between">
               <span>Commande {orderNumber}</span>
               <Badge className="bg-green-100 text-green-800">
-                Confirmée
+                {latestOrder.status === 'pending' ? 'En attente' : 
+                 latestOrder.status === 'confirmed' ? 'Confirmée' :
+                 latestOrder.status === 'preparing' ? 'En préparation' :
+                 latestOrder.status === 'ready' ? 'Prête' :
+                 latestOrder.status === 'delivered' ? 'Livrée' : 'Annulée'}
               </Badge>
             </CardTitle>
           </CardHeader>
@@ -40,21 +84,25 @@ const OrderConfirmation = () => {
               </div>
             </div>
             
-            <div className="flex items-center space-x-3">
-              <MapPin className="h-5 w-5 text-gray-400" />
-              <div>
-                <p className="font-medium">Adresse de livraison</p>
-                <p className="text-sm text-gray-600">123 Rue Example, Yaoundé</p>
+            {latestOrder.delivery_type === 'delivery' && latestOrder.delivery_address && (
+              <div className="flex items-center space-x-3">
+                <MapPin className="h-5 w-5 text-gray-400" />
+                <div>
+                  <p className="font-medium">Adresse de livraison</p>
+                  <p className="text-sm text-gray-600">{latestOrder.delivery_address}</p>
+                </div>
               </div>
-            </div>
+            )}
 
-            <div className="flex items-center space-x-3">
-              <Phone className="h-5 w-5 text-gray-400" />
-              <div>
-                <p className="font-medium">Numéro de contact</p>
-                <p className="text-sm text-gray-600">+237 6XX XXX XXX</p>
+            {latestOrder.restaurant?.phone && (
+              <div className="flex items-center space-x-3">
+                <Phone className="h-5 w-5 text-gray-400" />
+                <div>
+                  <p className="font-medium">Contact restaurant</p>
+                  <p className="text-sm text-gray-600">{latestOrder.restaurant.phone}</p>
+                </div>
               </div>
-            </div>
+            )}
           </CardContent>
         </Card>
 
@@ -64,22 +112,23 @@ const OrderConfirmation = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              <div className="flex justify-between">
-                <span>2x Pizza Margherita</span>
-                <span>12 900 FCFA</span>
-              </div>
-              <div className="flex justify-between">
-                <span>1x Spaghetti Carbonara</span>
-                <span>7 000 FCFA</span>
-              </div>
-              <div className="flex justify-between text-sm text-gray-600">
-                <span>Frais de livraison</span>
-                <span>1 250 FCFA</span>
-              </div>
+              {latestOrder.restaurant && (
+                <div className="font-medium text-lg mb-2">
+                  {latestOrder.restaurant.name}
+                </div>
+              )}
+              
+              {latestOrder.order_items?.map((item) => (
+                <div key={item.id} className="flex justify-between">
+                  <span>{item.quantity}x {item.menu_item?.name}</span>
+                  <span>{item.total_price} FCFA</span>
+                </div>
+              ))}
+              
               <div className="border-t pt-3">
                 <div className="flex justify-between font-bold text-lg">
                   <span>Total</span>
-                  <span className="text-delivery-orange">21 150 FCFA</span>
+                  <span className="text-delivery-orange">{latestOrder.total_amount} FCFA</span>
                 </div>
               </div>
             </div>
@@ -97,7 +146,7 @@ const OrderConfirmation = () => {
                 Retour à l'accueil
               </Button>
             </Link>
-            <Link to="/orders">
+            <Link to={`/order-tracking/${latestOrder.id}`}>
               <Button className="w-full sm:w-auto bg-delivery-orange hover:bg-delivery-orange-hover">
                 Suivre ma commande
               </Button>

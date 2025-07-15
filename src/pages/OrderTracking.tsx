@@ -1,47 +1,127 @@
 
 import React, { useState, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MapPin, Clock, Phone, CheckCircle, Truck, ChefHat, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
+
+interface OrderDetails {
+  id: string;
+  total_amount: number;
+  delivery_type: 'delivery' | 'pickup';
+  delivery_address?: string;
+  status: string;
+  created_at: string;
+  restaurant?: {
+    name: string;
+    phone?: string;
+  };
+  order_items?: {
+    id: string;
+    quantity: number;
+    unit_price: number;
+    total_price: number;
+    menu_item?: {
+      name: string;
+    };
+  }[];
+}
 
 const OrderTracking = () => {
   const { orderId } = useParams();
-  const [orderStatus, setOrderStatus] = useState('confirmed');
-  
-  // Simuler une commande
-  const orderData = {
-    id: orderId || 'CMD001',
-    restaurant: 'Pizza Palace',
-    items: '2x Pizza Margherita, 1x Coca Cola',
-    total: '15000 FCFA',
-    deliveryType: 'delivery',
-    address: '123 Rue de la Paix, Yaoundé',
-    phone: '+237 6XX XXX XXX',
-    estimatedTime: '25-35 minutes',
-    orderTime: '12:30'
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [order, setOrder] = useState<OrderDetails | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const fetchOrder = async () => {
+    if (!orderId || !user) return;
+
+    try {
+      setLoading(true);
+      console.log('Récupération de la commande:', orderId);
+
+      const { data, error } = await supabase
+        .from('orders')
+        .select(`
+          *,
+          restaurant:restaurants(name, phone),
+          order_items(
+            id,
+            quantity,
+            unit_price,
+            total_price,
+            menu_item:menu_items(name)
+          )
+        `)
+        .eq('id', orderId)
+        .eq('user_id', user.id)
+        .single();
+
+      if (error) {
+        console.error('Erreur lors de la récupération de la commande:', error);
+        navigate('/profile');
+        return;
+      }
+
+      console.log('Commande récupérée:', data);
+      setOrder(data);
+    } catch (error) {
+      console.error('Erreur:', error);
+      navigate('/profile');
+    } finally {
+      setLoading(false);
+    }
   };
 
+  useEffect(() => {
+    fetchOrder();
+  }, [orderId, user]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-delivery-orange mx-auto"></div>
+          <p className="mt-4 text-gray-600">Chargement de la commande...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!order) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-gray-600 mb-4">Commande introuvable</p>
+          <Link to="/profile">
+            <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
+              Retour au profil
+            </Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const statusSteps = [
-    { key: 'confirmed', label: 'Commande confirmée', icon: CheckCircle, time: '12:30' },
-    { key: 'preparing', label: 'En préparation', icon: ChefHat, time: '12:35' },
-    { key: 'ready', label: 'Prêt pour livraison', icon: Package, time: '13:00' },
-    { key: 'delivering', label: 'En cours de livraison', icon: Truck, time: '13:05' },
-    { key: 'delivered', label: 'Livrée', icon: CheckCircle, time: '13:25' }
+    { key: 'pending', label: 'Commande en attente', icon: CheckCircle },
+    { key: 'confirmed', label: 'Commande confirmée', icon: CheckCircle },
+    { key: 'preparing', label: 'En préparation', icon: ChefHat },
+    { key: 'ready', label: order.delivery_type === 'delivery' ? 'Prêt pour livraison' : 'Prêt à emporter', icon: Package },
+    ...(order.delivery_type === 'delivery' ? [
+      { key: 'delivering', label: 'En cours de livraison', icon: Truck },
+      { key: 'delivered', label: 'Livrée', icon: CheckCircle }
+    ] : [
+      { key: 'collected', label: 'Récupérée', icon: CheckCircle }
+    ])
   ];
-
-  const pickupSteps = [
-    { key: 'confirmed', label: 'Commande confirmée', icon: CheckCircle, time: '12:30' },
-    { key: 'preparing', label: 'En préparation', icon: ChefHat, time: '12:35' },
-    { key: 'ready', label: 'Prêt à emporter', icon: Package, time: '13:00' },
-    { key: 'collected', label: 'Récupérée', icon: CheckCircle, time: '13:15' }
-  ];
-
-  const currentSteps = orderData.deliveryType === 'delivery' ? statusSteps : pickupSteps;
 
   const getCurrentStepIndex = () => {
-    return currentSteps.findIndex(step => step.key === orderStatus);
+    return statusSteps.findIndex(step => step.key === order.status);
   };
 
   const getStepStatus = (index: number) => {
@@ -51,17 +131,7 @@ const OrderTracking = () => {
     return 'pending';
   };
 
-  // Simuler la progression de la commande
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const currentIndex = getCurrentStepIndex();
-      if (currentIndex < currentSteps.length - 1) {
-        setOrderStatus(currentSteps[currentIndex + 1].key);
-      }
-    }, 10000); // Changer de statut toutes les 10 secondes pour la démo
-
-    return () => clearInterval(timer);
-  }, [orderStatus]);
+  const orderNumber = '#' + order.id.slice(-6).toUpperCase();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -79,9 +149,9 @@ const OrderTracking = () => {
         <Card className="mb-6">
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
-              <span>Commande {orderData.id}</span>
+              <span>Commande {orderNumber}</span>
               <Badge className="bg-green-100 text-green-800">
-                {orderData.deliveryType === 'delivery' ? 'Livraison' : 'À emporter'}
+                {order.delivery_type === 'delivery' ? 'Livraison' : 'À emporter'}
               </Badge>
             </CardTitle>
           </CardHeader>
@@ -89,28 +159,38 @@ const OrderTracking = () => {
             <div className="flex items-center space-x-3">
               <Clock className="h-5 w-5 text-gray-400" />
               <div>
-                <p className="font-medium">Temps estimé</p>
-                <p className="text-sm text-gray-600">{orderData.estimatedTime}</p>
+                <p className="font-medium">Commandé le</p>
+                <p className="text-sm text-gray-600">
+                  {new Date(order.created_at).toLocaleDateString('fr-FR', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}
+                </p>
               </div>
             </div>
             
-            {orderData.deliveryType === 'delivery' && (
+            {order.delivery_type === 'delivery' && order.delivery_address && (
               <div className="flex items-center space-x-3">
                 <MapPin className="h-5 w-5 text-gray-400" />
                 <div>
                   <p className="font-medium">Adresse de livraison</p>
-                  <p className="text-sm text-gray-600">{orderData.address}</p>
+                  <p className="text-sm text-gray-600">{order.delivery_address}</p>
                 </div>
               </div>
             )}
 
-            <div className="flex items-center space-x-3">
-              <Phone className="h-5 w-5 text-gray-400" />
-              <div>
-                <p className="font-medium">Numéro de contact</p>
-                <p className="text-sm text-gray-600">{orderData.phone}</p>
+            {order.restaurant?.phone && (
+              <div className="flex items-center space-x-3">
+                <Phone className="h-5 w-5 text-gray-400" />
+                <div>
+                  <p className="font-medium">Contact restaurant</p>
+                  <p className="text-sm text-gray-600">{order.restaurant.phone}</p>
+                </div>
               </div>
-            </div>
+            )}
           </CardContent>
         </Card>
 
@@ -120,7 +200,7 @@ const OrderTracking = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {currentSteps.map((step, index) => {
+              {statusSteps.map((step, index) => {
                 const status = getStepStatus(index);
                 const StepIcon = step.icon;
                 
@@ -141,9 +221,6 @@ const OrderTracking = () => {
                       }`}>
                         {step.label}
                       </p>
-                      {status !== 'pending' && (
-                        <p className="text-sm text-gray-600">{step.time}</p>
-                      )}
                     </div>
                   </div>
                 );
@@ -158,16 +235,23 @@ const OrderTracking = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              <div className="flex justify-between">
-                <span className="font-medium">{orderData.restaurant}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>{orderData.items}</span>
-              </div>
+              {order.restaurant && (
+                <div className="font-medium text-lg mb-2">
+                  {order.restaurant.name}
+                </div>
+              )}
+              
+              {order.order_items?.map((item) => (
+                <div key={item.id} className="flex justify-between">
+                  <span>{item.quantity}x {item.menu_item?.name}</span>
+                  <span>{item.total_price} FCFA</span>
+                </div>
+              ))}
+              
               <div className="border-t pt-3">
                 <div className="flex justify-between font-bold text-lg">
                   <span>Total</span>
-                  <span className="text-delivery-orange">{orderData.total}</span>
+                  <span className="text-delivery-orange">{order.total_amount} FCFA</span>
                 </div>
               </div>
             </div>
