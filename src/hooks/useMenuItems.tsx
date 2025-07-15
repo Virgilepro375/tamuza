@@ -9,6 +9,12 @@ export const useMenuItems = (restaurantId: string) => {
   const [error, setError] = useState<string | null>(null);
 
   const fetchMenuItems = async () => {
+    if (!restaurantId) {
+      setLoading(false);
+      setError('ID restaurant manquant');
+      return;
+    }
+
     try {
       setLoading(true);
       setError(null);
@@ -19,10 +25,13 @@ export const useMenuItems = (restaurantId: string) => {
         .eq('restaurant_id', restaurantId)
         .order('created_at', { ascending: false });
 
-      if (fetchError) throw fetchError;
+      if (fetchError) {
+        console.error('Error fetching menu items:', fetchError);
+        throw fetchError;
+      }
 
       setMenuItems(data || []);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error fetching menu items:', err);
       setError(err.message || 'Erreur lors du chargement du menu');
     } finally {
@@ -34,7 +43,7 @@ export const useMenuItems = (restaurantId: string) => {
     try {
       const { data, error } = await supabase
         .from('menu_items')
-        .insert([{ ...item, restaurant_id: restaurantId }])
+        .insert([item])
         .select()
         .single();
 
@@ -42,7 +51,7 @@ export const useMenuItems = (restaurantId: string) => {
 
       setMenuItems(prev => [data, ...prev]);
       return data;
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error adding menu item:', err);
       throw err;
     }
@@ -64,7 +73,7 @@ export const useMenuItems = (restaurantId: string) => {
         item.id === id ? { ...item, ...data } : item
       ));
       return data;
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error updating menu item:', err);
       throw err;
     }
@@ -81,16 +90,14 @@ export const useMenuItems = (restaurantId: string) => {
       if (error) throw error;
 
       setMenuItems(prev => prev.filter(item => item.id !== id));
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error deleting menu item:', err);
       throw err;
     }
   };
 
   useEffect(() => {
-    if (restaurantId) {
-      fetchMenuItems();
-    }
+    fetchMenuItems();
   }, [restaurantId]);
 
   return {

@@ -36,29 +36,23 @@ const RestaurantDashboard = () => {
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (user && profile) {
-      if (id) {
-        // Accès direct avec un ID spécifique
-        fetchRestaurant(id);
-      } else if (profile.user_type === 'restaurant') {
-        // Redirection automatique pour les utilisateurs restaurant
-        fetchUserRestaurant();
-      } else {
-        navigate('/');
-      }
-    }
-  }, [user, profile, id]);
-
   const fetchRestaurant = async (restaurantId: string) => {
     try {
+      setLoading(true);
+      console.log('Fetching restaurant with ID:', restaurantId);
+      
       const { data, error } = await supabase
         .from('restaurants')
         .select('*')
         .eq('id', restaurantId)
         .single();
       
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching restaurant:', error);
+        throw error;
+      }
+      
+      console.log('Restaurant data:', data);
       
       // Vérifier que l'utilisateur est le propriétaire
       if (data.owner_id !== user?.id && profile?.user_type !== 'admin') {
@@ -68,7 +62,7 @@ const RestaurantDashboard = () => {
       }
       
       setRestaurant(data);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching restaurant:', error);
       toast.error('Restaurant introuvable');
       navigate('/');
@@ -79,6 +73,9 @@ const RestaurantDashboard = () => {
 
   const fetchUserRestaurant = async () => {
     try {
+      setLoading(true);
+      console.log('Fetching restaurant for user:', user?.id);
+      
       const { data, error } = await supabase
         .from('restaurants')
         .select('*')
@@ -86,6 +83,7 @@ const RestaurantDashboard = () => {
         .single();
       
       if (error) {
+        console.error('Error fetching user restaurant:', error);
         if (error.code === 'PGRST116') {
           // Aucun restaurant trouvé, rediriger vers la création
           navigate('/create-restaurant');
@@ -94,10 +92,11 @@ const RestaurantDashboard = () => {
         throw error;
       }
       
+      console.log('User restaurant data:', data);
       setRestaurant(data);
       // Mettre à jour l'URL avec l'ID du restaurant
       navigate(`/restaurant-dashboard/${data.id}`, { replace: true });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching user restaurant:', error);
       toast.error('Erreur lors du chargement du restaurant');
       navigate('/create-restaurant');
@@ -105,6 +104,23 @@ const RestaurantDashboard = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!user || !profile) {
+      console.log('User or profile not loaded yet');
+      return;
+    }
+
+    if (id) {
+      // Accès direct avec un ID spécifique
+      fetchRestaurant(id);
+    } else if (profile.user_type === 'restaurant') {
+      // Redirection automatique pour les utilisateurs restaurant
+      fetchUserRestaurant();
+    } else {
+      navigate('/');
+    }
+  }, [user, profile, id]);
 
   if (loading) {
     return (
