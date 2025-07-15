@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Edit, Trash2, Search, Upload } from 'lucide-react';
+import { Plus, Edit, Trash2, Search } from 'lucide-react';
 import { useMenuItems } from '@/hooks/useMenuItems';
 import { toast } from 'sonner';
 
@@ -51,13 +50,19 @@ export function RestaurantMenu() {
         return;
       }
 
+      if (!id) {
+        toast.error('ID du restaurant manquant');
+        return;
+      }
+
       await addMenuItem({
         name: newItem.name,
         description: newItem.description || null,
         price: parseFloat(newItem.price),
         category: newItem.category,
         image_url: newItem.image_url || null,
-        is_available: true
+        is_available: true,
+        restaurant_id: id
       });
 
       toast.success('Plat ajouté avec succès');
