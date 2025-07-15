@@ -6,7 +6,6 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Clock, Phone, CheckCircle, XCircle, MapPin, User } from 'lucide-react';
-import { useOrders } from '@/hooks/useOrders';
 import { useParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -94,7 +93,7 @@ export function RestaurantOrders() {
       }
 
       console.log('Commandes du restaurant récupérées:', data);
-      setOrders(data || []);
+      setOrders((data || []) as RestaurantOrder[]);
     } catch (error) {
       console.error('Erreur:', error);
       toast.error('Erreur lors du chargement des commandes');

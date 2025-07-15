@@ -63,7 +63,7 @@ export const useOrders = () => {
       }
 
       console.log('Commandes récupérées:', data);
-      setOrders(data || []);
+      setOrders((data || []) as Order[]);
     } catch (error) {
       console.error('Erreur:', error);
     } finally {
@@ -98,7 +98,7 @@ export const useOrders = () => {
       }
 
       console.log('Commandes du restaurant récupérées:', data);
-      setOrders(data || []);
+      setOrders((data || []) as Order[]);
     } catch (error) {
       console.error('Erreur:', error);
     } finally {

@@ -68,7 +68,7 @@ const OrderTracking = () => {
       }
 
       console.log('Commande récupérée:', data);
-      setOrder(data);
+      setOrder(data as OrderDetails);
     } catch (error) {
       console.error('Erreur:', error);
       navigate('/profile');
