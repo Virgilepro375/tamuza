@@ -24,7 +24,10 @@ export const useReviews = (restaurantId?: string) => {
   const [loading, setLoading] = useState(true);
 
   const fetchReviews = async () => {
-    if (!restaurantId) return;
+    if (!restaurantId) {
+      setLoading(false);
+      return;
+    }
     
     try {
       setLoading(true);

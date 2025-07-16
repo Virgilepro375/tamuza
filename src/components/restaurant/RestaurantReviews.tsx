@@ -2,222 +2,195 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Star, MessageCircle, ThumbsUp, Filter } from 'lucide-react';
-import { useParams } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
+import { Star, MessageSquare, Send, User } from 'lucide-react';
 import { useReviews } from '@/hooks/useReviews';
+import { useParams } from 'react-router-dom';
 
 export function RestaurantReviews() {
-  const { id } = useParams();
-  const { reviews, loading, submitResponse } = useReviews(id);
-  const [selectedReview, setSelectedReview] = useState<typeof reviews[0] | null>(null);
-  const [filterRating, setFilterRating] = useState('all');
-  const [responseText, setResponseText] = useState('');
+  const { id: restaurantId } = useParams();
+  const { reviews, loading, submitResponse } = useReviews(restaurantId);
+  const [responses, setResponses] = useState<Record<string, string>>({});
+  const [submittingResponse, setSubmittingResponse] = useState<string | null>(null);
+
+  const handleResponseChange = (reviewId: string, value: string) => {
+    setResponses(prev => ({ ...prev, [reviewId]: value }));
+  };
+
+  const handleSubmitResponse = async (reviewId: string) => {
+    const response = responses[reviewId];
+    if (!response?.trim()) return;
+
+    setSubmittingResponse(reviewId);
+    try {
+      await submitResponse(reviewId, response);
+      setResponses(prev => ({ ...prev, [reviewId]: '' }));
+    } catch (error) {
+      console.error('Erreur lors de l\'envoi de la réponse:', error);
+    } finally {
+      setSubmittingResponse(null);
+    }
+  };
+
+  const renderStars = (rating: number) => {
+    return Array.from({ length: 5 }, (_, i) => (
+      <Star
+        key={i}
+        className={`h-4 w-4 ${
+          i < rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'
+        }`}
+      />
+    ));
+  };
+
+  const getAverageRating = () => {
+    if (reviews.length === 0) return 0;
+    const total = reviews.reduce((sum, review) => sum + review.rating, 0);
+    return (total / reviews.length).toFixed(1);
+  };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-8">
+      <div className="flex items-center justify-center p-8">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-delivery-orange mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement des avis...</p>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-delivery-orange mx-auto"></div>
+          <p className="mt-2 text-gray-600">Chargement des avis...</p>
         </div>
       </div>
     );
   }
 
-  const filteredReviews = reviews.filter(review => 
-    filterRating === 'all' || review.rating.toString() === filterRating
-  );
-
-  const averageRating = reviews.length > 0 
-    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length 
-    : 0;
-
-  const ratingDistribution = [1, 2, 3, 4, 5].map(rating => ({
-    rating,
-    count: reviews.filter(review => review.rating === rating).length,
-    percentage: reviews.length > 0 
-      ? (reviews.filter(review => review.rating === rating).length / reviews.length) * 100 
-      : 0
-  }));
-
-  const handleSubmitResponse = async (reviewId: string) => {
-    if (!responseText.trim()) return;
-    
-    await submitResponse(reviewId, responseText);
-    setResponseText('');
-    setSelectedReview(null);
-  };
-
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold">Avis Clients</h2>
-          <p className="text-gray-600">Gérez la réputation de votre restaurant</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4" />
-          <select 
-            value={filterRating} 
-            onChange={(e) => setFilterRating(e.target.value)}
-            className="border rounded px-3 py-1"
-          >
-            <option value="all">Toutes les notes</option>
-            <option value="5">5 étoiles</option>
-            <option value="4">4 étoiles</option>
-            <option value="3">3 étoiles</option>
-            <option value="2">2 étoiles</option>
-            <option value="1">1 étoile</option>
-          </select>
-        </div>
+      {/* Header avec statistiques */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Note moyenne</CardTitle>
+            <Star className="h-4 w-4 text-yellow-400" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{getAverageRating()}/5</div>
+            <p className="text-xs text-muted-foreground">
+              Basé sur {reviews.length} avis
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total avis</CardTitle>
+            <MessageSquare className="h-4 w-4 text-blue-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{reviews.length}</div>
+            <p className="text-xs text-muted-foreground">
+              Avis clients
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Réponses</CardTitle>
+            <Send className="h-4 w-4 text-green-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {reviews.filter(r => r.restaurant_response).length}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Réponses données
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
-      {reviews.length === 0 ? (
-        <div className="text-center py-8">
-          <p className="text-gray-500">Aucun avis pour le moment</p>
-        </div>
-      ) : (
-        <>
-          {/* Rating Overview */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Note moyenne</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center gap-4">
-                  <div className="text-4xl font-bold">{averageRating.toFixed(1)}</div>
-                  <div>
-                    <div className="flex text-yellow-400 mb-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star 
-                          key={i} 
-                          className={`h-5 w-5 ${i < Math.floor(averageRating) ? 'fill-current' : ''}`} 
-                        />
-                      ))}
+      {/* Liste des avis */}
+      <div className="space-y-4">
+        <h3 className="text-lg font-semibold">Avis clients</h3>
+        
+        {reviews.length === 0 ? (
+          <Card>
+            <CardContent className="p-8 text-center">
+              <MessageSquare className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Aucun avis pour le moment</h3>
+              <p className="text-gray-600">
+                Les avis de vos clients apparaîtront ici une fois qu'ils auront évalué votre restaurant.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          reviews.map((review) => (
+            <Card key={review.id}>
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
+                      <User className="h-6 w-6 text-gray-600" />
                     </div>
-                    <p className="text-sm text-gray-600">{reviews.length} avis</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Répartition des notes</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  {ratingDistribution.reverse().map((item) => (
-                    <div key={item.rating} className="flex items-center gap-2">
-                      <span className="text-sm w-8">{item.rating}★</span>
-                      <div className="flex-1 bg-gray-200 rounded-full h-2">
-                        <div 
-                          className="bg-yellow-400 h-2 rounded-full" 
-                          style={{ width: `${item.percentage}%` }}
-                        />
-                      </div>
-                      <span className="text-sm w-8">{item.count}</span>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Reviews List */}
-          <div className="space-y-4">
-            {filteredReviews.map((review) => (
-              <Card key={review.id}>
-                <CardContent className="p-6">
-                  <div className="flex justify-between items-start mb-4">
                     <div>
-                      <h3 className="font-semibold">
-                        {review.profiles?.first_name || 'Client'} {review.profiles?.last_name || ''}
-                      </h3>
-                      <div className="flex items-center gap-2 mt-1">
-                        <div className="flex text-yellow-400">
-                          {[...Array(5)].map((_, i) => (
-                            <Star 
-                              key={i} 
-                              className={`h-4 w-4 ${i < review.rating ? 'fill-current' : ''}`} 
-                            />
-                          ))}
-                        </div>
-                        <span className="text-sm text-gray-600">
-                          {new Date(review.created_at).toLocaleDateString('fr-FR')}
-                        </span>
+                      <h4 className="font-medium">
+                        {review.profiles?.first_name && review.profiles?.last_name
+                          ? `${review.profiles.first_name} ${review.profiles.last_name}`
+                          : 'Client anonyme'}
+                      </h4>
+                      <p className="text-sm text-gray-600">
+                        {new Date(review.created_at).toLocaleDateString('fr-FR', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                  <Badge variant="secondary" className="flex items-center gap-1">
+                    {renderStars(review.rating)}
+                    <span className="ml-1">{review.rating}/5</span>
+                  </Badge>
+                </div>
+
+                {review.comment && (
+                  <div className="mb-4">
+                    <p className="text-gray-700">{review.comment}</p>
+                  </div>
+                )}
+
+                {/* Réponse du restaurant */}
+                {review.restaurant_response ? (
+                  <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mt-4">
+                    <div className="flex items-start">
+                      <div>
+                        <h5 className="font-medium text-blue-900">Réponse du restaurant</h5>
+                        <p className="text-blue-700 mt-1">{review.restaurant_response}</p>
                       </div>
                     </div>
-                    {!review.restaurant_response && (
-                      <Dialog>
-                        <DialogTrigger asChild>
-                          <Button size="sm" variant="outline">
-                            <MessageCircle className="h-4 w-4 mr-2" />
-                            Répondre
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>Répondre à l'avis</DialogTitle>
-                          </DialogHeader>
-                          <div className="space-y-4">
-                            <div className="p-4 bg-gray-50 rounded">
-                              <div className="flex text-yellow-400 mb-2">
-                                {[...Array(5)].map((_, i) => (
-                                  <Star 
-                                    key={i} 
-                                    className={`h-4 w-4 ${i < review.rating ? 'fill-current' : ''}`} 
-                                  />
-                                ))}
-                              </div>
-                              <p className="text-sm">{review.comment}</p>
-                              <p className="text-xs text-gray-600 mt-2">
-                                {review.profiles?.first_name || 'Client'} • {new Date(review.created_at).toLocaleDateString('fr-FR')}
-                              </p>
-                            </div>
-                            <div>
-                              <Textarea
-                                placeholder="Écrivez votre réponse..."
-                                value={responseText}
-                                onChange={(e) => setResponseText(e.target.value)}
-                                rows={4}
-                              />
-                            </div>
-                            <div className="flex justify-end gap-2">
-                              <Button variant="outline" onClick={() => setSelectedReview(null)}>
-                                Annuler
-                              </Button>
-                              <Button onClick={() => handleSubmitResponse(review.id)}>
-                                Envoyer
-                              </Button>
-                            </div>
-                          </div>
-                        </DialogContent>
-                      </Dialog>
-                    )}
                   </div>
-
-                  {review.comment && (
-                    <p className="text-gray-700 mb-4">{review.comment}</p>
-                  )}
-
-                  {review.restaurant_response && (
-                    <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400">
-                      <h4 className="font-semibold text-blue-800 mb-2">Réponse du restaurant :</h4>
-                      <p className="text-blue-700">{review.restaurant_response}</p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </>
-      )}
+                ) : (
+                  <div className="mt-4 space-y-3">
+                    <h5 className="font-medium">Répondre à cet avis</h5>
+                    <Textarea
+                      placeholder="Rédigez votre réponse..."
+                      value={responses[review.id] || ''}
+                      onChange={(e) => handleResponseChange(review.id, e.target.value)}
+                      rows={3}
+                    />
+                    <Button
+                      onClick={() => handleSubmitResponse(review.id)}
+                      disabled={!responses[review.id]?.trim() || submittingResponse === review.id}
+                      size="sm"
+                    >
+                      <Send className="h-4 w-4 mr-2" />
+                      {submittingResponse === review.id ? 'Envoi...' : 'Envoyer la réponse'}
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
     </div>
   );
 }
