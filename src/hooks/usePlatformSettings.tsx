@@ -15,21 +15,23 @@ export interface PlatformSettings {
   smsNotifications: boolean;
   maintenanceMode: boolean;
   autoAcceptOrders: boolean;
+  defaultLanguage: string;
 }
 
 export const usePlatformSettings = () => {
   const [settings, setSettings] = useState<PlatformSettings>({
-    siteName: '',
-    siteDescription: '',
-    adminEmail: '',
-    supportPhone: '',
-    deliveryFee: '',
-    minOrderAmount: '',
-    maxDeliveryDistance: '',
+    siteName: 'FoodDelivery',
+    siteDescription: 'Plataforma de entrega de comida',
+    adminEmail: 'support@fooddelivery.com',
+    supportPhone: '+225 0123456789',
+    deliveryFee: '1500',
+    minOrderAmount: '5000',
+    maxDeliveryDistance: '10',
     emailNotifications: false,
     smsNotifications: false,
     maintenanceMode: false,
     autoAcceptOrders: false,
+    defaultLanguage: 'es',
   });
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
@@ -44,27 +46,34 @@ export const usePlatformSettings = () => {
 
       const settingsMap: Record<string, any> = {};
       data?.forEach(item => {
-        settingsMap[item.setting_key] = item.setting_value;
+        try {
+          settingsMap[item.setting_key] = typeof item.setting_value === 'string' 
+            ? JSON.parse(item.setting_value) 
+            : item.setting_value;
+        } catch {
+          settingsMap[item.setting_key] = item.setting_value;
+        }
       });
 
       setSettings({
-        siteName: settingsMap.site_name || '',
-        siteDescription: settingsMap.site_description || '',
-        adminEmail: settingsMap.admin_email || '',
-        supportPhone: settingsMap.support_phone || '',
-        deliveryFee: settingsMap.delivery_fee || '',
-        minOrderAmount: settingsMap.min_order_amount || '',
-        maxDeliveryDistance: settingsMap.max_delivery_distance || '',
+        siteName: settingsMap.site_name || 'FoodDelivery',
+        siteDescription: settingsMap.site_description || 'Plataforma de entrega de comida',
+        adminEmail: settingsMap.admin_email || 'support@fooddelivery.com',
+        supportPhone: settingsMap.support_phone || '+225 0123456789',
+        deliveryFee: settingsMap.delivery_fee || '1500',
+        minOrderAmount: settingsMap.min_order_amount || '5000',
+        maxDeliveryDistance: settingsMap.max_delivery_distance || '10',
         emailNotifications: settingsMap.email_notifications || false,
         smsNotifications: settingsMap.sms_notifications || false,
         maintenanceMode: settingsMap.maintenance_mode || false,
         autoAcceptOrders: settingsMap.auto_accept_orders || false,
+        defaultLanguage: settingsMap.default_language || 'es',
       });
     } catch (error) {
-      console.error('Erreur lors du chargement des paramètres:', error);
+      console.error('Error al cargar la configuración:', error);
       toast({
-        title: "Erreur",
-        description: "Impossible de charger les paramètres",
+        title: "Error",
+        description: "No se pudo cargar la configuración",
         variant: "destructive",
       });
     } finally {
@@ -86,6 +95,7 @@ export const usePlatformSettings = () => {
         { setting_key: 'sms_notifications', setting_value: newSettings.smsNotifications },
         { setting_key: 'maintenance_mode', setting_value: newSettings.maintenanceMode },
         { setting_key: 'auto_accept_orders', setting_value: newSettings.autoAcceptOrders },
+        { setting_key: 'default_language', setting_value: JSON.stringify(newSettings.defaultLanguage) },
       ];
 
       for (const update of updates) {
@@ -101,14 +111,14 @@ export const usePlatformSettings = () => {
 
       setSettings(newSettings);
       toast({
-        title: "Succès",
-        description: "Paramètres sauvegardés avec succès",
+        title: "Éxito",
+        description: "Configuración guardada exitosamente",
       });
     } catch (error) {
-      console.error('Erreur lors de la sauvegarde des paramètres:', error);
+      console.error('Error al guardar la configuración:', error);
       toast({
-        title: "Erreur",
-        description: "Impossible de sauvegarder les paramètres",
+        title: "Error",
+        description: "No se pudo guardar la configuración",
         variant: "destructive",
       });
       throw error;

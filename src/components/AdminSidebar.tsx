@@ -13,29 +13,33 @@ import {
   HelpCircle,
   Calendar,
   Search,
-  Bell
+  Bell,
+  Languages
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useLanguage } from '@/hooks/useLanguage';
 
-const menuItems = [
-  { title: 'Tableau de bord', url: '/admin', icon: BarChart3 },
-  { title: 'Restaurants', url: '/admin/restaurants', icon: Utensils },
-  { title: 'Catégories', url: '/admin/categories', icon: Package },
-  { title: 'Publicités', url: '/admin/ads', icon: Megaphone },
-  { title: 'Clients', url: '/admin/clients', icon: Users },
-  { title: 'Livreurs', url: '/admin/delivery', icon: Truck },
-  { title: 'Commandes', url: '/admin/orders', icon: ShoppingCart },
-  { title: 'Support', url: '/admin/support', icon: HelpCircle },
-  { title: 'Planning', url: '/admin/planning', icon: Calendar },
-  { title: 'Paramètres', url: '/admin/settings', icon: Settings },
-];
-
-export function AdminSidebar() {
+const AdminSidebar = () => {
   const location = useLocation();
   const currentPath = location.pathname;
+  const { t, language, setLanguage } = useLanguage();
+
+  const menuItems = [
+    { title: t('admin.dashboard'), url: '/admin', icon: BarChart3 },
+    { title: t('admin.restaurants'), url: '/admin/restaurants', icon: Utensils },
+    { title: t('admin.categories'), url: '/admin/categories', icon: Package },
+    { title: t('admin.ads'), url: '/admin/ads', icon: Megaphone },
+    { title: t('admin.clients'), url: '/admin/clients', icon: Users },
+    { title: t('admin.delivery'), url: '/admin/delivery', icon: Truck },
+    { title: t('admin.orders'), url: '/admin/orders', icon: ShoppingCart },
+    { title: t('admin.support'), url: '/admin/support', icon: HelpCircle },
+    { title: t('admin.planning'), url: '/admin/planning', icon: Calendar },
+    { title: t('admin.settings'), url: '/admin/settings', icon: Settings },
+  ];
 
   const isActive = (path: string) => {
     if (path === '/admin') {
@@ -50,8 +54,25 @@ export function AdminSidebar() {
       <div className="p-6 border-b border-white/10">
         <h1 className="text-xl font-bold">FoodDelivery Admin</h1>
         <div className="flex items-center mt-4 text-sm text-gray-300">
-          <span>← Retour à l'accueil</span>
+          <span>← {t('nav.home')}</span>
         </div>
+      </div>
+
+      {/* Language Selector */}
+      <div className="p-4 border-b border-white/10">
+        <div className="flex items-center gap-2 mb-2">
+          <Languages className="h-4 w-4" />
+          <span className="text-sm font-medium">{t('settings.language')}</span>
+        </div>
+        <Select value={language} onValueChange={setLanguage}>
+          <SelectTrigger className="bg-white/10 border-white/20 text-white">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="es">Español</SelectItem>
+            <SelectItem value="fr">Français</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Search */}
@@ -59,7 +80,7 @@ export function AdminSidebar() {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
           <Input
-            placeholder="Rechercher..."
+            placeholder="Buscar..."
             className="pl-10 bg-white/10 border-white/20 text-white placeholder-gray-400 focus:bg-white/20"
           />
         </div>
@@ -81,7 +102,7 @@ export function AdminSidebar() {
               >
                 <item.icon className="mr-3 h-4 w-4" />
                 {item.title}
-                {item.title === 'Commandes' && (
+                {item.title === t('admin.orders') && (
                   <Badge className="ml-auto bg-red-500 text-white text-xs">3</Badge>
                 )}
               </NavLink>
@@ -107,4 +128,6 @@ export function AdminSidebar() {
       </div>
     </div>
   );
-}
+};
+
+export { AdminSidebar };

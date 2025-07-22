@@ -4,12 +4,15 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Package, Users, Utensils, TrendingUp } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useLanguage } from '@/hooks/useLanguage';
 
 interface AdminStatsProps {
   className?: string;
 }
 
 export function AdminStats({ className }: AdminStatsProps) {
+  const { t } = useLanguage();
+  
   const { data: stats, isLoading } = useQuery({
     queryKey: ['admin-stats'],
     queryFn: async () => {
@@ -38,33 +41,33 @@ export function AdminStats({ className }: AdminStatsProps) {
 
   const statsData = [
     {
-      title: 'Commandes totales',
+      title: t('stats.totalOrders'),
       value: isLoading ? '...' : stats?.totalOrders?.toString() || '0',
-      subtitle: 'Total des commandes',
+      subtitle: 'Total de pedidos',
       icon: Package,
       color: 'text-blue-600',
       bgColor: 'bg-blue-100'
     },
     {
-      title: 'Nouveaux clients',
+      title: t('stats.newClients'),
       value: isLoading ? '...' : stats?.newClients?.toString() || '0',
-      subtitle: 'Clients inscrits',
+      subtitle: 'Clientes registrados',
       icon: Users,
       color: 'text-green-600',
       bgColor: 'bg-green-100'
     },
     {
-      title: 'Restaurants actifs',
+      title: t('stats.activeRestaurants'),
       value: isLoading ? '...' : stats?.activeRestaurants?.toString() || '0',
-      subtitle: 'En activité',
+      subtitle: 'En actividad',
       icon: Utensils,
       color: 'text-yellow-600',
       bgColor: 'bg-yellow-100'
     },
     {
-      title: "Chiffre d'affaires",
+      title: t('stats.revenue'),
       value: isLoading ? '...' : `${stats?.totalRevenue?.toLocaleString() || '0'} FCFA`,
-      subtitle: 'Total des ventes',
+      subtitle: 'Total de ventas',
       icon: TrendingUp,
       color: 'text-purple-600',
       bgColor: 'bg-purple-100'

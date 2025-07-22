@@ -13,144 +13,153 @@ import { Separator } from '@/components/ui/separator';
 import { 
   Settings,
   Globe,
-  CreditCard,
   Bell,
   Shield,
-  Mail,
-  Phone,
-  MessageSquare,
   Truck,
-  Clock,
-  DollarSign,
   Save,
-  RefreshCw
+  Languages
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { usePlatformSettings } from '@/hooks/usePlatformSettings';
+import { useLanguage } from '@/hooks/useLanguage';
 
 const AdminSettings = () => {
   const { settings, isLoading, updateSettings } = usePlatformSettings();
+  const { t, language, setLanguage } = useLanguage();
   const [saving, setSaving] = useState(false);
+  const [formData, setFormData] = useState(settings);
 
-  const handleSave = async (key: string, value: any) => {
+  React.useEffect(() => {
+    setFormData(settings);
+  }, [settings]);
+
+  const handleSave = async () => {
     setSaving(true);
     try {
-      const newSettings = { ...settings, [key]: value };
-      await updateSettings(newSettings);
-      toast.success('Paramètre mis à jour avec succès');
+      await updateSettings(formData);
+      toast.success(t('message.saved'));
     } catch (error) {
-      toast.error('Erreur lors de la mise à jour');
+      toast.error(t('message.error'));
     } finally {
       setSaving(false);
     }
   };
 
+  const handleInputChange = (key: string, value: any) => {
+    setFormData(prev => ({ ...prev, [key]: value }));
+  };
+
   const settingsGroups = [
     {
-      title: 'Paramètres généraux',
+      title: t('settings.general'),
       icon: Globe,
       settings: [
         {
           key: 'siteName',
-          label: 'Nom de la plateforme',
+          label: t('settings.siteName'),
           type: 'text',
-          defaultValue: 'FoodDelivery',
-          description: 'Le nom affiché sur la plateforme'
+          description: 'El nombre mostrado en la plataforma'
         },
         {
           key: 'siteDescription',
-          label: 'Description',
+          label: t('settings.siteDescription'),
           type: 'textarea',
-          defaultValue: 'Plateforme de livraison de nourriture',
-          description: 'Description courte de la plateforme'
+          description: 'Descripción corta de la plataforma'
         },
         {
           key: 'adminEmail',
-          label: 'Email de support',
+          label: t('settings.adminEmail'),
           type: 'email',
-          defaultValue: 'support@fooddelivery.com',
-          description: 'Email pour le support client'
+          description: 'Email para soporte al cliente'
         },
         {
           key: 'supportPhone',
-          label: 'Téléphone de support',
+          label: t('settings.supportPhone'),
           type: 'tel',
-          defaultValue: '+225 0123456789',
-          description: 'Numéro pour le support client'
+          description: 'Número para soporte al cliente'
         }
       ]
     },
     {
-      title: 'Livraison',
+      title: t('settings.delivery'),
       icon: Truck,
       settings: [
         {
           key: 'deliveryFee',
-          label: 'Frais de livraison par défaut',
+          label: t('settings.deliveryFee'),
           type: 'text',
-          defaultValue: '2500',
-          description: 'Frais de livraison en FCFA'
+          description: 'Tarifa de entrega en FCFA'
         },
         {
           key: 'minOrderAmount',
-          label: 'Montant minimum de commande',
+          label: t('settings.minOrder'),
           type: 'text',
-          defaultValue: '15000',
-          description: 'Montant minimum en FCFA'
+          description: 'Monto mínimo en FCFA'
         },
         {
           key: 'maxDeliveryDistance',
-          label: 'Distance maximale de livraison',
+          label: t('settings.maxDistance'),
           type: 'text',
-          defaultValue: '10',
-          description: 'Distance en kilomètres'
+          description: 'Distancia en kilómetros'
         }
       ]
     },
     {
-      title: 'Notifications',
+      title: t('settings.notifications'),
       icon: Bell,
       settings: [
         {
           key: 'emailNotifications',
-          label: 'Notifications Email',
+          label: t('settings.emailNotifications'),
           type: 'boolean',
-          defaultValue: false,
-          description: 'Activer les notifications par email'
+          description: 'Activar notificaciones por email'
         },
         {
           key: 'smsNotifications',
-          label: 'Notifications SMS',
+          label: t('settings.smsNotifications'),
           type: 'boolean',
-          defaultValue: false,
-          description: 'Activer les notifications SMS'
+          description: 'Activar notificaciones SMS'
         }
       ]
     },
     {
-      title: 'Maintenance',
+      title: t('settings.maintenance'),
       icon: Settings,
       settings: [
         {
           key: 'maintenanceMode',
-          label: 'Mode maintenance',
+          label: t('settings.maintenanceMode'),
           type: 'boolean',
-          defaultValue: false,
-          description: 'Activer le mode maintenance'
+          description: 'Activar modo mantenimiento'
         },
         {
           key: 'autoAcceptOrders',
-          label: 'Acceptation automatique des commandes',
+          label: t('settings.autoAcceptOrders'),
           type: 'boolean',
-          defaultValue: false,
-          description: 'Accepter automatiquement les nouvelles commandes'
+          description: 'Aceptar automáticamente nuevos pedidos'
+        }
+      ]
+    },
+    {
+      title: t('settings.language'),
+      icon: Languages,
+      settings: [
+        {
+          key: 'defaultLanguage',
+          label: t('settings.defaultLanguage'),
+          type: 'select',
+          description: 'Idioma por defecto de la plataforma',
+          options: [
+            { value: 'es', label: 'Español' },
+            { value: 'fr', label: 'Français' }
+          ]
         }
       ]
     }
   ];
 
   const renderSettingInput = (setting: any) => {
-    const currentValue = (settings as any)?.[setting.key] || setting.defaultValue;
+    const currentValue = formData[setting.key];
 
     switch (setting.type) {
       case 'boolean':
@@ -158,23 +167,41 @@ const AdminSettings = () => {
           <div className="flex items-center space-x-2">
             <Switch
               checked={currentValue}
-              onCheckedChange={(value) => handleSave(setting.key, value)}
+              onCheckedChange={(value) => handleInputChange(setting.key, value)}
               disabled={saving}
             />
-            <Label>{currentValue ? 'Activé' : 'Désactivé'}</Label>
+            <Label>{currentValue ? 'Activado' : 'Desactivado'}</Label>
           </div>
         );
 
       case 'textarea':
         return (
-          <div className="space-y-2">
-            <Textarea
-              value={currentValue}
-              onBlur={(e) => handleSave(setting.key, e.target.value)}
-              disabled={saving}
-              rows={3}
-            />
-          </div>
+          <Textarea
+            value={currentValue}
+            onChange={(e) => handleInputChange(setting.key, e.target.value)}
+            disabled={saving}
+            rows={3}
+          />
+        );
+
+      case 'select':
+        return (
+          <Select
+            value={currentValue}
+            onValueChange={(value) => handleInputChange(setting.key, value)}
+            disabled={saving}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {setting.options?.map((option: any) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         );
 
       default:
@@ -182,12 +209,7 @@ const AdminSettings = () => {
           <Input
             type={setting.type}
             value={currentValue}
-            onBlur={(e) => {
-              const value = setting.type === 'number' 
-                ? parseFloat(e.target.value) || setting.defaultValue
-                : e.target.value;
-              handleSave(setting.key, value);
-            }}
+            onChange={(e) => handleInputChange(setting.key, e.target.value)}
             disabled={saving}
           />
         );
@@ -203,13 +225,27 @@ const AdminSettings = () => {
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Paramètres de la plateforme</h1>
-              <p className="text-gray-600">Configurez les paramètres généraux de votre plateforme</p>
+              <h1 className="text-3xl font-bold text-gray-900">Configuración de la plataforma</h1>
+              <p className="text-gray-600">Configure los parámetros generales de su plataforma</p>
             </div>
-            <Badge variant="outline" className="text-green-600 border-green-600">
-              <Settings className="h-4 w-4 mr-1" />
-              Opérationnel
-            </Badge>
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <Label>Idioma:</Label>
+                <Select value={language} onValueChange={setLanguage}>
+                  <SelectTrigger className="w-32">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="es">Español</SelectItem>
+                    <SelectItem value="fr">Français</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <Badge variant="outline" className="text-green-600 border-green-600">
+                <Settings className="h-4 w-4 mr-1" />
+                Operacional
+              </Badge>
+            </div>
           </div>
 
           {isLoading ? (
@@ -257,27 +293,39 @@ const AdminSettings = () => {
                 </Card>
               ))}
 
+              {/* Save Button */}
+              <div className="flex justify-end">
+                <Button
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="bg-delivery-orange hover:bg-delivery-orange-hover"
+                >
+                  <Save className="h-4 w-4 mr-2" />
+                  {saving ? 'Guardando...' : t('button.save')}
+                </Button>
+              </div>
+
               {/* System Status */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center">
                     <Shield className="h-5 w-5 mr-2 text-green-600" />
-                    État du système
+                    Estado del sistema
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="text-center p-4 bg-green-50 rounded-lg">
                       <div className="text-2xl font-bold text-green-600">99.9%</div>
-                      <div className="text-sm text-gray-600">Disponibilité</div>
+                      <div className="text-sm text-gray-600">Disponibilidad</div>
                     </div>
                     <div className="text-center p-4 bg-blue-50 rounded-lg">
                       <div className="text-2xl font-bold text-blue-600">150ms</div>
-                      <div className="text-sm text-gray-600">Temps de réponse</div>
+                      <div className="text-sm text-gray-600">Tiempo de respuesta</div>
                     </div>
                     <div className="text-center p-4 bg-purple-50 rounded-lg">
                       <div className="text-2xl font-bold text-purple-600">24/7</div>
-                      <div className="text-sm text-gray-600">Support actif</div>
+                      <div className="text-sm text-gray-600">Soporte activo</div>
                     </div>
                   </div>
                 </CardContent>
