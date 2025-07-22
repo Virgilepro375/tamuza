@@ -1,5 +1,4 @@
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AdminSidebar } from '@/components/AdminSidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 import {
   Truck,
   Plus,
@@ -23,18 +23,24 @@ import {
 } from 'lucide-react';
 
 interface Deliverer {
-  id: number;
+  id: string;
   name: string;
   phone: string;
+  whatsapp_number: string;
   zone: string;
   rating: number;
-  deliveries: number;
+  deliveries_count: number;
   status: 'online' | 'busy' | 'offline';
   vehicle: string;
+  is_available: boolean;
+  user_id?: string;
+  created_at: string;
+  updated_at: string;
 }
 
 const AdminDelivery = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [loading, setLoading] = useState(true);
   const [isAddingDeliverer, setIsAddingDeliverer] = useState(false);
   const [isEditingDeliverer, setIsEditingDeliverer] = useState(false);
   const [isViewingDeliverer, setIsViewingDeliverer] = useState(false);
@@ -42,43 +48,41 @@ const AdminDelivery = () => {
   const [delivererForm, setDelivererForm] = useState({
     name: '',
     phone: '',
+    whatsapp_number: '',
     zone: '',
     vehicle: ''
   });
   const { toast } = useToast();
 
-  const [deliverers, setDeliverers] = useState<Deliverer[]>([
-    { 
-      id: 1, 
-      name: 'Ahmed Kone', 
-      phone: '+225 07 12 34 56 78',
-      zone: 'Cocody',
-      rating: 4.8,
-      deliveries: 145,
-      status: 'online',
-      vehicle: 'Moto'
-    },
-    { 
-      id: 2, 
-      name: 'Fatou Traore', 
-      phone: '+225 05 98 76 54 32',
-      zone: 'Plateau',
-      rating: 4.9,
-      deliveries: 203,
-      status: 'busy',
-      vehicle: 'Voiture'
-    },
-    { 
-      id: 3, 
-      name: 'Koffi Asante', 
-      phone: '+225 01 11 22 33 44',
-      zone: 'Marcory',
-      rating: 4.5,
-      deliveries: 87,
-      status: 'offline',
-      vehicle: 'Moto'
-    },
-  ]);
+  const [deliverers, setDeliverers] = useState<Deliverer[]>([]);
+
+  useEffect(() => {
+    fetchDeliverers();
+  }, []);
+
+  const fetchDeliverers = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('deliverers')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      console.log('Livreurs récupérés:', data);
+      setDeliverers(data || []);
+    } catch (error) {
+      console.error('Erreur lors de la récupération des livreurs:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible de charger les livreurs",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const filteredDeliverers = deliverers.filter(deliverer =>
     deliverer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -103,71 +107,111 @@ const AdminDelivery = () => {
     }
   };
 
-  const handleAddDeliverer = () => {
-    if (!delivererForm.name.trim() || !delivererForm.phone.trim()) {
+  const handleAddDeliverer = async () => {
+    if (!delivererForm.name.trim() || !delivererForm.phone.trim() || !delivererForm.whatsapp_number.trim()) {
       toast({
         title: "Erreur",
-        description: "Le nom et le téléphone sont requis",
+        description: "Le nom, téléphone et WhatsApp sont requis",
         variant: "destructive",
       });
       return;
     }
 
-    const newDeliverer: Deliverer = {
-      id: deliverers.length + 1,
-      name: delivererForm.name,
-      phone: delivererForm.phone,
-      zone: delivererForm.zone,
-      vehicle: delivererForm.vehicle,
-      rating: 5.0,
-      deliveries: 0,
-      status: 'offline'
-    };
+    try {
+      const { error } = await supabase
+        .from('deliverers')
+        .insert([{
+          name: delivererForm.name,
+          phone: delivererForm.phone,
+          whatsapp_number: delivererForm.whatsapp_number,
+          zone: delivererForm.zone,
+          vehicle: delivererForm.vehicle,
+          rating: 5.0,
+          deliveries_count: 0,
+          status: 'offline',
+          is_available: true
+        }]);
 
-    setDeliverers([...deliverers, newDeliverer]);
-    resetForm();
-    setIsAddingDeliverer(false);
-    
-    toast({
-      title: "Succès",
-      description: "Livreur ajouté avec succès",
-    });
+      if (error) throw error;
+
+      await fetchDeliverers();
+      resetForm();
+      setIsAddingDeliverer(false);
+      
+      toast({
+        title: "Succès",
+        description: "Livreur ajouté avec succès",
+      });
+    } catch (error) {
+      console.error('Erreur lors de l\'ajout du livreur:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible d'ajouter le livreur",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleEditDeliverer = () => {
+  const handleEditDeliverer = async () => {
     if (!selectedDeliverer || !delivererForm.name.trim()) return;
 
-    const updatedDeliverers = deliverers.map(deliverer =>
-      deliverer.id === selectedDeliverer.id
-        ? {
-            ...deliverer,
-            name: delivererForm.name,
-            phone: delivererForm.phone,
-            zone: delivererForm.zone,
-            vehicle: delivererForm.vehicle
-          }
-        : deliverer
-    );
+    try {
+      const { error } = await supabase
+        .from('deliverers')
+        .update({
+          name: delivererForm.name,
+          phone: delivererForm.phone,
+          whatsapp_number: delivererForm.whatsapp_number,
+          zone: delivererForm.zone,
+          vehicle: delivererForm.vehicle,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', selectedDeliverer.id);
 
-    setDeliverers(updatedDeliverers);
-    resetForm();
-    setIsEditingDeliverer(false);
-    setSelectedDeliverer(null);
-    
-    toast({
-      title: "Succès",
-      description: "Livreur modifié avec succès",
-    });
+      if (error) throw error;
+
+      await fetchDeliverers();
+      resetForm();
+      setIsEditingDeliverer(false);
+      setSelectedDeliverer(null);
+      
+      toast({
+        title: "Succès",
+        description: "Livreur modifié avec succès",
+      });
+    } catch (error) {
+      console.error('Erreur lors de la modification du livreur:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible de modifier le livreur",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleDeleteDeliverer = (delivererId: number) => {
-    const updatedDeliverers = deliverers.filter(deliverer => deliverer.id !== delivererId);
-    setDeliverers(updatedDeliverers);
-    
-    toast({
-      title: "Succès",
-      description: "Livreur supprimé avec succès",
-    });
+  const handleDeleteDeliverer = async (delivererId: string) => {
+    try {
+      const { error } = await supabase
+        .from('deliverers')
+        .delete()
+        .eq('id', delivererId);
+
+      if (error) throw error;
+
+      await fetchDeliverers();
+      
+      toast({
+        title: "Succès",
+        description: "Livreur supprimé avec succès",
+      });
+    } catch (error) {
+      console.error('Erreur lors de la suppression du livreur:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible de supprimer le livreur",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleViewDeliverer = (deliverer: Deliverer) => {
@@ -180,6 +224,7 @@ const AdminDelivery = () => {
     setDelivererForm({
       name: deliverer.name,
       phone: deliverer.phone,
+      whatsapp_number: deliverer.whatsapp_number,
       zone: deliverer.zone,
       vehicle: deliverer.vehicle
     });
@@ -190,11 +235,23 @@ const AdminDelivery = () => {
     setDelivererForm({
       name: '',
       phone: '',
+      whatsapp_number: '',
       zone: '',
       vehicle: ''
     });
     setSelectedDeliverer(null);
   };
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen bg-gray-50">
+        <AdminSidebar />
+        <div className="flex-1 flex items-center justify-center">
+          <p>Chargement des livreurs...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -236,6 +293,15 @@ const AdminDelivery = () => {
                         placeholder="Ex: +225 07 12 34 56 78"
                         value={delivererForm.phone}
                         onChange={(e) => setDelivererForm(prev => ({ ...prev, phone: e.target.value }))}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="delivererWhatsApp">WhatsApp</Label>
+                      <Input 
+                        id="delivererWhatsApp" 
+                        placeholder="Ex: +225 07 12 34 56 78"
+                        value={delivererForm.whatsapp_number}
+                        onChange={(e) => setDelivererForm(prev => ({ ...prev, whatsapp_number: e.target.value }))}
                       />
                     </div>
                     <div>
@@ -326,7 +392,7 @@ const AdminDelivery = () => {
                         </div>
                         <div className="flex items-center text-xs text-gray-500 mt-1">
                           <Star className="h-3 w-3 mr-1 text-yellow-500" />
-                          {deliverer.rating} • {deliverer.deliveries} livraisons • {deliverer.vehicle}
+                          {deliverer.rating} • {deliverer.deliveries_count} livraisons • {deliverer.vehicle}
                         </div>
                       </div>
                     </div>
@@ -421,7 +487,7 @@ const AdminDelivery = () => {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">Livraisons</label>
-                  <p className="font-semibold">{selectedDeliverer.deliveries} livraisons</p>
+                  <p className="font-semibold">{selectedDeliverer.deliveries_count} livraisons</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">Statut</label>
@@ -468,6 +534,15 @@ const AdminDelivery = () => {
                 placeholder="Ex: +225 07 12 34 56 78"
                 value={delivererForm.phone}
                 onChange={(e) => setDelivererForm(prev => ({ ...prev, phone: e.target.value }))}
+              />
+            </div>
+            <div>
+              <Label htmlFor="editDelivererWhatsApp">WhatsApp</Label>
+              <Input 
+                id="editDelivererWhatsApp" 
+                placeholder="Ex: +225 07 12 34 56 78"
+                value={delivererForm.whatsapp_number}
+                onChange={(e) => setDelivererForm(prev => ({ ...prev, whatsapp_number: e.target.value }))}
               />
             </div>
             <div>

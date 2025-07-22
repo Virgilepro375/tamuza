@@ -80,6 +80,111 @@ export type Database = {
         }
         Relationships: []
       }
+      deliverers: {
+        Row: {
+          created_at: string | null
+          deliveries_count: number | null
+          id: string
+          is_available: boolean | null
+          name: string
+          phone: string
+          rating: number | null
+          status: string | null
+          updated_at: string | null
+          user_id: string | null
+          vehicle: string
+          whatsapp_number: string
+          zone: string
+        }
+        Insert: {
+          created_at?: string | null
+          deliveries_count?: number | null
+          id?: string
+          is_available?: boolean | null
+          name: string
+          phone: string
+          rating?: number | null
+          status?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          vehicle?: string
+          whatsapp_number: string
+          zone: string
+        }
+        Update: {
+          created_at?: string | null
+          deliveries_count?: number | null
+          id?: string
+          is_available?: boolean | null
+          name?: string
+          phone?: string
+          rating?: number | null
+          status?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          vehicle?: string
+          whatsapp_number?: string
+          zone?: string
+        }
+        Relationships: []
+      }
+      delivery_assignments: {
+        Row: {
+          accepted_at: string | null
+          assigned_at: string | null
+          completed_at: string | null
+          created_at: string | null
+          deliverer_id: string | null
+          id: string
+          notes: string | null
+          order_id: string | null
+          rejected_at: string | null
+          status: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          assigned_at?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          deliverer_id?: string | null
+          id?: string
+          notes?: string | null
+          order_id?: string | null
+          rejected_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          assigned_at?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          deliverer_id?: string | null
+          id?: string
+          notes?: string | null
+          order_id?: string | null
+          rejected_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_assignments_deliverer_id_fkey"
+            columns: ["deliverer_id"]
+            isOneToOne: false
+            referencedRelation: "deliverers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_assignments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       menu_items: {
         Row: {
           category: string | null
@@ -168,9 +273,13 @@ export type Database = {
       }
       orders: {
         Row: {
+          actual_delivery_time: string | null
           created_at: string | null
+          deliverer_id: string | null
           delivery_address: string | null
+          delivery_status: string | null
           delivery_type: string | null
+          estimated_delivery_time: string | null
           id: string
           notes: string | null
           restaurant_id: string | null
@@ -180,9 +289,13 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          actual_delivery_time?: string | null
           created_at?: string | null
+          deliverer_id?: string | null
           delivery_address?: string | null
+          delivery_status?: string | null
           delivery_type?: string | null
+          estimated_delivery_time?: string | null
           id?: string
           notes?: string | null
           restaurant_id?: string | null
@@ -192,9 +305,13 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          actual_delivery_time?: string | null
           created_at?: string | null
+          deliverer_id?: string | null
           delivery_address?: string | null
+          delivery_status?: string | null
           delivery_type?: string | null
+          estimated_delivery_time?: string | null
           id?: string
           notes?: string | null
           restaurant_id?: string | null
@@ -204,6 +321,13 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "orders_deliverer_id_fkey"
+            columns: ["deliverer_id"]
+            isOneToOne: false
+            referencedRelation: "deliverers"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "orders_restaurant_id_fkey"
             columns: ["restaurant_id"]
@@ -254,6 +378,7 @@ export type Database = {
           updated_at: string | null
           user_type: string | null
           username: string | null
+          whatsapp_number: string | null
         }
         Insert: {
           created_at?: string | null
@@ -264,6 +389,7 @@ export type Database = {
           updated_at?: string | null
           user_type?: string | null
           username?: string | null
+          whatsapp_number?: string | null
         }
         Update: {
           created_at?: string | null
@@ -274,6 +400,7 @@ export type Database = {
           updated_at?: string | null
           user_type?: string | null
           username?: string | null
+          whatsapp_number?: string | null
         }
         Relationships: []
       }
@@ -294,6 +421,7 @@ export type Database = {
           owner_id: string | null
           phone: string | null
           updated_at: string | null
+          whatsapp_number: string | null
         }
         Insert: {
           address: string
@@ -311,6 +439,7 @@ export type Database = {
           owner_id?: string | null
           phone?: string | null
           updated_at?: string | null
+          whatsapp_number?: string | null
         }
         Update: {
           address?: string
@@ -328,6 +457,7 @@ export type Database = {
           owner_id?: string | null
           phone?: string | null
           updated_at?: string | null
+          whatsapp_number?: string | null
         }
         Relationships: [
           {
@@ -479,6 +609,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assign_deliverer_to_order: {
+        Args: { order_id_param: string; delivery_zone?: string }
+        Returns: string
+      }
       create_restaurant_user: {
         Args: {
           p_username: string
