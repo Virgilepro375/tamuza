@@ -29,13 +29,14 @@ import { toast } from 'sonner';
 import { usePlatformSettings } from '@/hooks/usePlatformSettings';
 
 const AdminSettings = () => {
-  const { settings, loading, updateSetting } = usePlatformSettings();
+  const { settings, isLoading, updateSettings } = usePlatformSettings();
   const [saving, setSaving] = useState(false);
 
   const handleSave = async (key: string, value: any) => {
     setSaving(true);
     try {
-      await updateSetting(key, value);
+      const newSettings = { ...settings, [key]: value };
+      await updateSettings(newSettings);
       toast.success('Paramètre mis à jour avec succès');
     } catch (error) {
       toast.error('Erreur lors de la mise à jour');
@@ -50,28 +51,28 @@ const AdminSettings = () => {
       icon: Globe,
       settings: [
         {
-          key: 'platform_name',
+          key: 'siteName',
           label: 'Nom de la plateforme',
           type: 'text',
           defaultValue: 'FoodDelivery',
           description: 'Le nom affiché sur la plateforme'
         },
         {
-          key: 'platform_description',
+          key: 'siteDescription',
           label: 'Description',
           type: 'textarea',
           defaultValue: 'Plateforme de livraison de nourriture',
           description: 'Description courte de la plateforme'
         },
         {
-          key: 'support_email',
+          key: 'adminEmail',
           label: 'Email de support',
           type: 'email',
           defaultValue: 'support@fooddelivery.com',
           description: 'Email pour le support client'
         },
         {
-          key: 'support_phone',
+          key: 'supportPhone',
           label: 'Téléphone de support',
           type: 'tel',
           defaultValue: '+225 0123456789',
@@ -84,32 +85,25 @@ const AdminSettings = () => {
       icon: Truck,
       settings: [
         {
-          key: 'default_delivery_fee',
+          key: 'deliveryFee',
           label: 'Frais de livraison par défaut',
-          type: 'number',
-          defaultValue: 2.50,
+          type: 'text',
+          defaultValue: '2500',
           description: 'Frais de livraison en FCFA'
         },
         {
-          key: 'minimum_order_amount',
+          key: 'minOrderAmount',
           label: 'Montant minimum de commande',
-          type: 'number',
-          defaultValue: 15.00,
+          type: 'text',
+          defaultValue: '15000',
           description: 'Montant minimum en FCFA'
         },
         {
-          key: 'default_delivery_time',
-          label: 'Temps de livraison estimé',
-          type: 'number',
-          defaultValue: 30,
-          description: 'Temps en minutes'
-        },
-        {
-          key: 'delivery_zones',
-          label: 'Zones de livraison',
-          type: 'textarea',
-          defaultValue: 'Cocody, Plateau, Marcory, Treichville',
-          description: 'Zones séparées par des virgules'
+          key: 'maxDeliveryDistance',
+          label: 'Distance maximale de livraison',
+          type: 'text',
+          defaultValue: '10',
+          description: 'Distance en kilomètres'
         }
       ]
     },
@@ -118,21 +112,14 @@ const AdminSettings = () => {
       icon: Bell,
       settings: [
         {
-          key: 'whatsapp_notifications',
-          label: 'Notifications WhatsApp',
-          type: 'boolean',
-          defaultValue: true,
-          description: 'Activer les notifications WhatsApp'
-        },
-        {
-          key: 'email_notifications',
+          key: 'emailNotifications',
           label: 'Notifications Email',
           type: 'boolean',
           defaultValue: false,
           description: 'Activer les notifications par email'
         },
         {
-          key: 'sms_notifications',
+          key: 'smsNotifications',
           label: 'Notifications SMS',
           type: 'boolean',
           defaultValue: false,
@@ -141,50 +128,29 @@ const AdminSettings = () => {
       ]
     },
     {
-      title: 'Paiements',
-      icon: CreditCard,
-      settings: [
-        {
-          key: 'payment_methods',
-          label: 'Méthodes de paiement',
-          type: 'select',
-          options: ['cash', 'mobile_money', 'card', 'all'],
-          defaultValue: 'all',
-          description: 'Méthodes de paiement acceptées'
-        },
-        {
-          key: 'commission_rate',
-          label: 'Taux de commission (%)',
-          type: 'number',
-          defaultValue: 10,
-          description: 'Commission prélevée sur les restaurants'
-        }
-      ]
-    },
-    {
       title: 'Maintenance',
       icon: Settings,
       settings: [
         {
-          key: 'maintenance_mode',
+          key: 'maintenanceMode',
           label: 'Mode maintenance',
           type: 'boolean',
           defaultValue: false,
           description: 'Activer le mode maintenance'
         },
         {
-          key: 'maintenance_message',
-          label: 'Message de maintenance',
-          type: 'textarea',
-          defaultValue: 'La plateforme est temporairement indisponible pour maintenance.',
-          description: 'Message affiché en mode maintenance'
+          key: 'autoAcceptOrders',
+          label: 'Acceptation automatique des commandes',
+          type: 'boolean',
+          defaultValue: false,
+          description: 'Accepter automatiquement les nouvelles commandes'
         }
       ]
     }
   ];
 
   const renderSettingInput = (setting: any) => {
-    const currentValue = settings?.[setting.key] || setting.defaultValue;
+    const currentValue = (settings as any)?.[setting.key] || setting.defaultValue;
 
     switch (setting.type) {
       case 'boolean':
@@ -199,34 +165,11 @@ const AdminSettings = () => {
           </div>
         );
 
-      case 'select':
-        return (
-          <Select
-            value={currentValue}
-            onValueChange={(value) => handleSave(setting.key, value)}
-            disabled={saving}
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {setting.options?.map((option: string) => (
-                <SelectItem key={option} value={option}>
-                  {option === 'all' ? 'Toutes' : option}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        );
-
       case 'textarea':
         return (
           <div className="space-y-2">
             <Textarea
               value={currentValue}
-              onChange={(e) => {
-                // Auto-save on blur for textarea
-              }}
               onBlur={(e) => handleSave(setting.key, e.target.value)}
               disabled={saving}
               rows={3}
@@ -239,9 +182,6 @@ const AdminSettings = () => {
           <Input
             type={setting.type}
             value={currentValue}
-            onChange={(e) => {
-              // Auto-save on blur for inputs
-            }}
             onBlur={(e) => {
               const value = setting.type === 'number' 
                 ? parseFloat(e.target.value) || setting.defaultValue
@@ -272,7 +212,7 @@ const AdminSettings = () => {
             </Badge>
           </div>
 
-          {loading ? (
+          {isLoading ? (
             <div className="space-y-6">
               {[...Array(3)].map((_, i) => (
                 <Card key={i} className="animate-pulse">

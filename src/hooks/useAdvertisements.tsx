@@ -42,7 +42,7 @@ export const useAdvertisements = () => {
         const startDate = new Date(ad.start_date);
         const endDate = new Date(ad.end_date);
         
-        let newStatus = ad.status;
+        let newStatus: 'scheduled' | 'active' | 'paused' | 'expired' = ad.status as 'scheduled' | 'active' | 'paused' | 'expired';
         if (now < startDate && ad.status !== 'paused') {
           newStatus = 'scheduled';
         } else if (now >= startDate && now <= endDate && ad.status !== 'paused') {
@@ -51,7 +51,7 @@ export const useAdvertisements = () => {
           newStatus = 'expired';
         }
 
-        return { ...ad, status: newStatus };
+        return { ...ad, status: newStatus } as Advertisement;
       }) || [];
 
       setAdvertisements(updatedAds);
@@ -63,7 +63,29 @@ export const useAdvertisements = () => {
     }
   };
 
-  const createAdvertisement = async (advertisement: Omit<Advertisement, 'id' | 'created_at' | 'updated_at'>) => {
+  const uploadImage = async (file: File, adId: string): Promise<string> => {
+    try {
+      const fileExt = file.name.split('.').pop();
+      const filePath = `${adId}.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('advertisement-images')
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('advertisement-images')
+        .getPublicUrl(filePath);
+
+      return data.publicUrl;
+    } catch (error: any) {
+      console.error('Error uploading image:', error);
+      throw error;
+    }
+  };
+
+  const addAdvertisement = async (advertisement: Omit<Advertisement, 'id' | 'created_at' | 'updated_at'>) => {
     try {
       const { data, error } = await supabase
         .from('advertisements')
@@ -73,12 +95,16 @@ export const useAdvertisements = () => {
 
       if (error) throw error;
 
-      await fetchAdvertisements(); // Recharger la liste
+      await fetchAdvertisements();
       return data;
     } catch (error: any) {
       console.error('Error creating advertisement:', error);
       throw error;
     }
+  };
+
+  const createAdvertisement = async (advertisement: Omit<Advertisement, 'id' | 'created_at' | 'updated_at'>) => {
+    return addAdvertisement(advertisement);
   };
 
   const updateAdvertisement = async (id: string, updates: Partial<Advertisement>) => {
@@ -92,7 +118,7 @@ export const useAdvertisements = () => {
 
       if (error) throw error;
 
-      await fetchAdvertisements(); // Recharger la liste
+      await fetchAdvertisements();
       return data;
     } catch (error: any) {
       console.error('Error updating advertisement:', error);
@@ -109,7 +135,7 @@ export const useAdvertisements = () => {
 
       if (error) throw error;
 
-      await fetchAdvertisements(); // Recharger la liste
+      await fetchAdvertisements();
     } catch (error: any) {
       console.error('Error deleting advertisement:', error);
       throw error;
@@ -126,7 +152,9 @@ export const useAdvertisements = () => {
     error,
     refetch: fetchAdvertisements,
     createAdvertisement,
+    addAdvertisement,
     updateAdvertisement,
-    deleteAdvertisement
+    deleteAdvertisement,
+    uploadImage
   };
 };

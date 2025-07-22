@@ -78,68 +78,73 @@ const Restaurants = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {restaurants.map((restaurant) => (
-              <Link key={restaurant.id} to={`/restaurant/${restaurant.id}`} className="group">
-                <Card className="overflow-hidden hover:shadow-lg transition-all group-hover:scale-105">
-                  <div className="h-48 bg-gradient-to-r from-delivery-orange to-orange-400 relative">
-                    {restaurant.image_url ? (
-                      <img
-                        src={restaurant.image_url}
-                        alt={restaurant.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <ChefHat className="h-16 w-16 text-white" />
-                      </div>
-                    )}
-                    <Badge className="absolute top-4 left-4 bg-white text-delivery-orange">
-                      {restaurant.categories?.name || 'Restaurant'}
-                    </Badge>
-                    {restaurant.is_open ? (
-                      <Badge className="absolute top-4 right-4 bg-green-500 text-white">
-                        Ouvert
+            {restaurants.map((restaurant) => {
+              // Find the category for this restaurant
+              const restaurantCategory = categories.find(cat => cat.id === restaurant.category_id);
+              
+              return (
+                <Link key={restaurant.id} to={`/restaurant/${restaurant.id}`} className="group">
+                  <Card className="overflow-hidden hover:shadow-lg transition-all group-hover:scale-105">
+                    <div className="h-48 bg-gradient-to-r from-delivery-orange to-orange-400 relative">
+                      {restaurant.image_url ? (
+                        <img
+                          src={restaurant.image_url}
+                          alt={restaurant.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <ChefHat className="h-16 w-16 text-white" />
+                        </div>
+                      )}
+                      <Badge className="absolute top-4 left-4 bg-white text-delivery-orange">
+                        {restaurantCategory?.name || 'Restaurant'}
                       </Badge>
-                    ) : (
-                      <Badge className="absolute top-4 right-4 bg-red-500 text-white">
-                        Fermé
-                      </Badge>
-                    )}
-                  </div>
-                  <CardContent className="p-6">
-                    <h3 className="text-xl font-semibold mb-2">{restaurant.name}</h3>
-                    <p className="text-gray-600 mb-4 line-clamp-2">{restaurant.description}</p>
-                    
-                    {restaurant.address && (
-                      <div className="flex items-center text-sm text-gray-600 mb-2">
-                        <MapPin className="h-4 w-4 mr-1" />
-                        {restaurant.address}
-                      </div>
-                    )}
-                    
-                    <div className="flex justify-between items-center text-sm text-gray-600">
-                      <div className="flex items-center">
-                        <Clock className="h-4 w-4 mr-1" />
-                        {restaurant.delivery_time || 30} min
-                      </div>
-                      <div className="flex items-center">
-                        <Star className="h-4 w-4 mr-1 fill-yellow-400 text-yellow-400" />
-                        4.5
-                      </div>
-                      <div className="text-delivery-orange font-semibold">
-                        {restaurant.delivery_fee || 0} FCFA
-                      </div>
+                      {restaurant.is_open ? (
+                        <Badge className="absolute top-4 right-4 bg-green-500 text-white">
+                          Ouvert
+                        </Badge>
+                      ) : (
+                        <Badge className="absolute top-4 right-4 bg-red-500 text-white">
+                          Fermé
+                        </Badge>
+                      )}
                     </div>
-                    
-                    {restaurant.minimum_order && (
-                      <div className="mt-2 text-xs text-gray-500">
-                        Commande minimum: {restaurant.minimum_order} FCFA
+                    <CardContent className="p-6">
+                      <h3 className="text-xl font-semibold mb-2">{restaurant.name}</h3>
+                      <p className="text-gray-600 mb-4 line-clamp-2">{restaurant.description}</p>
+                      
+                      {restaurant.address && (
+                        <div className="flex items-center text-sm text-gray-600 mb-2">
+                          <MapPin className="h-4 w-4 mr-1" />
+                          {restaurant.address}
+                        </div>
+                      )}
+                      
+                      <div className="flex justify-between items-center text-sm text-gray-600">
+                        <div className="flex items-center">
+                          <Clock className="h-4 w-4 mr-1" />
+                          {restaurant.delivery_time || 30} min
+                        </div>
+                        <div className="flex items-center">
+                          <Star className="h-4 w-4 mr-1 fill-yellow-400 text-yellow-400" />
+                          4.5
+                        </div>
+                        <div className="text-delivery-orange font-semibold">
+                          {restaurant.delivery_fee || 0} FCFA
+                        </div>
                       </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
+                      
+                      {restaurant.minimum_order && (
+                        <div className="mt-2 text-xs text-gray-500">
+                          Commande minimum: {restaurant.minimum_order} FCFA
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>

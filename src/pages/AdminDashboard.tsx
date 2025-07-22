@@ -37,10 +37,14 @@ const AdminDashboard = () => {
         {/* Main Content */}
         <main className="p-6">
           {/* Stats Cards */}
-          <AdminStats className="mb-8" />
+          <div className="mb-8">
+            <AdminStats />
+          </div>
 
           {/* WhatsApp Stats */}
-          <WhatsAppStats className="mb-8" />
+          <div className="mb-8">
+            <WhatsAppStats />
+          </div>
 
           {/* Recent Activity */}
           <RecentActivity />
