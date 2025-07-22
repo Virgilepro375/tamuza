@@ -1,17 +1,19 @@
 
 import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CheckCircle, Clock, MapPin, Phone } from 'lucide-react';
+import { CheckCircle, Clock, MapPin, Phone, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useOrders } from '@/hooks/useOrders';
+import { useOrderCancellation } from '@/hooks/useOrderCancellation';
 import { useAuth } from '@/hooks/useAuth';
 
 const OrderConfirmation = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { getLatestOrder, loading } = useOrders();
+  const { cancelOrder, isLoading: isCancelling } = useOrderCancellation();
   
   const latestOrder = getLatestOrder();
 
@@ -20,6 +22,28 @@ const OrderConfirmation = () => {
       navigate('/login');
     }
   }, [user, navigate]);
+
+  const handleCancelOrder = async () => {
+    if (!latestOrder) return;
+    
+    const success = await cancelOrder(latestOrder.id);
+    if (success) {
+      // Rediriger vers la page d'accueil après annulation
+      setTimeout(() => {
+        navigate('/');
+      }, 2000);
+    }
+  };
+
+  // Vérifier si la commande peut être annulée
+  const canCancel = latestOrder && 
+    ['pending', 'confirmed'].includes(latestOrder.status) &&
+    latestOrder.created_at;
+
+  const orderTime = latestOrder ? new Date(latestOrder.created_at) : null;
+  const now = new Date();
+  const timeDifferenceMinutes = orderTime ? (now.getTime() - orderTime.getTime()) / (1000 * 60) : 0;
+  const canCancelBasedOnTime = timeDifferenceMinutes <= 5;
 
   if (loading) {
     return (
@@ -66,12 +90,17 @@ const OrderConfirmation = () => {
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
               <span>Commande {orderNumber}</span>
-              <Badge className="bg-green-100 text-green-800">
+              <Badge className={`${
+                latestOrder.status === 'cancelled' ? 'bg-red-100 text-red-800' :
+                latestOrder.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 
+                'bg-green-100 text-green-800'
+              }`}>
                 {latestOrder.status === 'pending' ? 'En attente' : 
                  latestOrder.status === 'confirmed' ? 'Confirmée' :
                  latestOrder.status === 'preparing' ? 'En préparation' :
                  latestOrder.status === 'ready' ? 'Prête' :
-                 latestOrder.status === 'delivered' ? 'Livrée' : 'Annulée'}
+                 latestOrder.status === 'delivered' ? 'Livrée' : 
+                 latestOrder.status === 'cancelled' ? 'Annulée' : 'Statut inconnu'}
               </Badge>
             </CardTitle>
           </CardHeader>
@@ -101,6 +130,25 @@ const OrderConfirmation = () => {
                   <p className="font-medium">Contact restaurant</p>
                   <p className="text-sm text-gray-600">{latestOrder.restaurant.phone}</p>
                 </div>
+              </div>
+            )}
+
+            {/* Possibilité d'annulation */}
+            {canCancel && canCancelBasedOnTime && latestOrder.status !== 'cancelled' && (
+              <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p className="text-sm text-yellow-800 mb-3">
+                  Vous pouvez encore annuler cette commande dans les {Math.ceil(5 - timeDifferenceMinutes)} minutes.
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCancelOrder}
+                  disabled={isCancelling}
+                  className="text-red-600 border-red-300 hover:bg-red-50"
+                >
+                  <XCircle className="h-4 w-4 mr-2" />
+                  {isCancelling ? 'Annulation...' : 'Annuler la commande'}
+                </Button>
               </div>
             )}
           </CardContent>

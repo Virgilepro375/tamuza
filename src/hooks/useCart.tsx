@@ -1,6 +1,6 @@
-
 import { useState, useEffect } from 'react';
 import { MenuItem } from '@/types';
+import { toast } from 'sonner';
 
 interface CartItem {
   id: string;
@@ -35,6 +35,12 @@ export const useCart = () => {
 
   const addToCart = (item: MenuItem, restaurantName: string, restaurantId: string) => {
     setCartItems(prevItems => {
+      // Vérifier si on essaie d'ajouter un item d'un restaurant différent
+      if (prevItems.length > 0 && prevItems[0].restaurantId !== restaurantId) {
+        toast.error('Vous ne pouvez commander que d\'un seul restaurant à la fois. Videz votre panier pour changer de restaurant.');
+        return prevItems;
+      }
+
       // Vérifier si l'article existe déjà
       const existingItemIndex = prevItems.findIndex(cartItem => cartItem.id === item.id);
       
