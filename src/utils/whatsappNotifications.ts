@@ -1,4 +1,6 @@
 
+import { supabase } from '@/integrations/supabase/client';
+
 export interface WhatsAppNotificationData {
   to: string;
   type: 'client' | 'restaurant' | 'deliverer';
