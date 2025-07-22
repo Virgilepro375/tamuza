@@ -153,69 +153,57 @@ export const useOrders = () => {
     try {
       // Récupérer les détails de la commande
       const order = orders.find(o => o.id === orderId);
-      if (!order || !order.profiles?.whatsapp_number) return;
+      if (!order) return;
 
-      let template = '';
-      let data = {};
+      // Dynamically import to avoid circular dependencies
+      const { 
+        notifyClientOrderConfirmed, 
+        notifyClientOrderPreparing,
+        notifyRestaurantNewOrder,
+        assignDelivererToOrder
+      } = await import('@/utils/whatsappNotifications');
 
       switch (status) {
         case 'confirmed':
-          template = 'order_confirmed';
-          data = {
-            customerName: `${order.profiles.first_name} ${order.profiles.last_name}`,
-            orderId: order.id,
-            restaurantName: order.restaurant?.name,
-            items: order.order_items?.map(item => `${item.quantity}x ${item.menu_item?.name}`).join('\n'),
-            totalAmount: order.total_amount,
-            estimatedTime: 30
-          };
+          // Notifier le client
+          if (order.profiles?.whatsapp_number) {
+            await notifyClientOrderConfirmed(order);
+          }
           break;
+          
         case 'preparing':
-          template = 'order_preparing';
-          data = {
-            restaurantName: order.restaurant?.name,
-            estimatedTime: 25
-          };
+          // Notifier le client
+          if (order.profiles?.whatsapp_number) {
+            await notifyClientOrderPreparing(order);
+          }
           break;
+          
         case 'ready':
-          // Si c'est une livraison, on assigne un livreur
+          // Si c'est une livraison, assigner un livreur
           if (order.delivery_type === 'delivery') {
-            await assignDeliverer(orderId);
+            try {
+              await assignDelivererToOrder(orderId, 'Cocody'); // À adapter selon l'adresse
+            } catch (error) {
+              console.error('Erreur assignation livreur:', error);
+            }
           }
           break;
-      }
-
-      if (template) {
-        const { data: result, error } = await supabase.functions.invoke('send-whatsapp-notification', {
-          body: {
-            to: order.profiles.whatsapp_number,
-            type: 'client',
-            template,
-            data
-          }
-        });
-
-        if (error) throw error;
-        console.log('Notification envoyée:', result);
       }
     } catch (error) {
       console.error('Erreur envoi notification:', error);
     }
   };
 
-  const assignDeliverer = async (orderId: string) => {
+  // Nouvelle fonction pour notifier les restaurants lors d'une nouvelle commande
+  const notifyNewOrder = async (orderId: string) => {
     try {
-      const { data, error } = await supabase.functions.invoke('assign-deliverer', {
-        body: {
-          orderId,
-          zone: 'Cocody' // À adapter selon l'adresse
-        }
-      });
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
 
-      if (error) throw error;
-      console.log('Livreur assigné:', data);
+      const { notifyRestaurantNewOrder } = await import('@/utils/whatsappNotifications');
+      await notifyRestaurantNewOrder(order);
     } catch (error) {
-      console.error('Erreur assignation livreur:', error);
+      console.error('Erreur notification restaurant:', error);
     }
   };
 
@@ -233,6 +221,7 @@ export const useOrders = () => {
     fetchUserOrders,
     fetchRestaurantOrders,
     updateOrderStatus,
+    notifyNewOrder,
     getLatestOrder
   };
 };

@@ -135,9 +135,11 @@ export type Database = {
           completed_at: string | null
           created_at: string | null
           deliverer_id: string | null
+          delivery_fee: number | null
           id: string
           notes: string | null
           order_id: string | null
+          pickup_address: string | null
           rejected_at: string | null
           status: string | null
           updated_at: string | null
@@ -148,9 +150,11 @@ export type Database = {
           completed_at?: string | null
           created_at?: string | null
           deliverer_id?: string | null
+          delivery_fee?: number | null
           id?: string
           notes?: string | null
           order_id?: string | null
+          pickup_address?: string | null
           rejected_at?: string | null
           status?: string | null
           updated_at?: string | null
@@ -161,9 +165,11 @@ export type Database = {
           completed_at?: string | null
           created_at?: string | null
           deliverer_id?: string | null
+          delivery_fee?: number | null
           id?: string
           notes?: string | null
           order_id?: string | null
+          pickup_address?: string | null
           rejected_at?: string | null
           status?: string | null
           updated_at?: string | null
@@ -418,6 +424,7 @@ export type Database = {
           is_open: boolean | null
           minimum_order: number | null
           name: string
+          notification_preferences: Json | null
           owner_id: string | null
           phone: string | null
           updated_at: string | null
@@ -436,6 +443,7 @@ export type Database = {
           is_open?: boolean | null
           minimum_order?: number | null
           name: string
+          notification_preferences?: Json | null
           owner_id?: string | null
           phone?: string | null
           updated_at?: string | null
@@ -454,6 +462,7 @@ export type Database = {
           is_open?: boolean | null
           minimum_order?: number | null
           name?: string
+          notification_preferences?: Json | null
           owner_id?: string | null
           phone?: string | null
           updated_at?: string | null
@@ -604,6 +613,75 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_notifications: {
+        Row: {
+          created_at: string
+          delivered_at: string | null
+          error_message: string | null
+          id: string
+          message_content: string
+          read_at: string | null
+          recipient_number: string
+          recipient_type: string
+          related_deliverer_id: string | null
+          related_order_id: string | null
+          sent_at: string | null
+          status: string
+          template_name: string
+          updated_at: string
+          whatsapp_message_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          delivered_at?: string | null
+          error_message?: string | null
+          id?: string
+          message_content: string
+          read_at?: string | null
+          recipient_number: string
+          recipient_type: string
+          related_deliverer_id?: string | null
+          related_order_id?: string | null
+          sent_at?: string | null
+          status?: string
+          template_name: string
+          updated_at?: string
+          whatsapp_message_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          delivered_at?: string | null
+          error_message?: string | null
+          id?: string
+          message_content?: string
+          read_at?: string | null
+          recipient_number?: string
+          recipient_type?: string
+          related_deliverer_id?: string | null
+          related_order_id?: string | null
+          sent_at?: string | null
+          status?: string
+          template_name?: string
+          updated_at?: string
+          whatsapp_message_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_notifications_related_deliverer_id_fkey"
+            columns: ["related_deliverer_id"]
+            isOneToOne: false
+            referencedRelation: "deliverers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_notifications_related_order_id_fkey"
+            columns: ["related_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -612,6 +690,10 @@ export type Database = {
       assign_deliverer_to_order: {
         Args: { order_id_param: string; delivery_zone?: string }
         Returns: string
+      }
+      clean_old_whatsapp_logs: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       create_restaurant_user: {
         Args: {
