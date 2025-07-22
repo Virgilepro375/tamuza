@@ -1,6 +1,4 @@
 
-import { supabase } from '@/integrations/supabase/client';
-
 export interface WhatsAppNotificationData {
   to: string;
   type: 'client' | 'restaurant' | 'deliverer';
@@ -10,22 +8,14 @@ export interface WhatsAppNotificationData {
 
 export const sendWhatsAppNotification = async (notificationData: WhatsAppNotificationData) => {
   try {
-    const response = await fetch(`${supabase.supabaseUrl}/functions/v1/send-whatsapp-notification`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${supabase.supabaseKey}`
-      },
-      body: JSON.stringify(notificationData)
+    const { data, error } = await supabase.functions.invoke('send-whatsapp-notification', {
+      body: notificationData
     });
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
+    if (error) throw error;
 
-    const result = await response.json();
-    console.log('Notification WhatsApp envoyée:', result);
-    return result;
+    console.log('Notification WhatsApp envoyée:', data);
+    return data;
   } catch (error) {
     console.error('Erreur envoi notification WhatsApp:', error);
     throw error;

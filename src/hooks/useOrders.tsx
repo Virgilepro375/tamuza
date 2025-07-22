@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -187,19 +186,17 @@ export const useOrders = () => {
       }
 
       if (template) {
-        await fetch(`${supabase.supabaseUrl}/functions/v1/send-whatsapp-notification`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${supabase.supabaseKey}`
-          },
-          body: JSON.stringify({
+        const { data: result, error } = await supabase.functions.invoke('send-whatsapp-notification', {
+          body: {
             to: order.profiles.whatsapp_number,
             type: 'client',
             template,
             data
-          })
+          }
         });
+
+        if (error) throw error;
+        console.log('Notification envoyée:', result);
       }
     } catch (error) {
       console.error('Erreur envoi notification:', error);
@@ -208,17 +205,15 @@ export const useOrders = () => {
 
   const assignDeliverer = async (orderId: string) => {
     try {
-      await fetch(`${supabase.supabaseUrl}/functions/v1/assign-deliverer`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${supabase.supabaseKey}`
-        },
-        body: JSON.stringify({
+      const { data, error } = await supabase.functions.invoke('assign-deliverer', {
+        body: {
           orderId,
           zone: 'Cocody' // À adapter selon l'adresse
-        })
+        }
       });
+
+      if (error) throw error;
+      console.log('Livreur assigné:', data);
     } catch (error) {
       console.error('Erreur assignation livreur:', error);
     }

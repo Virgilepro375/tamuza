@@ -33,7 +33,12 @@ export const useDeliverers = () => {
       if (error) throw error;
 
       console.log('Livreurs récupérés:', data);
-      setDeliverers(data || []);
+      // Cast the status to the correct type since we know it's constrained in the database
+      const typedData = (data || []).map(item => ({
+        ...item,
+        status: item.status as 'online' | 'busy' | 'offline'
+      }));
+      setDeliverers(typedData);
     } catch (error) {
       console.error('Erreur lors de la récupération des livreurs:', error);
     } finally {

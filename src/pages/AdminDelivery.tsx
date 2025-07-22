@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { useDeliverers, Deliverer } from '@/hooks/useDeliverers';
 import { supabase } from '@/integrations/supabase/client';
 import {
   Truck,
@@ -22,25 +23,8 @@ import {
   Trash2
 } from 'lucide-react';
 
-interface Deliverer {
-  id: string;
-  name: string;
-  phone: string;
-  whatsapp_number: string;
-  zone: string;
-  rating: number;
-  deliveries_count: number;
-  status: 'online' | 'busy' | 'offline';
-  vehicle: string;
-  is_available: boolean;
-  user_id?: string;
-  created_at: string;
-  updated_at: string;
-}
-
 const AdminDelivery = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [loading, setLoading] = useState(true);
   const [isAddingDeliverer, setIsAddingDeliverer] = useState(false);
   const [isEditingDeliverer, setIsEditingDeliverer] = useState(false);
   const [isViewingDeliverer, setIsViewingDeliverer] = useState(false);
@@ -54,35 +38,7 @@ const AdminDelivery = () => {
   });
   const { toast } = useToast();
 
-  const [deliverers, setDeliverers] = useState<Deliverer[]>([]);
-
-  useEffect(() => {
-    fetchDeliverers();
-  }, []);
-
-  const fetchDeliverers = async () => {
-    try {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from('deliverers')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-
-      console.log('Livreurs récupérés:', data);
-      setDeliverers(data || []);
-    } catch (error) {
-      console.error('Erreur lors de la récupération des livreurs:', error);
-      toast({
-        title: "Erreur",
-        description: "Impossible de charger les livreurs",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { deliverers, loading, fetchDeliverers } = useDeliverers();
 
   const filteredDeliverers = deliverers.filter(deliverer =>
     deliverer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
