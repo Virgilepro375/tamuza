@@ -15,11 +15,10 @@ import { toast } from 'sonner';
 
 const Cart = () => {
   const { 
-    items, 
-    restaurant, 
+    cartItems, 
     updateQuantity, 
     removeItem, 
-    getTotalPrice, 
+    getCartTotal, 
     clearCart 
   } = useCart();
   const { user, profile } = useAuth();
@@ -32,7 +31,15 @@ const Cart = () => {
     notes: ''
   });
 
-  if (items.length === 0) {
+  // Get restaurant info from first cart item
+  const restaurant = cartItems.length > 0 ? {
+    id: cartItems[0].restaurantId,
+    name: cartItems[0].restaurant,
+    delivery_fee: 2.50,
+    minimum_order: 15
+  } : null;
+
+  if (cartItems.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
@@ -51,7 +58,7 @@ const Cart = () => {
 
   const deliveryFee = restaurant?.delivery_fee || 2.50;
   const minimumOrder = restaurant?.minimum_order || 15;
-  const subtotal = getTotalPrice();
+  const subtotal = getCartTotal();
   const total = deliveryType === 'delivery' ? subtotal + deliveryFee : subtotal;
 
   const handleQuantityChange = (itemId: string, newQuantity: number) => {
@@ -105,7 +112,7 @@ const Cart = () => {
       if (orderError) throw orderError;
 
       // Créer les items de la commande
-      const orderItems = items.map(item => ({
+      const orderItems = cartItems.map(item => ({
         order_id: order.id,
         menu_item_id: item.id,
         quantity: item.quantity,
@@ -157,7 +164,7 @@ const Cart = () => {
           <div className="lg:col-span-2 space-y-4">
             <Card>
               <CardHeader>
-                <CardTitle>Articles ({items.length})</CardTitle>
+                <CardTitle>Articles ({cartItems.length})</CardTitle>
                 {restaurant && (
                   <p className="text-sm text-gray-600">
                     Restaurant: {restaurant.name}
@@ -165,18 +172,17 @@ const Cart = () => {
                 )}
               </CardHeader>
               <CardContent className="space-y-4">
-                {items.map((item) => (
+                {cartItems.map((item) => (
                   <div key={item.id} className="flex items-center space-x-4 p-4 border rounded-lg">
-                    {item.image_url && (
+                    {item.image && (
                       <img 
-                        src={item.image_url} 
+                        src={item.image} 
                         alt={item.name}
                         className="w-16 h-16 object-cover rounded-lg"
                       />
                     )}
                     <div className="flex-1">
                       <h3 className="font-semibold">{item.name}</h3>
-                      <p className="text-sm text-gray-600">{item.description}</p>
                       <p className="font-medium text-delivery-orange">{item.price} FCFA</p>
                     </div>
                     <div className="flex items-center space-x-2">
