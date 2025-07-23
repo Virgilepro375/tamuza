@@ -30,6 +30,7 @@ const Cart = () => {
   const navigate = useNavigate();
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'mobile_money' | 'card'>('cash');
   const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [orderNotes, setOrderNotes] = useState('');
   const [showLoginAlert, setShowLoginAlert] = useState(false);
   const [showMultiRestaurantAlert, setShowMultiRestaurantAlert] = useState(false);
@@ -48,6 +49,11 @@ const Cart = () => {
 
     if (!deliveryAddress.trim()) {
       alert(t('cart.deliveryAddress') + ' ' + t('message.error'));
+      return;
+    }
+
+    if (!phoneNumber.trim()) {
+      alert('Le numéro de téléphone est requis');
       return;
     }
 
@@ -197,6 +203,17 @@ const Cart = () => {
                     <PaymentMethodSelector
                       selectedMethod={paymentMethod}
                       onMethodChange={setPaymentMethod}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="phone-number">Numéro de téléphone *</Label>
+                    <Input
+                      id="phone-number"
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      placeholder="Entrez votre numéro"
+                      required
                     />
                   </div>
 

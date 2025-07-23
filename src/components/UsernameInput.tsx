@@ -2,8 +2,10 @@
 import React, { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { User, CheckCircle, XCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { User, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
 import { validateUsername, generateEmailFromUsername, USERNAME_RULES } from '@/utils/authUtils';
+import { supabase } from '@/integrations/supabase/client';
 
 interface UsernameInputProps {
   value: string;
@@ -23,9 +25,88 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
   showEmailPreview = true
 }) => {
   const [validation, setValidation] = useState(validateUsername(value));
+  const [isChecking, setIsChecking] = useState(false);
+  const [isAvailable, setIsAvailable] = useState<boolean | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [checkTimeoutId, setCheckTimeoutId] = useState<NodeJS.Timeout | null>(null);
+
+  const checkUsernameAvailability = async (username: string) => {
+    if (!username.trim()) {
+      setIsAvailable(null);
+      setSuggestions([]);
+      return;
+    }
+
+    const validation = validateUsername(username);
+    if (!validation.isValid) {
+      setIsAvailable(null);
+      setSuggestions([]);
+      return;
+    }
+
+    setIsChecking(true);
+
+    try {
+      const email = generateEmailFromUsername(username);
+      
+      const { data: profileData, error: profileError } = await supabase
+        .from('profiles')
+        .select('id, username')
+        .eq('username', username)
+        .maybeSingle();
+
+      if (profileError) {
+        console.warn('Error checking profile:', profileError);
+        setIsAvailable(true);
+        setSuggestions([]);
+        return;
+      }
+
+      if (profileData) {
+        setIsAvailable(false);
+        // Générer des suggestions
+        const baseSuggestions = [
+          `${username}1`,
+          `${username}2`,
+          `${username}3`,
+          `${username}_1`,
+          `${username}_2`,
+          `new_${username}`,
+          `${username}_user`
+        ];
+        setSuggestions(baseSuggestions.slice(0, 4));
+      } else {
+        setIsAvailable(true);
+        setSuggestions([]);
+      }
+      
+    } catch (error) {
+      console.error('Error checking username:', error);
+      setIsAvailable(true);
+      setSuggestions([]);
+    } finally {
+      setIsChecking(false);
+    }
+  };
 
   useEffect(() => {
     setValidation(validateUsername(value));
+    
+    if (checkTimeoutId) {
+      clearTimeout(checkTimeoutId);
+    }
+
+    const timeoutId = setTimeout(() => {
+      checkUsernameAvailability(value);
+    }, 500);
+
+    setCheckTimeoutId(timeoutId);
+
+    return () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+    };
   }, [value]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -33,7 +114,37 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
     onChange(newValue);
   };
 
+  const handleSuggestionClick = (suggestion: string) => {
+    onChange(suggestion);
+  };
+
   const generatedEmail = value ? generateEmailFromUsername(value) : '';
+
+  const getStatusIcon = () => {
+    if (isChecking) {
+      return <RefreshCw className="h-4 w-4 text-gray-400 animate-spin" />;
+    }
+    if (value && validation.isValid && isAvailable === true) {
+      return <CheckCircle className="h-4 w-4 text-green-500" />;
+    }
+    if (value && (!validation.isValid || isAvailable === false)) {
+      return <XCircle className="h-4 w-4 text-red-500" />;
+    }
+    return null;
+  };
+
+  const getStatusMessage = () => {
+    if (isChecking) {
+      return <span className="text-sm text-gray-500">Vérification en cours...</span>;
+    }
+    if (value && validation.isValid && isAvailable === true) {
+      return <span className="text-sm text-green-600">Nom d'utilisateur disponible</span>;
+    }
+    if (value && isAvailable === false) {
+      return <span className="text-sm text-red-600">Utilisateur existe déjà</span>;
+    }
+    return null;
+  };
 
   return (
     <div className="space-y-2">
@@ -47,28 +158,43 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
           value={value}
           onChange={handleChange}
           className={`pl-10 pr-10 ${
-            value && !validation.isValid ? 'border-red-500' : 
-            value && validation.isValid ? 'border-green-500' : ''
+            value && (!validation.isValid || isAvailable === false) ? 'border-red-500' : 
+            value && validation.isValid && isAvailable === true ? 'border-green-500' : ''
           }`}
           disabled={disabled}
           autoComplete="username"
         />
-        {value && (
-          <div className="absolute right-3 top-3">
-            {validation.isValid ? (
-              <CheckCircle className="h-4 w-4 text-green-500" />
-            ) : (
-              <XCircle className="h-4 w-4 text-red-500" />
-            )}
-          </div>
-        )}
+        <div className="absolute right-3 top-3">
+          {getStatusIcon()}
+        </div>
       </div>
       
       {value && !validation.isValid && validation.error && (
         <p className="text-sm text-red-600">{validation.error}</p>
       )}
       
-      {showEmailPreview && value && validation.isValid && (
+      {getStatusMessage()}
+      
+      {suggestions.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-sm text-gray-600">Suggestions disponibles :</p>
+          <div className="flex flex-wrap gap-2">
+            {suggestions.map((suggestion, index) => (
+              <Button
+                key={index}
+                variant="outline"
+                size="sm"
+                onClick={() => handleSuggestionClick(suggestion)}
+                className="text-xs"
+              >
+                {suggestion}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
+      
+      {showEmailPreview && value && validation.isValid && isAvailable === true && (
         <div className="text-sm text-gray-600">
           <span className="font-medium">Email généré:</span> {generatedEmail}
         </div>

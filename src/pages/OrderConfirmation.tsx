@@ -1,4 +1,3 @@
-
 import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle, Clock, MapPin, Phone, XCircle } from 'lucide-react';
@@ -20,8 +19,17 @@ const OrderConfirmation = () => {
   useEffect(() => {
     if (!user) {
       navigate('/login');
+      return;
     }
-  }, [user, navigate]);
+    
+    // Si pas de commande après le chargement, rediriger vers les restaurants
+    if (!loading && !latestOrder) {
+      console.log('No order found, redirecting to restaurants');
+      setTimeout(() => {
+        navigate('/restaurants');
+      }, 2000);
+    }
+  }, [user, navigate, loading, latestOrder]);
 
   const handleCancelOrder = async () => {
     if (!latestOrder) return;
@@ -60,12 +68,23 @@ const OrderConfirmation = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <p className="text-gray-600 mb-4">Aucune commande trouvée</p>
-          <Link to="/restaurants">
-            <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
-              Découvrir les restaurants
-            </Button>
-          </Link>
+          <div className="text-gray-400 mb-4">
+            <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <h2 className="text-2xl font-semibold mb-4 text-gray-700">Recherche de votre commande...</h2>
+          <p className="text-gray-600 mb-8">Nous recherchons les détails de votre commande récente.</p>
+          <div className="space-y-4">
+            <Link to="/restaurants">
+              <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
+                Découvrir les restaurants
+              </Button>
+            </Link>
+            <p className="text-sm text-gray-500">
+              Si le problème persiste, vous serez redirigé automatiquement.
+            </p>
+          </div>
         </div>
       </div>
     );

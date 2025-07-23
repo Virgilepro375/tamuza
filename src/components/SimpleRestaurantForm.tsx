@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,63 +46,12 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [usernameChecking, setUsernameChecking] = useState(false);
-  const [usernameStatus, setUsernameStatus] = useState<'available' | 'taken' | 'checking' | null>(null);
-  const [checkTimeoutId, setCheckTimeoutId] = useState<NodeJS.Timeout | null>(null);
+  const [usernameValidation, setUsernameValidation] = useState({ isValid: false, isAvailable: false });
 
   const generateNewPassword = () => {
     const newPassword = generatePassword();
     setManagerData(prev => ({ ...prev, password: newPassword }));
     toast.success('Nouveau mot de passe généré');
-  };
-
-  const checkUsernameAvailability = async (username: string) => {
-    if (!username.trim()) {
-      setUsernameStatus(null);
-      return;
-    }
-
-    const validation = validateUsername(username);
-    if (!validation.isValid) {
-      setUsernameStatus(null);
-      return;
-    }
-
-    setUsernameChecking(true);
-    setUsernameStatus('checking');
-
-    try {
-      const email = generateEmailFromUsername(username);
-      
-      // Vérifier d'abord dans la table profiles (plus fiable)
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('id, username')
-        .eq('username', username)
-        .maybeSingle();
-
-      if (profileError) {
-        console.warn('Error checking profile:', profileError);
-        // En cas d'erreur, considérer comme disponible pour ne pas bloquer
-        setUsernameStatus('available');
-        return;
-      }
-
-      if (profileData) {
-        setUsernameStatus('taken');
-        return;
-      }
-
-      // Si pas trouvé dans profiles, considérer comme disponible
-      setUsernameStatus('available');
-      
-    } catch (error) {
-      console.error('Error checking username:', error);
-      // En cas d'erreur, considérer comme disponible pour ne pas bloquer
-      setUsernameStatus('available');
-    } finally {
-      setUsernameChecking(false);
-    }
   };
 
   const handleManagerChange = (field: string, value: string) => {
@@ -118,18 +66,11 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
       ...prev,
       username
     }));
-    
-    // Annuler le timeout précédent s'il existe
-    if (checkTimeoutId) {
-      clearTimeout(checkTimeoutId);
-    }
+  };
 
-    // Vérifier la disponibilité avec un délai
-    const timeoutId = setTimeout(() => {
-      checkUsernameAvailability(username);
-    }, 500);
-
-    setCheckTimeoutId(timeoutId);
+  // Fonction pour recevoir le statut de validation du UsernameInput
+  const handleUsernameValidation = (isValid: boolean, isAvailable: boolean) => {
+    setUsernameValidation({ isValid, isAvailable });
   };
 
   const handleImageChange = (imageUrl: string) => {
@@ -150,7 +91,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
     }
 
     // Vérifier si le nom d'utilisateur est disponible
-    if (usernameStatus === 'taken') {
+    if (usernameValidation.isAvailable === false) {
       toast.error('Ce nom d\'utilisateur est déjà pris. Veuillez en choisir un autre.');
       return;
     }
@@ -203,8 +144,6 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
         // Gestion spécifique des erreurs de contrainte unique
         if (error.message?.includes('duplicate key') || error.message?.includes('unique constraint')) {
           toast.error('Ce nom d\'utilisateur est déjà utilisé. Veuillez en choisir un autre.');
-          setUsernameStatus('taken');
-          setLoading(false);
           return;
         }
         
@@ -311,43 +250,17 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
     }
   };
 
-  // Logique de validation simplifiée et plus permissive
+  // Logique de validation corrigée
   const isFormValid = 
-    validateUsername(managerData.username).isValid &&
+    managerData.username.trim() &&
+    usernameValidation.isValid &&
+    usernameValidation.isAvailable &&
     managerData.firstName.trim() &&
     managerData.lastName.trim() &&
     managerData.password &&
     restaurantData.name.trim() &&
     restaurantData.address.trim() &&
-    restaurantData.categoryId &&
-    usernameStatus !== 'taken' && // Le seul statut qui bloque vraiment
-    !usernameChecking; // Ne pas bloquer pendant la vérification
-
-  const getUsernameStatusIcon = () => {
-    if (usernameChecking || usernameStatus === 'checking') {
-      return <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-delivery-orange"></div>;
-    }
-    if (usernameStatus === 'available') {
-      return <CheckCircle className="h-4 w-4 text-green-600" />;
-    }
-    if (usernameStatus === 'taken') {
-      return <AlertCircle className="h-4 w-4 text-red-600" />;
-    }
-    return null;
-  };
-
-  const getUsernameStatusMessage = () => {
-    if (usernameStatus === 'available') {
-      return <span className="text-sm text-green-600">Nom d'utilisateur disponible</span>;
-    }
-    if (usernameStatus === 'taken') {
-      return <span className="text-sm text-red-600">Ce nom d'utilisateur est déjà pris</span>;
-    }
-    if (usernameChecking || usernameStatus === 'checking') {
-      return <span className="text-sm text-gray-500">Vérification en cours...</span>;
-    }
-    return null;
-  };
+    restaurantData.categoryId;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -373,7 +286,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
           <Button
             type="submit"
             disabled={loading || !isFormValid}
-            className="bg-delivery-orange hover:bg-delivery-orange-hover"
+            className="bg-delivery-orange hover:bg-delivery-orange-hover disabled:opacity-50"
           >
             <Save className="h-4 w-4 mr-2" />
             {loading ? 'Création...' : 'Créer le restaurant'}
@@ -388,30 +301,14 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
             <CardTitle>Compte Manager</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="managerUsername">Nom d'utilisateur *</Label>
-              <div className="relative">
-                <Input
-                  id="managerUsername"
-                  value={managerData.username}
-                  onChange={(e) => handleUsernameChange(e.target.value)}
-                  placeholder="Nom d'utilisateur unique"
-                  disabled={loading}
-                  required
-                  className={`pr-10 ${
-                    usernameStatus === 'taken' ? 'border-red-500' :
-                    usernameStatus === 'available' ? 'border-green-500' : ''
-                  }`}
-                />
-                <div className="absolute right-3 top-3">
-                  {getUsernameStatusIcon()}
-                </div>
-              </div>
-              {getUsernameStatusMessage()}
-              <p className="text-xs text-gray-500">
-                Email généré: {managerData.username ? generateEmailFromUsername(managerData.username) : 'username@fooddelivery.local'}
-              </p>
-            </div>
+            <UsernameInput
+              value={managerData.username}
+              onChange={handleUsernameChange}
+              label="Nom d'utilisateur"
+              placeholder="Nom d'utilisateur unique"
+              disabled={loading}
+              showEmailPreview={true}
+            />
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
