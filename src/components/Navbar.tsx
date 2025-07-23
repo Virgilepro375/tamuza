@@ -5,6 +5,7 @@ import { User, LogOut, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
+import { usePlatformSettings } from '@/hooks/usePlatformSettings';
 import { toast } from '@/hooks/use-toast';
 import {
   DropdownMenu,
@@ -17,6 +18,7 @@ import {
 const Navbar = () => {
   const { user, signOut, loading } = useAuth();
   const { t } = useLanguage();
+  const { settings } = usePlatformSettings();
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
@@ -52,7 +54,7 @@ const Navbar = () => {
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
             <Link to="/" className="text-xl font-bold text-delivery-orange">
-              FoodDelivery
+              {settings.siteName}
             </Link>
           </div>
 

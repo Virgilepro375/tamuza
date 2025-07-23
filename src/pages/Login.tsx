@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/hooks/useLanguage';
 import { UsernameInput } from '@/components/UsernameInput';
 import { validateUsername } from '@/utils/authUtils';
 
@@ -18,6 +19,7 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const { signIn, user } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   // Rediriger si déjà connecté
@@ -33,7 +35,7 @@ const Login = () => {
     const validation = validateUsername(username);
     if (!validation.isValid) {
       toast({
-        title: "Nom d'utilisateur invalide",
+        title: t('auth.loginError'),
         description: validation.error,
         variant: "destructive"
       });
@@ -49,21 +51,21 @@ const Login = () => {
         console.log('Login error:', error);
         
         toast({
-          title: "Erreur de connexion",
-          description: error.message || "Nom d'utilisateur ou mot de passe incorrect",
+          title: t('auth.loginError'),
+          description: error.message || t('auth.invalidCredentials'),
           variant: "destructive"
         });
       } else {
         toast({
-          title: "Connexion réussie",
-          description: "Vous êtes maintenant connecté"
+          title: t('auth.loginSuccess'),
+          description: t('auth.loginSuccessDesc')
         });
         navigate('/');
       }
     } catch (error) {
       toast({
-        title: "Erreur",
-        description: "Une erreur est survenue lors de la connexion",
+        title: t('message.error'),
+        description: t('auth.loginError'),
         variant: "destructive"
       });
     } finally {
@@ -79,16 +81,16 @@ const Login = () => {
             <Link to="/">
               <Button variant="ghost" className="mr-2">
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                Retour
+                {t('auth.back')}
               </Button>
             </Link>
           </div>
-          <CardTitle className="text-2xl font-bold text-center">Connexion</CardTitle>
+          <CardTitle className="text-2xl font-bold text-center">{t('auth.loginTitle')}</CardTitle>
           <p className="text-gray-600 text-center">
-            Connectez-vous à votre compte FoodDelivery
+            {t('auth.loginSubtitle')}
           </p>
           <div className="text-sm text-gray-500 text-center mt-2">
-            Pour tester: admin / admin123
+            {t('auth.testCredentials')}
           </div>
         </CardHeader>
         <CardContent>
@@ -98,10 +100,11 @@ const Login = () => {
               onChange={setUsername}
               disabled={loading}
               showEmailPreview={false}
+              label={t('auth.username')}
             />
             
             <div className="space-y-2">
-              <Label htmlFor="password">Mot de passe</Label>
+              <Label htmlFor="password">{t('auth.password')}</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
@@ -130,15 +133,15 @@ const Login = () => {
               className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
               disabled={loading || !validateUsername(username).isValid}
             >
-              {loading ? 'Connexion...' : 'Se connecter'}
+              {loading ? t('auth.connecting') : t('auth.loginButton')}
             </Button>
           </form>
 
           <div className="mt-4 text-center">
             <p className="text-sm text-gray-600">
-              Pas encore de compte ?{' '}
+              {t('auth.noAccount')}{' '}
               <Link to="/register" className="text-delivery-orange hover:underline">
-                S'inscrire
+                {t('auth.register')}
               </Link>
             </p>
           </div>
