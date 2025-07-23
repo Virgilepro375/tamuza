@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 
 export interface PlatformSettings {
   siteName: string;
@@ -22,7 +22,7 @@ export const usePlatformSettings = () => {
   const [settings, setSettings] = useState<PlatformSettings>({
     siteName: 'FoodDelivery',
     siteDescription: 'Plataforma de entrega de comida',
-    adminEmail: 'support@fooddelivery.com',
+    adminEmail: 'admin@fooddelivery.com',
     supportPhone: '+225 0123456789',
     deliveryFee: '1500',
     minOrderAmount: '5000',
@@ -34,7 +34,6 @@ export const usePlatformSettings = () => {
     defaultLanguage: 'es',
   });
   const [isLoading, setIsLoading] = useState(true);
-  const { toast } = useToast();
 
   const fetchSettings = async () => {
     try {
@@ -58,7 +57,7 @@ export const usePlatformSettings = () => {
       setSettings({
         siteName: settingsMap.site_name || 'FoodDelivery',
         siteDescription: settingsMap.site_description || 'Plataforma de entrega de comida',
-        adminEmail: settingsMap.admin_email || 'support@fooddelivery.com',
+        adminEmail: settingsMap.admin_email || 'admin@fooddelivery.com',
         supportPhone: settingsMap.support_phone || '+225 0123456789',
         deliveryFee: settingsMap.delivery_fee || '1500',
         minOrderAmount: settingsMap.min_order_amount || '5000',
@@ -71,11 +70,7 @@ export const usePlatformSettings = () => {
       });
     } catch (error) {
       console.error('Error al cargar la configuración:', error);
-      toast({
-        title: "Error",
-        description: "No se pudo cargar la configuración",
-        variant: "destructive",
-      });
+      toast.error('No se pudo cargar la configuración');
     } finally {
       setIsLoading(false);
     }
@@ -110,17 +105,10 @@ export const usePlatformSettings = () => {
       }
 
       setSettings(newSettings);
-      toast({
-        title: "Éxito",
-        description: "Configuración guardada exitosamente",
-      });
+      toast.success('Configuración guardada exitosamente');
     } catch (error) {
       console.error('Error al guardar la configuración:', error);
-      toast({
-        title: "Error",
-        description: "No se pudo guardar la configuración",
-        variant: "destructive",
-      });
+      toast.error('No se pudo guardar la configuración');
       throw error;
     }
   };

@@ -12,6 +12,7 @@ import { RestaurantReviews } from '@/components/restaurant/RestaurantReviews';
 import { RestaurantProfile } from '@/components/restaurant/RestaurantProfile';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { useLanguage } from '@/hooks/useLanguage';
 import { toast } from 'sonner';
 
 interface Restaurant {
@@ -32,6 +33,7 @@ const RestaurantDashboard = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, profile } = useAuth();
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('overview');
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const [loading, setLoading] = useState(true);
@@ -56,7 +58,7 @@ const RestaurantDashboard = () => {
       
       // Vérifier que l'utilisateur est le propriétaire
       if (data.owner_id !== user?.id && profile?.user_type !== 'admin') {
-        toast.error('Accès non autorisé');
+        toast.error('Acceso no autorizado');
         navigate('/');
         return;
       }
@@ -64,7 +66,7 @@ const RestaurantDashboard = () => {
       setRestaurant(data);
     } catch (error: any) {
       console.error('Error fetching restaurant:', error);
-      toast.error('Restaurant introuvable');
+      toast.error('Restaurante no encontrado');
       navigate('/');
     } finally {
       setLoading(false);
@@ -98,7 +100,7 @@ const RestaurantDashboard = () => {
       navigate(`/restaurant-dashboard/${data.id}`, { replace: true });
     } catch (error: any) {
       console.error('Error fetching user restaurant:', error);
-      toast.error('Erreur lors du chargement du restaurant');
+      toast.error('Error al cargar el restaurante');
       navigate('/create-restaurant');
     } finally {
       setLoading(false);
@@ -127,7 +129,7 @@ const RestaurantDashboard = () => {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-delivery-orange mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement du dashboard...</p>
+          <p className="mt-4 text-gray-600">{t('message.loading')}</p>
         </div>
       </div>
     );
@@ -138,15 +140,15 @@ const RestaurantDashboard = () => {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <Card className="w-96">
           <CardHeader>
-            <CardTitle>Aucun restaurant trouvé</CardTitle>
+            <CardTitle>Ningún restaurante encontrado</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-600 mb-4">Vous n'avez pas encore créé de restaurant.</p>
+            <p className="text-gray-600 mb-4">Aún no has creado un restaurante.</p>
             <Button 
               onClick={() => navigate('/create-restaurant')}
               className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
             >
-              Créer un restaurant
+              Crear un restaurante
             </Button>
           </CardContent>
         </Card>
@@ -161,20 +163,20 @@ const RestaurantDashboard = () => {
         <div className="px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Dashboard Restaurant</h1>
-              <p className="text-gray-600">Gérez {restaurant.name} en temps réel</p>
+              <h1 className="text-2xl font-bold text-gray-900">{t('restaurant.dashboard')}</h1>
+              <p className="text-gray-600">{t('restaurant.manage')} {restaurant.name} {t('restaurant.realTime')}</p>
             </div>
             <div className="flex items-center space-x-4">
               <div className="text-sm text-gray-600">
-                Statut: <span className={`font-medium ${restaurant.is_open ? 'text-green-600' : 'text-red-600'}`}>
-                  {restaurant.is_open ? 'Ouvert' : 'Fermé'}
+                {t('restaurant.status')}: <span className={`font-medium ${restaurant.is_open ? 'text-green-600' : 'text-red-600'}`}>
+                  {restaurant.is_open ? t('restaurant.open') : t('restaurant.closed')}
                 </span>
               </div>
               <Button
                 variant="outline"
                 onClick={() => navigate('/')}
               >
-                Retour à l'accueil
+                {t('restaurant.backToHome')}
               </Button>
             </div>
           </div>
@@ -187,23 +189,23 @@ const RestaurantDashboard = () => {
           <TabsList className="grid w-full grid-cols-5 mb-6">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
-              Vue d'ensemble
+              {t('restaurant.overview')}
             </TabsTrigger>
             <TabsTrigger value="menu" className="flex items-center gap-2">
               <Utensils className="h-4 w-4" />
-              Menu
+              {t('restaurant.menu')}
             </TabsTrigger>
             <TabsTrigger value="orders" className="flex items-center gap-2">
               <ShoppingCart className="h-4 w-4" />
-              Commandes
+              {t('restaurant.orders')}
             </TabsTrigger>
             <TabsTrigger value="reviews" className="flex items-center gap-2">
               <Star className="h-4 w-4" />
-              Avis
+              {t('restaurant.reviews')}
             </TabsTrigger>
             <TabsTrigger value="profile" className="flex items-center gap-2">
               <Settings className="h-4 w-4" />
-              Profil
+              {t('restaurant.profile')}
             </TabsTrigger>
           </TabsList>
 

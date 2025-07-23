@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,20 +7,22 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { TrendingUp, DollarSign, ShoppingCart, Users, Star } from 'lucide-react';
 import { useRestaurantStats } from '@/hooks/useRestaurantStats';
+import { useLanguage } from '@/hooks/useLanguage';
 
 const chartConfig = {
   revenue: {
-    label: "Revenus",
+    label: "Ingresos",
     color: "#3B82F6",
   },
   orders: {
-    label: "Commandes",
+    label: "Pedidos",
     color: "#F59E0B",
   },
 };
 
 export function RestaurantOverview() {
   const { id } = useParams();
+  const { t } = useLanguage();
   const stats = useRestaurantStats(id || '');
 
   if (stats.loading) {
@@ -27,7 +30,7 @@ export function RestaurantOverview() {
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-delivery-orange mx-auto"></div>
-          <p className="mt-2 text-gray-600">Chargement des statistiques...</p>
+          <p className="mt-2 text-gray-600">{t('restaurant.loadingStats')}</p>
         </div>
       </div>
     );
@@ -37,7 +40,7 @@ export function RestaurantOverview() {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center text-red-600">
-          <p>Erreur lors du chargement des statistiques</p>
+          <p>{t('restaurant.statsError')}</p>
           <p className="text-sm">{stats.error}</p>
         </div>
       </div>
@@ -46,56 +49,56 @@ export function RestaurantOverview() {
 
   const statsData = [
     {
-      title: 'Chiffre d\'affaires total',
-      value: `${stats.totalRevenue.toLocaleString()} FCFA`,
+      title: t('restaurant.totalRevenue'),
+      value: `${stats.totalRevenue.toLocaleString()} ${t('unit.fcfa')}`,
       change: stats.totalRevenue > 0 ? '+12%' : '',
       color: 'text-green-600',
       bgColor: 'bg-green-100',
       icon: DollarSign
     },
     {
-      title: 'Revenus du jour',
-      value: `${stats.todayRevenue.toLocaleString()} FCFA`,
-      subtitle: `${stats.pendingOrders} en attente`,
+      title: t('restaurant.todayRevenue'),
+      value: `${stats.todayRevenue.toLocaleString()} ${t('unit.fcfa')}`,
+      subtitle: `${stats.pendingOrders} ${t('restaurant.pendingOrders')}`,
       color: 'text-blue-600',
       bgColor: 'bg-blue-100',
       icon: TrendingUp
     },
     {
-      title: 'Commandes totales',
+      title: t('restaurant.totalOrders'),
       value: stats.totalOrders.toString(),
-      subtitle: `${stats.pendingOrders} en attente`,
+      subtitle: `${stats.pendingOrders} ${t('restaurant.pendingOrders')}`,
       color: 'text-orange-600',
       bgColor: 'bg-orange-100',
       icon: ShoppingCart
     },
     {
-      title: 'Panier moyen',
-      value: `${Math.round(stats.averageBasket).toLocaleString()} FCFA`,
+      title: t('restaurant.averageBasket'),
+      value: `${Math.round(stats.averageBasket).toLocaleString()} ${t('unit.fcfa')}`,
       change: stats.averageBasket > 0 ? '+5%' : '',
       color: 'text-purple-600',
       bgColor: 'bg-purple-100',
       icon: DollarSign
     },
     {
-      title: 'Clients actifs',
+      title: t('restaurant.activeClients'),
       value: stats.activeClients.toString(),
-      subtitle: 'Clients uniques',
+      subtitle: t('restaurant.uniqueClients'),
       color: 'text-indigo-600',
       bgColor: 'bg-indigo-100',
       icon: Users
     }
   ];
 
-  // Données simplifiées pour les graphiques
+  // Datos simplificados para los gráficos
   const revenueData = [
     { name: 'Lun', revenue: Math.max(0, Math.round(stats.todayRevenue * 0.8)) },
     { name: 'Mar', revenue: Math.max(0, Math.round(stats.todayRevenue * 0.6)) },
-    { name: 'Mer', revenue: Math.max(0, Math.round(stats.todayRevenue * 0.9)) },
-    { name: 'Jeu', revenue: stats.todayRevenue },
-    { name: 'Ven', revenue: Math.max(0, Math.round(stats.todayRevenue * 1.2)) },
-    { name: 'Sam', revenue: Math.max(0, Math.round(stats.todayRevenue * 1.5)) },
-    { name: 'Dim', revenue: Math.max(0, Math.round(stats.todayRevenue * 1.1)) }
+    { name: 'Mie', revenue: Math.max(0, Math.round(stats.todayRevenue * 0.9)) },
+    { name: 'Jue', revenue: stats.todayRevenue },
+    { name: 'Vie', revenue: Math.max(0, Math.round(stats.todayRevenue * 1.2)) },
+    { name: 'Sab', revenue: Math.max(0, Math.round(stats.todayRevenue * 1.5)) },
+    { name: 'Dom', revenue: Math.max(0, Math.round(stats.todayRevenue * 1.1)) }
   ];
 
   const orderData = [
@@ -142,7 +145,7 @@ export function RestaurantOverview() {
           {/* Revenue Chart */}
           <Card>
             <CardHeader>
-              <CardTitle>Revenus de la semaine</CardTitle>
+              <CardTitle>{t('restaurant.weekRevenue')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="h-[300px]">
@@ -168,7 +171,7 @@ export function RestaurantOverview() {
           {/* Orders Chart */}
           <Card>
             <CardHeader>
-              <CardTitle>Commandes par heure</CardTitle>
+              <CardTitle>{t('restaurant.ordersByHour')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="h-[300px]">
@@ -192,23 +195,23 @@ export function RestaurantOverview() {
             <CardHeader>
               <CardTitle className="flex items-center">
                 <ShoppingCart className="h-5 w-5 mr-2" />
-                Commandes récentes
+                {t('restaurant.recentOrders')}
               </CardTitle>
             </CardHeader>
             <CardContent>
               {stats.totalOrders > 0 ? (
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <span className="text-sm">Commandes en cours</span>
+                    <span className="text-sm">{t('restaurant.currentOrders')}</span>
                     <span className="text-sm font-medium text-blue-600">{stats.pendingOrders}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-sm">Total commandes</span>
+                    <span className="text-sm">{t('restaurant.totalOrders')}</span>
                     <span className="text-sm font-medium text-green-600">{stats.totalOrders}</span>
                   </div>
                 </div>
               ) : (
-                <p className="text-center py-4 text-gray-500">Aucune commande pour le moment</p>
+                <p className="text-center py-4 text-gray-500">{t('restaurant.noOrders')}</p>
               )}
             </CardContent>
           </Card>
@@ -217,12 +220,12 @@ export function RestaurantOverview() {
             <CardHeader>
               <CardTitle className="flex items-center">
                 <Star className="h-5 w-5 mr-2" />
-                Avis récents
+                {t('restaurant.recentReviews')}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-center py-4 text-gray-500">
-                <p>Aucun avis pour le moment</p>
+                <p>{t('restaurant.noReviews')}</p>
               </div>
             </CardContent>
           </Card>
@@ -231,18 +234,18 @@ export function RestaurantOverview() {
             <CardHeader>
               <CardTitle className="flex items-center">
                 <TrendingUp className="h-5 w-5 mr-2" />
-                Performance
+                {t('restaurant.performance')}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm">Clients actifs</span>
+                  <span className="text-sm">{t('restaurant.activeClients')}</span>
                   <span className="text-sm font-medium">{stats.activeClients}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm">Panier moyen</span>
-                  <span className="text-sm font-medium">{Math.round(stats.averageBasket).toLocaleString()} FCFA</span>
+                  <span className="text-sm">{t('restaurant.averageBasket')}</span>
+                  <span className="text-sm font-medium">{Math.round(stats.averageBasket).toLocaleString()} {t('unit.fcfa')}</span>
                 </div>
               </div>
             </CardContent>
