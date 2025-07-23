@@ -6,15 +6,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
-import { User, ShoppingBag, Globe } from 'lucide-react';
+import { User, ShoppingBag } from 'lucide-react';
 
 const Profile = () => {
   const { user, profile } = useAuth();
-  const { t, language, setLanguage } = useLanguage();
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
@@ -45,13 +44,13 @@ const Profile = () => {
       setIsEditing(false);
       toast({
         title: t('message.success'),
-        description: t('profile.updated'),
+        description: t('message.updated'),
       });
     } catch (error) {
       console.error('Error updating profile:', error);
       toast({
         title: t('message.error'),
-        description: t('profile.error'),
+        description: "Error al actualizar el perfil",
         variant: "destructive",
       });
     }
@@ -89,25 +88,9 @@ const Profile = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center">
-            <User className="h-8 w-8 text-delivery-orange mr-3" />
-            <h1 className="text-3xl font-bold">{t('profile.title')}</h1>
-          </div>
-          
-          {/* Language Selector */}
-          <div className="flex items-center gap-2">
-            <Globe className="h-4 w-4 text-gray-600" />
-            <Select value={language} onValueChange={setLanguage}>
-              <SelectTrigger className="w-32">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="es">Español</SelectItem>
-                <SelectItem value="fr">Français</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="flex items-center mb-6">
+          <User className="h-8 w-8 text-delivery-orange mr-3" />
+          <h1 className="text-3xl font-bold">{t('profile.title')}</h1>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

@@ -1,32 +1,29 @@
+
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, User, Lock, Eye, EyeOff, Phone } from 'lucide-react';
+import { ArrowLeft, Lock, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
-import { useLanguage } from '@/hooks/useLanguage';
 import { UsernameInput } from '@/components/UsernameInput';
 import { validateUsername } from '@/utils/authUtils';
 
 const Register = () => {
   const [formData, setFormData] = useState({
     username: '',
-    password: '',
-    confirmPassword: '',
     firstName: '',
     lastName: '',
-    phone: '',
-    whatsappNumber: '',
+    password: '',
+    confirmPassword: ''
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const { signUp, user } = useAuth();
   const { toast } = useToast();
-  const { t } = useLanguage();
   const navigate = useNavigate();
 
   // Rediriger si déjà connecté
@@ -36,8 +33,18 @@ const Register = () => {
     }
   }, [user, navigate]);
 
-  const handleChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleUsernameChange = (username: string) => {
+    setFormData({
+      ...formData,
+      username
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -46,17 +53,17 @@ const Register = () => {
     const validation = validateUsername(formData.username);
     if (!validation.isValid) {
       toast({
-        title: t('auth.registerError'),
+        title: "Nom d'utilisateur invalide",
         description: validation.error,
         variant: "destructive"
       });
       return;
     }
-
+    
     if (formData.password !== formData.confirmPassword) {
       toast({
-        title: t('auth.registerError'),
-        description: t('auth.passwordsDoNotMatch'),
+        title: "Erreur",
+        description: "Les mots de passe ne correspondent pas",
         variant: "destructive"
       });
       return;
@@ -64,8 +71,8 @@ const Register = () => {
 
     if (formData.password.length < 6) {
       toast({
-        title: t('auth.registerError'),
-        description: t('auth.passwordTooShort'),
+        title: "Erreur",
+        description: "Le mot de passe doit contenir au moins 6 caractères",
         variant: "destructive"
       });
       return;
@@ -74,27 +81,30 @@ const Register = () => {
     setLoading(true);
 
     try {
-      const { error } = await signUp(formData.username, formData.password);
+      const { error } = await signUp(
+        formData.username,
+        formData.password,
+        formData.firstName,
+        formData.lastName
+      );
       
       if (error) {
-        console.log('Registration error:', error);
-        
         toast({
-          title: t('auth.registerError'),
-          description: error.message || t('auth.userExists'),
+          title: "Erreur d'inscription",
+          description: error.message || "Une erreur est survenue lors de l'inscription",
           variant: "destructive"
         });
       } else {
         toast({
-          title: t('auth.registerSuccess'),
-          description: t('auth.registerSuccessDesc')
+          title: "Inscription réussie",
+          description: "Votre compte a été créé avec succès"
         });
-        navigate('/');
+        navigate('/login');
       }
     } catch (error) {
       toast({
-        title: t('message.error'),
-        description: t('auth.registerError'),
+        title: "Erreur",
+        description: "Une erreur est survenue lors de l'inscription",
         variant: "destructive"
       });
     } finally {
@@ -102,111 +112,76 @@ const Register = () => {
     }
   };
 
+  const isFormValid = validateUsername(formData.username).isValid && 
+                     formData.password.length >= 6 && 
+                     formData.password === formData.confirmPassword;
+
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-8">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
           <div className="flex items-center mb-4">
             <Link to="/">
               <Button variant="ghost" className="mr-2">
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                {t('auth.back')}
+                Retour
               </Button>
             </Link>
           </div>
-          <CardTitle className="text-2xl font-bold text-center">{t('auth.registerTitle')}</CardTitle>
+          <CardTitle className="text-2xl font-bold text-center">Inscription</CardTitle>
           <p className="text-gray-600 text-center">
-            {t('auth.registerSubtitle')}
+            Créez votre compte FoodDelivery
           </p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <UsernameInput
               value={formData.username}
-              onChange={(value) => handleChange('username', value)}
+              onChange={handleUsernameChange}
               disabled={loading}
-              showEmailPreview={false}
-              label={t('auth.username')}
+              showEmailPreview={true}
             />
-            
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="firstName">{t('auth.firstName')}</Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                  <Input
-                    id="firstName"
-                    type="text"
-                    placeholder={t('auth.firstName')}
-                    value={formData.firstName}
-                    onChange={(e) => handleChange('firstName', e.target.value)}
-                    className="pl-10"
-                    required
-                    disabled={loading}
-                  />
-                </div>
+                <Label htmlFor="firstName">Prénom</Label>
+                <Input
+                  id="firstName"
+                  name="firstName"
+                  type="text"
+                  placeholder="Prénom"
+                  value={formData.firstName}
+                  onChange={handleChange}
+                  disabled={loading}
+                  autoComplete="given-name"
+                />
               </div>
-              
               <div className="space-y-2">
-                <Label htmlFor="lastName">{t('auth.lastName')}</Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                  <Input
-                    id="lastName"
-                    type="text"
-                    placeholder={t('auth.lastName')}
-                    value={formData.lastName}
-                    onChange={(e) => handleChange('lastName', e.target.value)}
-                    className="pl-10"
-                    required
-                    disabled={loading}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="phone">{t('auth.phone')}</Label>
-              <div className="relative">
-                <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Label htmlFor="lastName">Nom</Label>
                 <Input
-                  id="phone"
-                  type="tel"
-                  placeholder="+225 0123456789"
-                  value={formData.phone}
-                  onChange={(e) => handleChange('phone', e.target.value)}
-                  className="pl-10"
+                  id="lastName"
+                  name="lastName"
+                  type="text"
+                  placeholder="Nom"
+                  value={formData.lastName}
+                  onChange={handleChange}
                   disabled={loading}
+                  autoComplete="family-name"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="whatsappNumber">{t('auth.whatsapp')}</Label>
-              <div className="relative">
-                <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                <Input
-                  id="whatsappNumber"
-                  type="tel"
-                  placeholder="+225 0123456789"
-                  value={formData.whatsappNumber}
-                  onChange={(e) => handleChange('whatsappNumber', e.target.value)}
-                  className="pl-10"
-                  disabled={loading}
-                />
-              </div>
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="password">{t('auth.password')}</Label>
+              <Label htmlFor="password">Mot de passe *</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
                   id="password"
+                  name="password"
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
                   value={formData.password}
-                  onChange={(e) => handleChange('password', e.target.value)}
+                  onChange={handleChange}
                   className="pl-10 pr-10"
                   required
                   disabled={loading}
@@ -223,15 +198,16 @@ const Register = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">{t('auth.confirmPassword')}</Label>
+              <Label htmlFor="confirmPassword">Confirmer le mot de passe *</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
                   id="confirmPassword"
+                  name="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
                   placeholder="••••••••"
                   value={formData.confirmPassword}
-                  onChange={(e) => handleChange('confirmPassword', e.target.value)}
+                  onChange={handleChange}
                   className="pl-10 pr-10"
                   required
                   disabled={loading}
@@ -246,21 +222,22 @@ const Register = () => {
                 </button>
               </div>
             </div>
-            
+
             <Button 
               type="submit" 
               className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
-              disabled={loading || !validateUsername(formData.username).isValid}
+              disabled={loading || !isFormValid}
             >
-              {loading ? t('auth.registering') : t('auth.registerButton')}
+              {loading ? 'Inscription...' : 'S\'inscrire'}
+              <UserPlus className="ml-2 h-4 w-4" />
             </Button>
           </form>
 
           <div className="mt-4 text-center">
             <p className="text-sm text-gray-600">
-              {t('auth.hasAccount')}{' '}
+              Déjà un compte ?{' '}
               <Link to="/login" className="text-delivery-orange hover:underline">
-                {t('auth.login')}
+                Se connecter
               </Link>
             </p>
           </div>

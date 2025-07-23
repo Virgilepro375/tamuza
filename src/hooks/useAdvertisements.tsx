@@ -12,7 +12,6 @@ export interface Advertisement {
   end_date: string;
   budget: string;
   status: 'scheduled' | 'active' | 'paused' | 'expired';
-  is_active: boolean;
   created_at: string;
   updated_at: string;
 }

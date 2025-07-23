@@ -32,14 +32,7 @@ export const useRestaurants = () => {
       }
 
       console.log('Restaurants fetched:', data);
-      
-      // Mapper les données pour s'assurer que tous les champs requis sont présents
-      const mappedRestaurants = data?.map(restaurant => ({
-        ...restaurant,
-        min_order_amount: restaurant.minimum_order || restaurant.min_order_amount || 0
-      })) || [];
-
-      setRestaurants(mappedRestaurants);
+      setRestaurants(data || []);
     } catch (err) {
       console.error('Error in fetchRestaurants:', err);
       setError(err.message || 'Erreur lors du chargement des restaurants');
