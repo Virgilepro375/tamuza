@@ -19,7 +19,7 @@ const Index = () => {
 
   const featuredRestaurants = restaurants.slice(0, 3);
   const featuredCategories = categories.slice(0, 3);
-  const activeAds = advertisements.filter(ad => ad.is_active);
+  const activeAds = advertisements.filter(ad => ad.status === 'active');
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -189,7 +189,7 @@ const Index = () => {
                           {restaurant.delivery_time} {t('unit.minutes')}
                         </span>
                         <span className="text-sm text-gray-500">
-                          {restaurant.min_order_amount} {t('unit.fcfa')}
+                          {restaurant.minimum_order} {t('unit.fcfa')}
                         </span>
                       </div>
                     </div>

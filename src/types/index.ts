@@ -23,6 +23,7 @@ export interface Restaurant {
   image_url?: string;
   delivery_fee: number;
   minimum_order: number;
+  min_order_amount: number;
   delivery_time: number;
   is_open: boolean;
   owner_id?: string;

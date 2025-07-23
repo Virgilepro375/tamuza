@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, User, Lock, Eye, EyeOff, Phone } from 'lucide-react';
@@ -57,7 +56,7 @@ const Register = () => {
     if (formData.password !== formData.confirmPassword) {
       toast({
         title: t('auth.registerError'),
-        description: "Las contraseñas no coinciden",
+        description: t('auth.passwordsDoNotMatch'),
         variant: "destructive"
       });
       return;
@@ -66,7 +65,7 @@ const Register = () => {
     if (formData.password.length < 6) {
       toast({
         title: t('auth.registerError'),
-        description: "La contraseña debe tener al menos 6 caracteres",
+        description: t('auth.passwordTooShort'),
         variant: "destructive"
       });
       return;
@@ -75,14 +74,7 @@ const Register = () => {
     setLoading(true);
 
     try {
-      const { error } = await signUp(
-        formData.username,
-        formData.password,
-        formData.firstName,
-        formData.lastName,
-        formData.phone,
-        formData.whatsappNumber
-      );
+      const { error } = await signUp(formData.username, formData.password);
       
       if (error) {
         console.log('Registration error:', error);
