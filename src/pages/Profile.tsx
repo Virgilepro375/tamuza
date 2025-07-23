@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
-import { User, ShoppingBag, Globe } from 'lucide-react';
+import { User, ShoppingBag, Globe, ArrowLeft, Settings, LayoutDashboard } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const Profile = () => {
@@ -79,6 +79,9 @@ const Profile = () => {
     });
   };
 
+  const isAdmin = profile?.role === 'admin';
+  const isRestaurantOwner = profile?.role === 'restaurant_owner';
+
   if (!user) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -97,9 +100,40 @@ const Profile = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="flex items-center mb-6">
-          <User className="h-8 w-8 text-delivery-orange mr-3" />
-          <h1 className="text-3xl font-bold">{t('profile.title')}</h1>
+        {/* Header with back button */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center">
+            <Link to="/" className="mr-4">
+              <Button variant="ghost" size="sm">
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                {t('profile.backToHome')}
+              </Button>
+            </Link>
+            <div className="flex items-center">
+              <User className="h-8 w-8 text-delivery-orange mr-3" />
+              <h1 className="text-3xl font-bold">{t('profile.title')}</h1>
+            </div>
+          </div>
+          
+          {/* Dashboard buttons */}
+          <div className="flex space-x-2">
+            {isAdmin && (
+              <Link to="/admin">
+                <Button variant="outline" size="sm">
+                  <LayoutDashboard className="h-4 w-4 mr-2" />
+                  {t('profile.adminDashboard')}
+                </Button>
+              </Link>
+            )}
+            {isRestaurantOwner && (
+              <Link to="/restaurant-dashboard">
+                <Button variant="outline" size="sm">
+                  <Settings className="h-4 w-4 mr-2" />
+                  {t('profile.restaurantDashboard')}
+                </Button>
+              </Link>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

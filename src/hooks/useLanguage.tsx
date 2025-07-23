@@ -52,6 +52,7 @@ const translations = {
     'home.title': 'Bienvenido a FoodDelivery',
     'home.subtitle': 'Deliciosa comida entregada a tu puerta',
     'home.cta': 'Pedir Ahora',
+    'home.orderNow': 'Pedir Ahora',
     'home.featuredRestaurants': 'Restaurantes Destacados',
     'home.categories': 'Categorías',
     'home.popularDishes': 'Platos Populares',
@@ -72,6 +73,14 @@ const translations = {
     'home.qualityGuaranteedDesc': 'Solo los mejores restaurantes',
     'home.securePayment': 'Pago Seguro',
     'home.securePaymentDesc': 'Múltiples opciones de pago',
+
+    // Restaurants page
+    'restaurants.title': 'Restaurantes',
+    'restaurants.backToHome': 'Volver al Inicio',
+    'restaurants.filterByCategory': 'Filtrar por Categoría',
+    'restaurants.all': 'Todos',
+    'restaurants.noRestaurants': 'No hay restaurantes disponibles',
+    'restaurants.noRestaurantsDesc': 'No se encontraron restaurantes en esta categoría',
 
     // Cart
     'cart.title': 'Carrito',
@@ -117,6 +126,9 @@ const translations = {
     'profile.startOrdering': 'Comenzar a Pedir',
     'profile.language': 'Idioma',
     'profile.languageDesc': 'Selecciona tu idioma preferido',
+    'profile.backToHome': 'Volver al Inicio',
+    'profile.adminDashboard': 'Panel de Administración',
+    'profile.restaurantDashboard': 'Panel de Restaurante',
 
     // Admin
     'admin.dashboard': 'Panel de Control',
@@ -250,6 +262,7 @@ const translations = {
     'home.title': 'Bienvenue sur FoodDelivery',
     'home.subtitle': 'Délicieuse nourriture livrée à votre porte',
     'home.cta': 'Commander Maintenant',
+    'home.orderNow': 'Commander Maintenant',
     'home.featuredRestaurants': 'Restaurants en Vedette',
     'home.categories': 'Catégories',
     'home.popularDishes': 'Plats Populaires',
@@ -270,6 +283,14 @@ const translations = {
     'home.qualityGuaranteedDesc': 'Seulement les meilleurs restaurants',
     'home.securePayment': 'Paiement Sécurisé',
     'home.securePaymentDesc': 'Plusieurs options de paiement',
+
+    // Restaurants page
+    'restaurants.title': 'Restaurants',
+    'restaurants.backToHome': 'Retour à l\'Accueil',
+    'restaurants.filterByCategory': 'Filtrer par Catégorie',
+    'restaurants.all': 'Tous',
+    'restaurants.noRestaurants': 'Aucun restaurant disponible',
+    'restaurants.noRestaurantsDesc': 'Aucun restaurant trouvé dans cette catégorie',
 
     // Cart
     'cart.title': 'Panier',
@@ -315,6 +336,9 @@ const translations = {
     'profile.startOrdering': 'Commencer à Commander',
     'profile.language': 'Langue',
     'profile.languageDesc': 'Sélectionnez votre langue préférée',
+    'profile.backToHome': 'Retour à l\'Accueil',
+    'profile.adminDashboard': 'Tableau de Bord Admin',
+    'profile.restaurantDashboard': 'Tableau de Bord Restaurant',
 
     // Admin
     'admin.dashboard': 'Tableau de Bord',
