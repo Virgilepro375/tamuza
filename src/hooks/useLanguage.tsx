@@ -25,6 +25,8 @@ const translations = {
     'nav.admin': 'Admin',
     'nav.myOrders': 'Mis Pedidos',
     'nav.settings': 'Configuración',
+    'nav.cart': 'Carrito',
+    'nav.myAccount': 'Mi Cuenta',
 
     // Home page
     'home.title': 'Bienvenido a FoodDelivery',
@@ -40,6 +42,11 @@ const translations = {
     'home.testimonials': 'Testimonios',
     'home.contact': 'Contacto',
     'home.about': 'Acerca de',
+    'home.orderNow': 'Pedir Ahora',
+    'home.viewMenu': 'Ver Menú',
+    'home.findRestaurants': 'Buscar Restaurantes',
+    'home.exploreCategories': 'Explorar Categorías',
+    'home.allCategories': 'Todas las Categorías',
 
     // Cart
     'cart.title': 'Carrito',
@@ -69,6 +76,8 @@ const translations = {
     'payment.mobileMoneyDesc': 'Orange Money, MTN Money',
     'payment.card': 'Tarjeta Bancaria',
     'payment.cardDesc': 'Visa, Mastercard',
+    'payment.method': 'Método de Pago',
+    'payment.selectMethod': 'Seleccionar método de pago',
 
     // Profile
     'profile.title': 'Mi Perfil',
@@ -83,6 +92,29 @@ const translations = {
     'profile.noOrders': 'No hay pedidos aún',
     'profile.noOrdersDesc': 'Una vez que realices un pedido, aparecerá aquí',
     'profile.startOrdering': 'Comenzar a Pedir',
+    'profile.saveChanges': 'Guardar Cambios',
+    'profile.cancel': 'Cancelar',
+    'profile.edit': 'Editar',
+    'profile.save': 'Guardar',
+    'profile.updating': 'Actualizando...',
+    'profile.updated': 'Perfil actualizado correctamente',
+    'profile.error': 'Error al actualizar el perfil',
+
+    // Restaurants
+    'restaurants.title': 'Restaurantes',
+    'restaurants.searchPlaceholder': 'Buscar restaurantes...',
+    'restaurants.noResults': 'No se encontraron restaurantes',
+    'restaurants.noResultsDesc': 'Intenta con diferentes términos de búsqueda',
+    'restaurants.categories': 'Categorías',
+    'restaurants.allCategories': 'Todas las Categorías',
+    'restaurants.loading': 'Cargando restaurantes...',
+    'restaurants.error': 'Error al cargar restaurantes',
+    'restaurants.tryAgain': 'Intentar de nuevo',
+    'restaurants.filters': 'Filtros',
+    'restaurants.sortBy': 'Ordenar por',
+    'restaurants.rating': 'Calificación',
+    'restaurants.deliveryTime': 'Tiempo de entrega',
+    'restaurants.minOrder': 'Pedido mínimo',
 
     // Admin
     'admin.dashboard': 'Panel de Control',
@@ -119,6 +151,12 @@ const translations = {
     'admin.maintenanceMessage': 'Mensaje de Mantenimiento',
     'admin.language': 'Idioma',
     'admin.defaultLanguage': 'Idioma por Defecto',
+
+    // Settings
+    'settings.language': 'Idioma',
+    'settings.selectLanguage': 'Seleccionar idioma',
+    'settings.spanish': 'Español',
+    'settings.french': 'Français',
 
     // Common
     'button.save': 'Guardar',
@@ -379,8 +417,6 @@ const translations = {
     'unit.banks': 'bancos',
     'unit.atm': 'cajero automático',
     'unit.atms': 'cajeros automáticos',
-    'unit.restaurant': 'restaurante',
-    'unit.restaurants': 'restaurantes',
     'unit.cafe': 'café',
     'unit.cafes': 'cafés',
     'unit.bar': 'bar',
@@ -411,8 +447,6 @@ const translations = {
     'unit.continents': 'continentes',
     'unit.planet': 'planeta',
     'unit.planets': 'planetas',
-    'unit.star': 'estrella',
-    'unit.stars': 'estrellas',
     'unit.galaxy': 'galaxia',
     'unit.galaxies': 'galaxias',
     'unit.universe': 'universo',
@@ -431,6 +465,8 @@ const translations = {
     'nav.admin': 'Admin',
     'nav.myOrders': 'Mes Commandes',
     'nav.settings': 'Paramètres',
+    'nav.cart': 'Panier',
+    'nav.myAccount': 'Mon Compte',
 
     // Home page
     'home.title': 'Bienvenue sur FoodDelivery',
@@ -446,6 +482,11 @@ const translations = {
     'home.testimonials': 'Témoignages',
     'home.contact': 'Contact',
     'home.about': 'À propos',
+    'home.orderNow': 'Commander Maintenant',
+    'home.viewMenu': 'Voir le Menu',
+    'home.findRestaurants': 'Trouver des Restaurants',
+    'home.exploreCategories': 'Explorer les Catégories',
+    'home.allCategories': 'Toutes les Catégories',
 
     // Cart
     'cart.title': 'Panier',
@@ -475,6 +516,8 @@ const translations = {
     'payment.mobileMoneyDesc': 'Orange Money, MTN Money',
     'payment.card': 'Carte Bancaire',
     'payment.cardDesc': 'Visa, Mastercard',
+    'payment.method': 'Méthode de Paiement',
+    'payment.selectMethod': 'Sélectionner une méthode de paiement',
 
     // Profile
     'profile.title': 'Mon Profil',
@@ -489,6 +532,29 @@ const translations = {
     'profile.noOrders': 'Aucune commande pour le moment',
     'profile.noOrdersDesc': 'Une fois que vous aurez passé une commande, elle apparaîtra ici',
     'profile.startOrdering': 'Commencer à Commander',
+    'profile.saveChanges': 'Sauvegarder les Changements',
+    'profile.cancel': 'Annuler',
+    'profile.edit': 'Modifier',
+    'profile.save': 'Sauvegarder',
+    'profile.updating': 'Mise à jour...',
+    'profile.updated': 'Profil mis à jour avec succès',
+    'profile.error': 'Erreur lors de la mise à jour du profil',
+
+    // Restaurants
+    'restaurants.title': 'Restaurants',
+    'restaurants.searchPlaceholder': 'Rechercher des restaurants...',
+    'restaurants.noResults': 'Aucun restaurant trouvé',
+    'restaurants.noResultsDesc': 'Essayez avec d\'autres termes de recherche',
+    'restaurants.categories': 'Catégories',
+    'restaurants.allCategories': 'Toutes les Catégories',
+    'restaurants.loading': 'Chargement des restaurants...',
+    'restaurants.error': 'Erreur lors du chargement des restaurants',
+    'restaurants.tryAgain': 'Réessayer',
+    'restaurants.filters': 'Filtres',
+    'restaurants.sortBy': 'Trier par',
+    'restaurants.rating': 'Note',
+    'restaurants.deliveryTime': 'Temps de livraison',
+    'restaurants.minOrder': 'Commande minimale',
 
     // Admin
     'admin.dashboard': 'Tableau de Bord',
@@ -525,6 +591,12 @@ const translations = {
     'admin.maintenanceMessage': 'Message de Maintenance',
     'admin.language': 'Langue',
     'admin.defaultLanguage': 'Langue par Défaut',
+
+    // Settings
+    'settings.language': 'Langue',
+    'settings.selectLanguage': 'Sélectionner la langue',
+    'settings.spanish': 'Español',
+    'settings.french': 'Français',
 
     // Common
     'button.save': 'Sauvegarder',
@@ -785,8 +857,6 @@ const translations = {
     'unit.banks': 'banques',
     'unit.atm': 'distributeur automatique',
     'unit.atms': 'distributeurs automatiques',
-    'unit.restaurant': 'restaurant',
-    'unit.restaurants': 'restaurants',
     'unit.cafe': 'café',
     'unit.cafes': 'cafés',
     'unit.bar': 'bar',
@@ -817,8 +887,6 @@ const translations = {
     'unit.continents': 'continents',
     'unit.planet': 'planète',
     'unit.planets': 'planètes',
-    'unit.star': 'étoile',
-    'unit.stars': 'étoiles',
     'unit.galaxy': 'galaxie',
     'unit.galaxies': 'galaxies',
     'unit.universe': 'univers',
