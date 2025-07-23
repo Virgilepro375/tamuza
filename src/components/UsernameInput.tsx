@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 interface UsernameInputProps {
   value: string;
   onChange: (value: string) => void;
+  onValidationChange?: (isValid: boolean, isAvailable: boolean) => void;
   label?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -19,6 +20,7 @@ interface UsernameInputProps {
 export const UsernameInput: React.FC<UsernameInputProps> = ({
   value,
   onChange,
+  onValidationChange,
   label = "Nom d'utilisateur",
   placeholder = "nom_utilisateur",
   disabled = false,
@@ -34,6 +36,7 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
     if (!username.trim()) {
       setIsAvailable(null);
       setSuggestions([]);
+      onValidationChange?.(false, false);
       return;
     }
 
@@ -41,6 +44,7 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
     if (!validation.isValid) {
       setIsAvailable(null);
       setSuggestions([]);
+      onValidationChange?.(false, false);
       return;
     }
 
@@ -59,6 +63,7 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
         console.warn('Error checking profile:', profileError);
         setIsAvailable(true);
         setSuggestions([]);
+        onValidationChange?.(true, true);
         return;
       }
 
@@ -75,22 +80,26 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
           `${username}_user`
         ];
         setSuggestions(baseSuggestions.slice(0, 4));
+        onValidationChange?.(true, false);
       } else {
         setIsAvailable(true);
         setSuggestions([]);
+        onValidationChange?.(true, true);
       }
       
     } catch (error) {
       console.error('Error checking username:', error);
       setIsAvailable(true);
       setSuggestions([]);
+      onValidationChange?.(true, true);
     } finally {
       setIsChecking(false);
     }
   };
 
   useEffect(() => {
-    setValidation(validateUsername(value));
+    const newValidation = validateUsername(value);
+    setValidation(newValidation);
     
     if (checkTimeoutId) {
       clearTimeout(checkTimeoutId);

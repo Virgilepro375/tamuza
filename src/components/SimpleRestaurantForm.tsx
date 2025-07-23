@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -46,7 +47,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [usernameValidation, setUsernameValidation] = useState({ isValid: false, isAvailable: false });
+  const [usernameStatus, setUsernameStatus] = useState({ isValid: false, isAvailable: false });
 
   const generateNewPassword = () => {
     const newPassword = generatePassword();
@@ -70,7 +71,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
 
   // Fonction pour recevoir le statut de validation du UsernameInput
   const handleUsernameValidation = (isValid: boolean, isAvailable: boolean) => {
-    setUsernameValidation({ isValid, isAvailable });
+    setUsernameStatus({ isValid, isAvailable });
   };
 
   const handleImageChange = (imageUrl: string) => {
@@ -91,7 +92,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
     }
 
     // Vérifier si le nom d'utilisateur est disponible
-    if (usernameValidation.isAvailable === false) {
+    if (!usernameStatus.isAvailable) {
       toast.error('Ce nom d\'utilisateur est déjà pris. Veuillez en choisir un autre.');
       return;
     }
@@ -253,8 +254,8 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
   // Logique de validation corrigée
   const isFormValid = 
     managerData.username.trim() &&
-    usernameValidation.isValid &&
-    usernameValidation.isAvailable &&
+    usernameStatus.isValid &&
+    usernameStatus.isAvailable &&
     managerData.firstName.trim() &&
     managerData.lastName.trim() &&
     managerData.password &&
@@ -304,6 +305,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
             <UsernameInput
               value={managerData.username}
               onChange={handleUsernameChange}
+              onValidationChange={handleUsernameValidation}
               label="Nom d'utilisateur"
               placeholder="Nom d'utilisateur unique"
               disabled={loading}
