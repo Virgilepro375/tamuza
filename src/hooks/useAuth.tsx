@@ -9,6 +9,7 @@ interface UserProfile {
   first_name: string | null;
   last_name: string | null;
   phone: string | null;
+  whatsapp_number: string | null;
   user_type: 'client' | 'restaurant' | 'admin';
   created_at: string;
   updated_at: string;
