@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/hooks/useLanguage';
 import { UsernameInput } from '@/components/UsernameInput';
 import { validateUsername } from '@/utils/authUtils';
 
@@ -24,6 +25,7 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
   const { signUp, user } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   // Rediriger si déjà connecté
@@ -53,7 +55,7 @@ const Register = () => {
     const validation = validateUsername(formData.username);
     if (!validation.isValid) {
       toast({
-        title: "Nom d'utilisateur invalide",
+        title: t('auth.registerError'),
         description: validation.error,
         variant: "destructive"
       });
@@ -62,7 +64,7 @@ const Register = () => {
     
     if (formData.password !== formData.confirmPassword) {
       toast({
-        title: "Erreur",
+        title: t('message.error'),
         description: "Les mots de passe ne correspondent pas",
         variant: "destructive"
       });
@@ -71,7 +73,7 @@ const Register = () => {
 
     if (formData.password.length < 6) {
       toast({
-        title: "Erreur",
+        title: t('message.error'),
         description: "Le mot de passe doit contenir au moins 6 caractères",
         variant: "destructive"
       });
@@ -90,21 +92,21 @@ const Register = () => {
       
       if (error) {
         toast({
-          title: "Erreur d'inscription",
-          description: error.message || "Une erreur est survenue lors de l'inscription",
+          title: t('auth.registerError'),
+          description: error.message || t('auth.registerError'),
           variant: "destructive"
         });
       } else {
         toast({
-          title: "Inscription réussie",
-          description: "Votre compte a été créé avec succès"
+          title: t('auth.registerSuccess'),
+          description: t('message.created')
         });
         navigate('/login');
       }
     } catch (error) {
       toast({
-        title: "Erreur",
-        description: "Une erreur est survenue lors de l'inscription",
+        title: t('message.error'),
+        description: t('auth.registerError'),
         variant: "destructive"
       });
     } finally {
@@ -124,13 +126,13 @@ const Register = () => {
             <Link to="/">
               <Button variant="ghost" className="mr-2">
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                Retour
+                {t('auth.backToHome')}
               </Button>
             </Link>
           </div>
-          <CardTitle className="text-2xl font-bold text-center">Inscription</CardTitle>
+          <CardTitle className="text-2xl font-bold text-center">{t('auth.register')}</CardTitle>
           <p className="text-gray-600 text-center">
-            Créez votre compte FoodDelivery
+            {t('auth.registerDesc')}
           </p>
         </CardHeader>
         <CardContent>
@@ -144,12 +146,12 @@ const Register = () => {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="firstName">Prénom</Label>
+                <Label htmlFor="firstName">{t('auth.firstName')}</Label>
                 <Input
                   id="firstName"
                   name="firstName"
                   type="text"
-                  placeholder="Prénom"
+                  placeholder={t('auth.firstName')}
                   value={formData.firstName}
                   onChange={handleChange}
                   disabled={loading}
@@ -157,12 +159,12 @@ const Register = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="lastName">Nom</Label>
+                <Label htmlFor="lastName">{t('auth.lastName')}</Label>
                 <Input
                   id="lastName"
                   name="lastName"
                   type="text"
-                  placeholder="Nom"
+                  placeholder={t('auth.lastName')}
                   value={formData.lastName}
                   onChange={handleChange}
                   disabled={loading}
@@ -172,7 +174,7 @@ const Register = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Mot de passe *</Label>
+              <Label htmlFor="password">{t('auth.password')} *</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
@@ -198,7 +200,7 @@ const Register = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirmer le mot de passe *</Label>
+              <Label htmlFor="confirmPassword">{t('auth.confirmPassword')} *</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
@@ -228,16 +230,16 @@ const Register = () => {
               className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
               disabled={loading || !isFormValid}
             >
-              {loading ? 'Inscription...' : 'S\'inscrire'}
+              {loading ? t('message.loading') : t('auth.register')}
               <UserPlus className="ml-2 h-4 w-4" />
             </Button>
           </form>
 
           <div className="mt-4 text-center">
             <p className="text-sm text-gray-600">
-              Déjà un compte ?{' '}
+              {t('auth.hasAccount')}{' '}
               <Link to="/login" className="text-delivery-orange hover:underline">
-                Se connecter
+                {t('auth.login')}
               </Link>
             </p>
           </div>

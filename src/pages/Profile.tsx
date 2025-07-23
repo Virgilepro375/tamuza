@@ -9,11 +9,12 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
-import { User, ShoppingBag } from 'lucide-react';
+import { User, ShoppingBag, Globe } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const Profile = () => {
   const { user, profile } = useAuth();
-  const { t } = useLanguage();
+  const { t, language, setLanguage } = useLanguage();
   const { toast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
@@ -68,6 +69,14 @@ const Profile = () => {
       });
     }
     setIsEditing(!isEditing);
+  };
+
+  const handleLanguageChange = (newLanguage: string) => {
+    setLanguage(newLanguage as 'es' | 'fr');
+    toast({
+      title: t('message.success'),
+      description: t('message.updated'),
+    });
   };
 
   if (!user) {
@@ -169,25 +178,54 @@ const Profile = () => {
             </CardContent>
           </Card>
 
-          {/* Order History */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <ShoppingBag className="h-5 w-5 mr-2" />
-                {t('profile.orderHistory')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center py-8">
-                <ShoppingBag className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold mb-2">{t('profile.noOrders')}</h3>
-                <p className="text-gray-600 mb-4">{t('profile.noOrdersDesc')}</p>
-                <Link to="/restaurants">
-                  <Button>{t('profile.startOrdering')}</Button>
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
+          {/* Language Settings and Order History */}
+          <div className="space-y-8">
+            {/* Language Settings */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Globe className="h-5 w-5 mr-2" />
+                  {t('profile.language')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div>
+                    <Label>{t('profile.languageDesc')}</Label>
+                    <Select value={language} onValueChange={handleLanguageChange}>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="es">Español</SelectItem>
+                        <SelectItem value="fr">Français</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Order History */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <ShoppingBag className="h-5 w-5 mr-2" />
+                  {t('profile.orderHistory')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8">
+                  <ShoppingBag className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">{t('profile.noOrders')}</h3>
+                  <p className="text-gray-600 mb-4">{t('profile.noOrdersDesc')}</p>
+                  <Link to="/restaurants">
+                    <Button>{t('profile.startOrdering')}</Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </div>
