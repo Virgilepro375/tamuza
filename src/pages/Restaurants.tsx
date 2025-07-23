@@ -1,16 +1,40 @@
 
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Clock, Star, ChefHat, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useRestaurants } from '@/hooks/useRestaurants';
 import { useCategories } from '@/hooks/useCategories';
+import { useLanguage } from '@/hooks/useLanguage';
 
 const Restaurants = () => {
   const { restaurants, loading, error } = useRestaurants();
   const { categories } = useCategories();
+  const { t } = useLanguage();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
+    searchParams.get('category')
+  );
+
+  useEffect(() => {
+    const categoryParam = searchParams.get('category');
+    setSelectedCategoryId(categoryParam);
+  }, [searchParams]);
+
+  const filteredRestaurants = selectedCategoryId
+    ? restaurants.filter(restaurant => restaurant.category_id === selectedCategoryId)
+    : restaurants;
+
+  const handleCategoryFilter = (categoryId: string | null) => {
+    setSelectedCategoryId(categoryId);
+    if (categoryId) {
+      setSearchParams({ category: categoryId });
+    } else {
+      setSearchParams({});
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -19,25 +43,30 @@ const Restaurants = () => {
           <Link to="/">
             <Button variant="outline" className="mr-4">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Retour à l'accueil
+              {t('restaurants.backToHome')}
             </Button>
           </Link>
-          <h1 className="text-3xl font-bold">Tous les restaurants</h1>
+          <h1 className="text-3xl font-bold">{t('restaurants.title')}</h1>
         </div>
 
         {/* Filtres par catégorie */}
         {categories.length > 0 && (
           <div className="mb-8">
-            <h2 className="text-xl font-semibold mb-4">Filtrer par catégorie</h2>
+            <h2 className="text-xl font-semibold mb-4">{t('restaurants.filterByCategory')}</h2>
             <div className="flex flex-wrap gap-2">
-              <Badge variant="outline" className="cursor-pointer hover:bg-primary hover:text-primary-foreground">
-                Tous
+              <Badge 
+                variant={selectedCategoryId === null ? "default" : "outline"}
+                className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
+                onClick={() => handleCategoryFilter(null)}
+              >
+                {t('restaurants.all')}
               </Badge>
               {categories.map((category) => (
                 <Badge 
                   key={category.id} 
-                  variant="outline" 
+                  variant={selectedCategoryId === category.id ? "default" : "outline"}
                   className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
+                  onClick={() => handleCategoryFilter(category.id)}
                 >
                   {category.name}
                 </Badge>
@@ -66,19 +95,19 @@ const Restaurants = () => {
           <div className="text-center py-20">
             <div className="text-red-500 mb-4">
               <ChefHat className="h-16 w-16 mx-auto mb-4" />
-              <h2 className="text-2xl font-semibold">Erreur de chargement</h2>
+              <h2 className="text-2xl font-semibold">{t('restaurants.error')}</h2>
               <p className="text-gray-600">{error}</p>
             </div>
           </div>
-        ) : restaurants.length === 0 ? (
+        ) : filteredRestaurants.length === 0 ? (
           <div className="text-center py-20">
             <ChefHat className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <h2 className="text-2xl font-semibold mb-4">Aucun restaurant disponible</h2>
-            <p className="text-gray-600">Les restaurants apparaîtront ici une fois qu'ils seront ajoutés à la plateforme</p>
+            <h2 className="text-2xl font-semibold mb-4">{t('restaurants.noRestaurants')}</h2>
+            <p className="text-gray-600">{t('restaurants.noRestaurantsDesc')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {restaurants.map((restaurant) => {
+            {filteredRestaurants.map((restaurant) => {
               // Find the category for this restaurant
               const restaurantCategory = categories.find(cat => cat.id === restaurant.category_id);
               
@@ -102,11 +131,11 @@ const Restaurants = () => {
                       </Badge>
                       {restaurant.is_open ? (
                         <Badge className="absolute top-4 right-4 bg-green-500 text-white">
-                          Ouvert
+                          {t('restaurants.open')}
                         </Badge>
                       ) : (
                         <Badge className="absolute top-4 right-4 bg-red-500 text-white">
-                          Fermé
+                          {t('restaurants.closed')}
                         </Badge>
                       )}
                     </div>
@@ -124,20 +153,20 @@ const Restaurants = () => {
                       <div className="flex justify-between items-center text-sm text-gray-600">
                         <div className="flex items-center">
                           <Clock className="h-4 w-4 mr-1" />
-                          {restaurant.delivery_time || 30} min
+                          {restaurant.delivery_time || 30} {t('time.minutes')}
                         </div>
                         <div className="flex items-center">
                           <Star className="h-4 w-4 mr-1 fill-yellow-400 text-yellow-400" />
                           4.5
                         </div>
                         <div className="text-delivery-orange font-semibold">
-                          {restaurant.delivery_fee || 0} FCFA
+                          {restaurant.delivery_fee || 0} {t('unit.fcfa')}
                         </div>
                       </div>
                       
                       {restaurant.minimum_order && (
                         <div className="mt-2 text-xs text-gray-500">
-                          Commande minimum: {restaurant.minimum_order} FCFA
+                          {t('restaurants.minOrder')}: {restaurant.minimum_order} {t('unit.fcfa')}
                         </div>
                       )}
                     </CardContent>

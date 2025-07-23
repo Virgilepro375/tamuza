@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { User, LogOut, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
+import { useLanguage } from '@/hooks/useLanguage';
 import { toast } from '@/hooks/use-toast';
 import {
   DropdownMenu,
@@ -15,24 +16,30 @@ import {
 
 const Navbar = () => {
   const { user, signOut, loading } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
     try {
       await signOut();
       toast({
-        title: "Déconnexion réussie",
-        description: "Vous avez été déconnecté avec succès",
+        title: t('message.success'),
+        description: t('nav.logout'),
       });
       navigate('/');
     } catch (error) {
       console.error('Error during sign out:', error);
       toast({
-        title: "Erreur de déconnexion",
+        title: t('message.error'),
         description: "Une erreur est survenue lors de la déconnexion",
         variant: "destructive",
       });
     }
+  };
+
+  const handleMyOrders = () => {
+    // Créer une route pour les commandes ou naviguer vers le profil
+    navigate('/profile');
   };
 
   if (loading) {
@@ -53,7 +60,7 @@ const Navbar = () => {
             <Link to="/cart">
               <Button variant="ghost" size="sm">
                 <ShoppingCart className="h-4 w-4 mr-2" />
-                Panier
+                {t('nav.cart')}
               </Button>
             </Link>
 
@@ -62,20 +69,20 @@ const Navbar = () => {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="sm">
                     <User className="h-4 w-4 mr-2" />
-                    Mon compte
+                    {t('nav.myAccount')}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem asChild>
-                    <Link to="/profile">Mon profil</Link>
+                    <Link to="/profile">{t('nav.profile')}</Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/orders">Mes commandes</Link>
+                  <DropdownMenuItem onClick={handleMyOrders}>
+                    {t('nav.myOrders')}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut}>
                     <LogOut className="h-4 w-4 mr-2" />
-                    Se déconnecter
+                    {t('nav.logout')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -83,12 +90,12 @@ const Navbar = () => {
               <div className="flex space-x-2">
                 <Link to="/login">
                   <Button variant="ghost" size="sm">
-                    Se connecter
+                    {t('nav.login')}
                   </Button>
                 </Link>
                 <Link to="/register">
                   <Button size="sm" className="bg-delivery-orange hover:bg-delivery-orange-hover">
-                    S'inscrire
+                    {t('nav.register')}
                   </Button>
                 </Link>
               </div>

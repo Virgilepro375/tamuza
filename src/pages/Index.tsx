@@ -6,16 +6,19 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { MapPin, Clock, Star, ChefHat, Truck, Shield } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useCategories } from '@/hooks/useCategories';
 import { useAdvertisements } from '@/hooks/useAdvertisements';
+import { useLanguage } from '@/hooks/useLanguage';
 
 const Index = () => {
   const [restaurants, setRestaurants] = useState<any[]>([]);
   const [isLoadingRestaurants, setIsLoadingRestaurants] = useState(true);
   const { categories, isLoading: isLoadingCategories } = useCategories();
   const { advertisements, isLoading: isLoadingAds } = useAdvertisements();
+  const { t } = useLanguage();
+  const navigate = useNavigate();
 
   // Filtrer les publicités actives
   const activeAds = advertisements.filter(ad => ad.status === 'active');
@@ -65,6 +68,10 @@ const Index = () => {
     fetchRestaurants();
   }, []);
 
+  const handleOrderNow = () => {
+    navigate('/restaurants');
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
@@ -74,21 +81,21 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h1 className="text-5xl font-bold mb-6">
-              Livraison rapide à domicile
+              {t('home.title')}
             </h1>
             <p className="text-xl mb-8 opacity-90">
-              Découvrez les meilleurs restaurants de votre ville et commandez en quelques clics
+              {t('home.subtitle')}
             </p>
-            <Button size="lg" className="bg-white text-delivery-orange hover:bg-gray-100">
+            <Button size="lg" className="bg-white text-delivery-orange hover:bg-gray-100" onClick={handleOrderNow}>
               <MapPin className="mr-2 h-5 w-5" />
-              Commander maintenant
+              {t('home.orderNow')}
             </Button>
           </div>
 
           {/* Affichage des publicités actives */}
           {!isLoadingAds && activeAds.length > 0 && (
             <div className="mt-12">
-              <h2 className="text-2xl font-bold mb-6 text-center">Promotions en cours</h2>
+              <h2 className="text-2xl font-bold mb-6 text-center">{t('home.promotions')}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {activeAds.slice(0, 3).map((ad) => (
                   <Card key={ad.id} className="bg-white/10 backdrop-blur-sm border-white/20">
@@ -117,7 +124,7 @@ const Index = () => {
       {/* Categories Section */}
       <section className="py-16">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12">Parcourir par catégorie</h2>
+          <h2 className="text-3xl font-bold text-center mb-12">{t('home.browseCategories')}</h2>
           
           {isLoadingCategories ? (
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
@@ -131,7 +138,7 @@ const Index = () => {
           ) : categories.length > 0 ? (
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
               {categories.slice(0, 6).map((category) => (
-                <Link key={category.id} to="/restaurants" className="group">
+                <Link key={category.id} to={`/restaurants?category=${category.id}`} className="group">
                   <Card className="text-center p-6 hover:shadow-lg transition-all group-hover:scale-105">
                     <CardContent className="p-0">
                       <div className="w-16 h-16 mx-auto mb-4 rounded-full overflow-hidden bg-gray-100">
@@ -159,7 +166,7 @@ const Index = () => {
           ) : (
             <div className="text-center py-8">
               <ChefHat className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-600">Aucune catégorie disponible pour le moment</p>
+              <p className="text-gray-600">{t('home.noCategory')}</p>
             </div>
           )}
         </div>
@@ -168,7 +175,7 @@ const Index = () => {
       {/* Featured Restaurants */}
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12">Restaurants populaires</h2>
+          <h2 className="text-3xl font-bold text-center mb-12">{t('home.popularRestaurants')}</h2>
           
           {isLoadingRestaurants ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -213,14 +220,14 @@ const Index = () => {
                       <div className="flex justify-between items-center text-sm text-gray-600">
                         <div className="flex items-center">
                           <Clock className="h-4 w-4 mr-1" />
-                          {restaurant.delivery_time || 30} min
+                          {restaurant.delivery_time || 30} {t('time.minutes')}
                         </div>
                         <div className="flex items-center">
                           <Star className="h-4 w-4 mr-1 fill-yellow-400 text-yellow-400" />
                           4.5
                         </div>
                         <div className="text-delivery-orange font-semibold">
-                          {restaurant.delivery_fee || 0} FCFA
+                          {restaurant.delivery_fee || 0} {t('unit.fcfa')}
                         </div>
                       </div>
                     </CardContent>
@@ -231,10 +238,10 @@ const Index = () => {
           ) : (
             <div className="text-center py-8">
               <ChefHat className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-600 mb-4">Aucun restaurant disponible pour le moment</p>
+              <p className="text-gray-600 mb-4">{t('home.noRestaurant')}</p>
               <Link to="/restaurants">
                 <Button variant="outline">
-                  Découvrir d'autres restaurants
+                  {t('home.discoverOthers')}
                 </Button>
               </Link>
             </div>
@@ -244,7 +251,7 @@ const Index = () => {
             <div className="text-center mt-12">
               <Link to="/restaurants">
                 <Button size="lg" variant="outline">
-                  Voir tous les restaurants
+                  {t('home.seeAllRestaurants')}
                 </Button>
               </Link>
             </div>
@@ -255,33 +262,33 @@ const Index = () => {
       {/* Features Section */}
       <section className="py-16 bg-gray-100">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12">Pourquoi nous choisir ?</h2>
+          <h2 className="text-3xl font-bold text-center mb-12">{t('home.whyChooseUs')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="text-center">
               <div className="w-16 h-16 bg-delivery-orange rounded-full flex items-center justify-center mx-auto mb-4">
                 <Truck className="h-8 w-8 text-white" />
               </div>
-              <h3 className="text-xl font-semibold mb-4">Livraison rapide</h3>
+              <h3 className="text-xl font-semibold mb-4">{t('home.fastDelivery')}</h3>
               <p className="text-gray-600">
-                Recevez vos commandes en moins de 30 minutes partout en ville
+                {t('home.fastDeliveryDesc')}
               </p>
             </div>
             <div className="text-center">
               <div className="w-16 h-16 bg-delivery-orange rounded-full flex items-center justify-center mx-auto mb-4">
                 <ChefHat className="h-8 w-8 text-white" />
               </div>
-              <h3 className="text-xl font-semibold mb-4">Qualité garantie</h3>
+              <h3 className="text-xl font-semibold mb-4">{t('home.qualityGuaranteed')}</h3>
               <p className="text-gray-600">
-                Tous nos restaurants partenaires sont sélectionnés pour leur qualité
+                {t('home.qualityGuaranteedDesc')}
               </p>
             </div>
             <div className="text-center">
               <div className="w-16 h-16 bg-delivery-orange rounded-full flex items-center justify-center mx-auto mb-4">
                 <Shield className="h-8 w-8 text-white" />
               </div>
-              <h3 className="text-xl font-semibold mb-4">Paiement sécurisé</h3>
+              <h3 className="text-xl font-semibold mb-4">{t('home.securePayment')}</h3>
               <p className="text-gray-600">
-                Vos transactions sont protégées par nos systèmes de sécurité avancés
+                {t('home.securePaymentDesc')}
               </p>
             </div>
           </div>
