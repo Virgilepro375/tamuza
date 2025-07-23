@@ -14,10 +14,18 @@ interface OrderDetails {
   delivery_type: 'delivery' | 'pickup';
   delivery_address?: string;
   status: string;
+  delivery_status?: string;
   created_at: string;
+  estimated_delivery_time?: string;
   restaurant?: {
     name: string;
     phone?: string;
+  };
+  deliverer?: {
+    name: string;
+    phone: string;
+    vehicle: string;
+    rating: number;
   };
   order_items?: {
     id: string;
@@ -49,6 +57,7 @@ const OrderTracking = () => {
         .select(`
           *,
           restaurant:restaurants(name, phone),
+          deliverer:deliverers(name, phone, vehicle, rating),
           order_items(
             id,
             quantity,
@@ -98,7 +107,13 @@ const OrderTracking = () => {
         (payload) => {
           console.log('Mise à jour du statut de la commande en temps réel:', payload);
           if (payload.new && order) {
-            setOrder(prev => prev ? { ...prev, status: payload.new.status } : null);
+            setOrder(prev => prev ? { 
+              ...prev, 
+              status: payload.new.status,
+              delivery_status: payload.new.delivery_status,
+              estimated_delivery_time: payload.new.estimated_delivery_time,
+              deliverer_id: payload.new.deliverer_id
+            } : null);
           }
         }
       )
@@ -135,21 +150,54 @@ const OrderTracking = () => {
     );
   }
 
-  const statusSteps = [
-    { key: 'pending', label: 'Commande en attente', icon: CheckCircle },
-    { key: 'confirmed', label: 'Commande confirmée', icon: CheckCircle },
-    { key: 'preparing', label: 'En préparation', icon: ChefHat },
-    { key: 'ready', label: order.delivery_type === 'delivery' ? 'Prêt pour livraison' : 'Prêt à emporter', icon: Package },
-    ...(order.delivery_type === 'delivery' ? [
-      { key: 'delivering', label: 'En cours de livraison', icon: Truck },
-      { key: 'delivered', label: 'Livrée', icon: CheckCircle }
-    ] : [
-      { key: 'collected', label: 'Récupérée', icon: CheckCircle }
-    ])
-  ];
+  // Définir les étapes selon le type de commande
+  const getStatusSteps = () => {
+    const baseSteps = [
+      { key: 'pending', label: 'Commande en attente', icon: CheckCircle },
+      { key: 'confirmed', label: 'Commande confirmée', icon: CheckCircle },
+      { key: 'preparing', label: 'En préparation', icon: ChefHat }
+    ];
+
+    if (order.delivery_type === 'delivery') {
+      return [
+        ...baseSteps,
+        { key: 'ready', label: 'Prêt pour livraison', icon: Package },
+        { key: 'delivering', label: 'En cours de livraison', icon: Truck },
+        { key: 'delivered', label: 'Livrée', icon: CheckCircle }
+      ];
+    } else {
+      return [
+        ...baseSteps,
+        { key: 'ready', label: 'Prêt à emporter', icon: Package },
+        { key: 'collected', label: 'Récupérée', icon: CheckCircle }
+      ];
+    }
+  };
+
+  const statusSteps = getStatusSteps();
 
   const getCurrentStepIndex = () => {
-    return statusSteps.findIndex(step => step.key === order.status);
+    // Mapper les statuts aux étapes
+    const statusToStep: { [key: string]: string } = {
+      'pending': 'pending',
+      'confirmed': 'confirmed', 
+      'preparing': 'preparing',
+      'ready': 'ready',
+      'delivered': order.delivery_type === 'delivery' ? 'delivered' : 'collected'
+    };
+
+    // Pour les livraisons, vérifier aussi le delivery_status
+    if (order.delivery_type === 'delivery' && order.delivery_status) {
+      if (order.delivery_status === 'en_route' || order.delivery_status === 'picked_up') {
+        return statusSteps.findIndex(step => step.key === 'delivering');
+      }
+      if (order.delivery_status === 'delivered') {
+        return statusSteps.findIndex(step => step.key === 'delivered');
+      }
+    }
+
+    const mappedStatus = statusToStep[order.status] || order.status;
+    return statusSteps.findIndex(step => step.key === mappedStatus);
   };
 
   const getStepStatus = (index: number) => {
@@ -210,12 +258,46 @@ const OrderTracking = () => {
               </div>
             )}
 
+            {order.estimated_delivery_time && (
+              <div className="flex items-center space-x-3">
+                <Clock className="h-5 w-5 text-gray-400" />
+                <div>
+                  <p className="font-medium">Heure estimée</p>
+                  <p className="text-sm text-gray-600">
+                    {new Date(order.estimated_delivery_time).toLocaleTimeString('fr-FR', {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}
+                  </p>
+                </div>
+              </div>
+            )}
+
             {order.restaurant?.phone && (
               <div className="flex items-center space-x-3">
                 <Phone className="h-5 w-5 text-gray-400" />
                 <div>
                   <p className="font-medium">Contact restaurant</p>
                   <p className="text-sm text-gray-600">{order.restaurant.phone}</p>
+                </div>
+              </div>
+            )}
+
+            {order.deliverer && (
+              <div className="bg-blue-50 rounded-lg p-4">
+                <h4 className="font-medium mb-2">Votre livreur</h4>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">{order.deliverer.name}</p>
+                    <p className="text-sm text-gray-600">{order.deliverer.vehicle}</p>
+                    <p className="text-sm">⭐ {order.deliverer.rating}/5</p>
+                  </div>
+                  <div>
+                    <Button variant="outline" size="sm">
+                      <Phone className="h-4 w-4 mr-1" />
+                      {order.deliverer.phone}
+                    </Button>
+                  </div>
                 </div>
               </div>
             )}
@@ -236,7 +318,7 @@ const OrderTracking = () => {
                   <div key={step.key} className="flex items-center space-x-4">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
                       status === 'completed' ? 'bg-green-500 text-white' :
-                      status === 'current' ? 'bg-delivery-orange text-white' :
+                      status === 'current' ? 'bg-delivery-orange text-white animate-pulse' :
                       'bg-gray-200 text-gray-400'
                     }`}>
                       <StepIcon className="h-5 w-5" />
@@ -249,6 +331,9 @@ const OrderTracking = () => {
                       }`}>
                         {step.label}
                       </p>
+                      {status === 'current' && (
+                        <p className="text-sm text-gray-500 mt-1">En cours...</p>
+                      )}
                     </div>
                   </div>
                 );
