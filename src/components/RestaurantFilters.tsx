@@ -8,35 +8,32 @@ import {
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Filter } from 'lucide-react';
+import { Category } from '@/types';
 
 interface RestaurantFiltersProps {
-  onFiltersChange: (filters: {
-    categories: string[];
-    status: string[];
-  }) => void;
+  categories: Category[];
+  selectedCategory: string;
+  onCategoryChange: (categoryId: string) => void;
 }
 
-export const RestaurantFilters = ({ onFiltersChange }: RestaurantFiltersProps) => {
-  const [selectedCategories, setSelectedCategories] = React.useState<string[]>([]);
+export const RestaurantFilters = ({ 
+  categories, 
+  selectedCategory, 
+  onCategoryChange 
+}: RestaurantFiltersProps) => {
   const [selectedStatus, setSelectedStatus] = React.useState<string[]>([]);
 
-  const categories = ['Italien', 'Japonais', 'Fast Food', 'Français', 'Indien', 'Chinois'];
   const statusOptions = [
-    { value: 'active', label: 'Actif' },
-    { value: 'pending', label: 'En attente' },
-    { value: 'inactive', label: 'Inactif' }
+    { value: 'open', label: 'Ouvert' },
+    { value: 'closed', label: 'Fermé' }
   ];
 
-  const handleCategoryChange = (category: string, checked: boolean) => {
-    const newCategories = checked
-      ? [...selectedCategories, category]
-      : selectedCategories.filter(c => c !== category);
-    
-    setSelectedCategories(newCategories);
-    onFiltersChange({
-      categories: newCategories,
-      status: selectedStatus
-    });
+  const handleCategoryChange = (categoryId: string, checked: boolean) => {
+    if (checked) {
+      onCategoryChange(categoryId);
+    } else {
+      onCategoryChange('');
+    }
   };
 
   const handleStatusChange = (status: string, checked: boolean) => {
@@ -45,20 +42,14 @@ export const RestaurantFilters = ({ onFiltersChange }: RestaurantFiltersProps) =
       : selectedStatus.filter(s => s !== status);
     
     setSelectedStatus(newStatus);
-    onFiltersChange({
-      categories: selectedCategories,
-      status: newStatus
-    });
   };
 
   const clearFilters = () => {
-    setSelectedCategories([]);
+    onCategoryChange('');
     setSelectedStatus([]);
-    onFiltersChange({
-      categories: [],
-      status: []
-    });
   };
+
+  const hasActiveFilters = selectedCategory || selectedStatus.length > 0;
 
   return (
     <Popover>
@@ -66,9 +57,9 @@ export const RestaurantFilters = ({ onFiltersChange }: RestaurantFiltersProps) =
         <Button variant="outline">
           <Filter className="h-4 w-4 mr-2" />
           Filtres
-          {(selectedCategories.length > 0 || selectedStatus.length > 0) && (
+          {hasActiveFilters && (
             <span className="ml-2 bg-delivery-orange text-white text-xs px-2 py-1 rounded-full">
-              {selectedCategories.length + selectedStatus.length}
+              {(selectedCategory ? 1 : 0) + selectedStatus.length}
             </span>
           )}
         </Button>
@@ -87,19 +78,19 @@ export const RestaurantFilters = ({ onFiltersChange }: RestaurantFiltersProps) =
               <h5 className="text-sm font-medium mb-2">Catégories</h5>
               <div className="space-y-2">
                 {categories.map((category) => (
-                  <div key={category} className="flex items-center space-x-2">
+                  <div key={category.id} className="flex items-center space-x-2">
                     <Checkbox
-                      id={`category-${category}`}
-                      checked={selectedCategories.includes(category)}
+                      id={`category-${category.id}`}
+                      checked={selectedCategory === category.id}
                       onCheckedChange={(checked) => 
-                        handleCategoryChange(category, checked as boolean)
+                        handleCategoryChange(category.id, checked as boolean)
                       }
                     />
                     <label 
-                      htmlFor={`category-${category}`}
+                      htmlFor={`category-${category.id}`}
                       className="text-sm cursor-pointer"
                     >
-                      {category}
+                      {category.name}
                     </label>
                   </div>
                 ))}

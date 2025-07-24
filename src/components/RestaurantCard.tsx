@@ -6,26 +6,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { RestaurantSchedule } from './RestaurantSchedule';
 import { useLanguage } from '@/hooks/useLanguage';
-
-interface Restaurant {
-  id: string;
-  name: string;
-  description: string | null;
-  address: string;
-  image_url: string | null;
-  is_open: boolean;
-  delivery_fee: number;
-  delivery_time: number;
-  schedules?: Array<{
-    day_of_week: number;
-    open_time: string;
-    close_time: string;
-    is_open: boolean;
-  }>;
-}
+import { RestaurantWithSchedule } from '@/types';
 
 interface RestaurantCardProps {
-  restaurant: Restaurant;
+  restaurant: RestaurantWithSchedule;
 }
 
 export const RestaurantCard = ({ restaurant }: RestaurantCardProps) => {

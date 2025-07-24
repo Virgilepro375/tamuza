@@ -1,16 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { Restaurant } from '@/types';
-
-interface RestaurantWithSchedule extends Restaurant {
-  schedules?: Array<{
-    day_of_week: number;
-    open_time: string;
-    close_time: string;
-    is_open: boolean;
-  }>;
-}
+import { RestaurantWithSchedule } from '@/types';
 
 export const useRestaurants = () => {
   const [restaurants, setRestaurants] = useState<RestaurantWithSchedule[]>([]);
