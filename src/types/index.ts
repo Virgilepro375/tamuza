@@ -19,7 +19,7 @@ export interface Restaurant {
   address: string;
   phone?: string;
   email?: string;
-  description?: string; // Made optional to match database schema
+  description?: string;
   image_url?: string;
   delivery_fee: number;
   minimum_order: number;
@@ -28,15 +28,6 @@ export interface Restaurant {
   owner_id?: string;
   created_at: string;
   updated_at: string;
-}
-
-export interface RestaurantWithSchedule extends Restaurant {
-  schedules?: Array<{
-    day_of_week: number;
-    open_time: string;
-    close_time: string;
-    is_open: boolean;
-  }>;
 }
 
 export interface MenuItem {

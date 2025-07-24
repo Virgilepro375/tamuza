@@ -8,32 +8,35 @@ import {
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Filter } from 'lucide-react';
-import { Category } from '@/types';
 
 interface RestaurantFiltersProps {
-  categories: Category[];
-  selectedCategory: string;
-  onCategoryChange: (categoryId: string) => void;
+  onFiltersChange: (filters: {
+    categories: string[];
+    status: string[];
+  }) => void;
 }
 
-export const RestaurantFilters = ({ 
-  categories, 
-  selectedCategory, 
-  onCategoryChange 
-}: RestaurantFiltersProps) => {
+export const RestaurantFilters = ({ onFiltersChange }: RestaurantFiltersProps) => {
+  const [selectedCategories, setSelectedCategories] = React.useState<string[]>([]);
   const [selectedStatus, setSelectedStatus] = React.useState<string[]>([]);
 
+  const categories = ['Italien', 'Japonais', 'Fast Food', 'Français', 'Indien', 'Chinois'];
   const statusOptions = [
-    { value: 'open', label: 'Ouvert' },
-    { value: 'closed', label: 'Fermé' }
+    { value: 'active', label: 'Actif' },
+    { value: 'pending', label: 'En attente' },
+    { value: 'inactive', label: 'Inactif' }
   ];
 
-  const handleCategoryChange = (categoryId: string, checked: boolean) => {
-    if (checked) {
-      onCategoryChange(categoryId);
-    } else {
-      onCategoryChange('');
-    }
+  const handleCategoryChange = (category: string, checked: boolean) => {
+    const newCategories = checked
+      ? [...selectedCategories, category]
+      : selectedCategories.filter(c => c !== category);
+    
+    setSelectedCategories(newCategories);
+    onFiltersChange({
+      categories: newCategories,
+      status: selectedStatus
+    });
   };
 
   const handleStatusChange = (status: string, checked: boolean) => {
@@ -42,14 +45,20 @@ export const RestaurantFilters = ({
       : selectedStatus.filter(s => s !== status);
     
     setSelectedStatus(newStatus);
+    onFiltersChange({
+      categories: selectedCategories,
+      status: newStatus
+    });
   };
 
   const clearFilters = () => {
-    onCategoryChange('');
+    setSelectedCategories([]);
     setSelectedStatus([]);
+    onFiltersChange({
+      categories: [],
+      status: []
+    });
   };
-
-  const hasActiveFilters = selectedCategory || selectedStatus.length > 0;
 
   return (
     <Popover>
@@ -57,9 +66,9 @@ export const RestaurantFilters = ({
         <Button variant="outline">
           <Filter className="h-4 w-4 mr-2" />
           Filtres
-          {hasActiveFilters && (
+          {(selectedCategories.length > 0 || selectedStatus.length > 0) && (
             <span className="ml-2 bg-delivery-orange text-white text-xs px-2 py-1 rounded-full">
-              {(selectedCategory ? 1 : 0) + selectedStatus.length}
+              {selectedCategories.length + selectedStatus.length}
             </span>
           )}
         </Button>
@@ -78,19 +87,19 @@ export const RestaurantFilters = ({
               <h5 className="text-sm font-medium mb-2">Catégories</h5>
               <div className="space-y-2">
                 {categories.map((category) => (
-                  <div key={category.id} className="flex items-center space-x-2">
+                  <div key={category} className="flex items-center space-x-2">
                     <Checkbox
-                      id={`category-${category.id}`}
-                      checked={selectedCategory === category.id}
+                      id={`category-${category}`}
+                      checked={selectedCategories.includes(category)}
                       onCheckedChange={(checked) => 
-                        handleCategoryChange(category.id, checked as boolean)
+                        handleCategoryChange(category, checked as boolean)
                       }
                     />
                     <label 
-                      htmlFor={`category-${category.id}`}
+                      htmlFor={`category-${category}`}
                       className="text-sm cursor-pointer"
                     >
-                      {category.name}
+                      {category}
                     </label>
                   </div>
                 ))}

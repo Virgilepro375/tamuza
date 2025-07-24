@@ -211,33 +211,6 @@ const translations = {
     'profile.adminDashboard': 'Panel de Administración',
     'profile.restaurantDashboard': 'Panel de Restaurante',
 
-    // Footer
-    'footer.title': 'FoodDelivery',
-    'footer.description': 'Tu plataforma de entrega de comida favorita en Yaoundé. Ordena tus platos favoritos y recíbelos rápidamente.',
-    'footer.phone': '+237 6XX XXX XXX',
-    'footer.quickLinks': 'Enlaces Rápidos',
-    'footer.restaurants': 'Restaurantes',
-    'footer.login': 'Iniciar Sesión',
-    'footer.register': 'Registrarse',
-    'footer.information': 'Información',
-    'footer.about': 'Acerca de',
-    'footer.contact': 'Contacto',
-    'footer.terms': 'Términos de Uso',
-    'footer.privacy': 'Política de Privacidad',
-    'footer.copyright': '© 2024 FoodDelivery. Todos los derechos reservados.',
-
-    // Schedule
-    'schedule.monday': 'Lunes',
-    'schedule.tuesday': 'Martes',
-    'schedule.wednesday': 'Miércoles',
-    'schedule.thursday': 'Jueves',
-    'schedule.friday': 'Viernes',
-    'schedule.saturday': 'Sábado',
-    'schedule.sunday': 'Domingo',
-    'schedule.openingHours': 'Horarios de Apertura',
-    'schedule.closed': 'Cerrado',
-    'schedule.open': 'Abierto',
-
     // Common
     'button.save': 'Guardar',
     'button.cancel': 'Cancelar',
@@ -403,7 +376,7 @@ const translations = {
     'settings.defaultLanguage': 'Langue par Défaut',
 
     // Stats
-    'stats.totalOrders': 'Total de commandes',
+    'stats.totalOrders': 'Total de pedidos',
     'stats.newClients': 'Nouveaux clients',
     'stats.activeRestaurants': 'Restaurants actifs',
     'stats.revenue': 'Chiffre d\'affaires',
@@ -492,33 +465,6 @@ const translations = {
     'profile.backToHome': 'Retour à l\'Accueil',
     'profile.adminDashboard': 'Tableau de Bord Admin',
     'profile.restaurantDashboard': 'Tableau de Bord Restaurant',
-
-    // Footer
-    'footer.title': 'FoodDelivery',
-    'footer.description': 'Votre plateforme de livraison de nourriture préférée à Yaoundé. Commandez vos plats favoris et faites-vous livrer rapidement.',
-    'footer.phone': '+237 6XX XXX XXX',
-    'footer.quickLinks': 'Liens rapides',
-    'footer.restaurants': 'Restaurants',
-    'footer.login': 'Se connecter',
-    'footer.register': 'S\'inscrire',
-    'footer.information': 'Informations',
-    'footer.about': 'À propos',
-    'footer.contact': 'Contact',
-    'footer.terms': 'Conditions d\'utilisation',
-    'footer.privacy': 'Politique de confidentialité',
-    'footer.copyright': '© 2024 FoodDelivery. Tous droits réservés.',
-
-    // Schedule
-    'schedule.monday': 'Lundi',
-    'schedule.tuesday': 'Mardi',
-    'schedule.wednesday': 'Mercredi',
-    'schedule.thursday': 'Jeudi',
-    'schedule.friday': 'Vendredi',
-    'schedule.saturday': 'Samedi',
-    'schedule.sunday': 'Dimanche',
-    'schedule.openingHours': 'Horaires d\'ouverture',
-    'schedule.closed': 'Fermé',
-    'schedule.open': 'Ouvert',
 
     // Common
     'button.save': 'Sauvegarder',

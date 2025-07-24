@@ -1,10 +1,10 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { RestaurantWithSchedule } from '@/types';
+import { Restaurant } from '@/types';
 
 export const useRestaurants = () => {
-  const [restaurants, setRestaurants] = useState<RestaurantWithSchedule[]>([]);
+  const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,14 +21,9 @@ export const useRestaurants = () => {
             id,
             name,
             description
-          ),
-          schedules (
-            day_of_week,
-            open_time,
-            close_time,
-            is_open
           )
         `)
+        .eq('is_open', true)
         .order('created_at', { ascending: false });
 
       if (fetchError) {
