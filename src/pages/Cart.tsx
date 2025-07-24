@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Minus, Plus, Trash2, MapPin, Phone, ShoppingCart } from 'lucide-react';
@@ -24,6 +23,7 @@ const Cart = () => {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
   const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>('delivery');
   const [customerInfo, setCustomerInfo] = useState({
     phone: profile?.phone || '',
@@ -93,6 +93,7 @@ const Cart = () => {
 
     try {
       setLoading(true);
+      setIsAnimating(true);
 
       // Créer la commande
       const { data: order, error: orderError } = await supabase
@@ -134,12 +135,17 @@ const Cart = () => {
           .eq('id', user.id);
       }
 
-      toast.success('Commande passée avec succès !');
-      clearCart();
-      navigate(`/order-confirmation/${order.id}`);
+      // Animation de succès avant la redirection
+      setTimeout(() => {
+        setIsAnimating(false);
+        toast.success('Commande passée avec succès !');
+        clearCart();
+        navigate(`/order-confirmation/${order.id}`);
+      }, 3000);
 
     } catch (error) {
       console.error('Error placing order:', error);
+      setIsAnimating(false);
       toast.error('Erreur lors de la commande');
     } finally {
       setLoading(false);
@@ -326,9 +332,15 @@ const Cart = () => {
                 <Button
                   onClick={handlePlaceOrder}
                   disabled={loading || subtotal < minimumOrder || !customerInfo.phone.trim() || (deliveryType === 'delivery' && !customerInfo.address.trim())}
-                  className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
+                  className={`w-full transition-all duration-300 ${
+                    isAnimating 
+                      ? 'animate-order-animate bg-delivery-orange hover:bg-delivery-orange-hover' 
+                      : 'bg-delivery-orange hover:bg-delivery-orange-hover'
+                  }`}
                 >
-                  {loading ? 'Commande en cours...' : 'Passer la commande'}
+                  {isAnimating ? 'Commande en cours...' : 
+                   loading ? 'Traitement...' : 
+                   'Passer la commande'}
                 </Button>
 
                 <p className="text-xs text-gray-500 text-center">
