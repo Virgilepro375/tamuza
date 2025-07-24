@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 type Language = 'es' | 'fr';
@@ -266,6 +265,31 @@ const translations = {
     'unit.categories': 'categorías',
     'unit.client': 'cliente',
     'unit.clients': 'clientes',
+
+    // Profile page additions
+    'profile.back': 'Volver',
+    'profile.viewAllOrders': 'Ver Todas las Commandes',
+    'profile.myOrders': 'Mis Pedidos',
+    'profile.personalInformation': 'Información Personal',
+    'profile.fullName': 'Nombre Completo',
+    'profile.email': 'Email',
+    'profile.edit': 'Modificar',
+    'profile.logout': 'Cerrar Sesión',
+    'profile.myProfile': 'Mi Perfil',
+
+    // Footer translations
+    'footer.description': 'Tu plataforma de entrega de comida favorita en Yaoundé. Pide tus platos favoritos y recíbelos rápidamente.',
+    'footer.phone': '+237 6XX XXX XXX',
+    'footer.quickLinks': 'Enlaces Rápidos',
+    'footer.restaurants': 'Restaurantes',
+    'footer.login': 'Iniciar Sesión',
+    'footer.register': 'Registrarse',
+    'footer.information': 'Información',
+    'footer.about': 'Acerca de',
+    'footer.contact': 'Contacto',
+    'footer.terms': 'Términos de Uso',
+    'footer.privacy': 'Política de Privacidad',
+    'footer.rights': '© 2024 FoodDelivery. Todos los derechos reservados.',
   },
   fr: {
     // Navigation
@@ -521,6 +545,31 @@ const translations = {
     'unit.categories': 'catégories',
     'unit.client': 'client',
     'unit.clients': 'clients',
+
+    // Profile page additions
+    'profile.back': 'Retour',
+    'profile.viewAllOrders': 'Voir Toutes les Commandes',
+    'profile.myOrders': 'Mes Commandes',
+    'profile.personalInformation': 'Informations Personnelles',
+    'profile.fullName': 'Nom Complet',
+    'profile.email': 'Email',
+    'profile.edit': 'Modifier',
+    'profile.logout': 'Déconnexion',
+    'profile.myProfile': 'Mon Profil',
+
+    // Footer translations
+    'footer.description': 'Votre plateforme de livraison de nourriture préférée à Yaoundé. Commandez vos plats favoris et faites-vous livrer rapidement.',
+    'footer.phone': '+237 6XX XXX XXX',
+    'footer.quickLinks': 'Liens Rapides',
+    'footer.restaurants': 'Restaurants',
+    'footer.login': 'Se Connecter',
+    'footer.register': 'S\'inscrire',
+    'footer.information': 'Informations',
+    'footer.about': 'À Propos',
+    'footer.contact': 'Contact',
+    'footer.terms': 'Conditions d\'Utilisation',
+    'footer.privacy': 'Politique de Confidentialité',
+    'footer.rights': '© 2024 FoodDelivery. Tous droits réservés.',
   }
 };
 
