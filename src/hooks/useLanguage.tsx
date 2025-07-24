@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 type Language = 'es' | 'fr';
@@ -28,6 +27,23 @@ const translations = {
     'nav.cart': 'Carrito',
     'nav.myAccount': 'Mi Cuenta',
 
+    // Footer
+    'footer.description': 'Tu plataforma de entrega de comida favorita en Yaoundé. Pide tus platos favoritos y recíbelos rápidamente.',
+    'footer.quickLinks': 'Enlaces rápidos',
+    'footer.restaurants': 'Restaurantes',
+    'footer.login': 'Iniciar Sesión',
+    'footer.register': 'Registrarse',
+    'footer.information': 'Información',
+    'footer.about': 'Acerca de',
+    'footer.contact': 'Contacto',
+    'footer.terms': 'Términos de uso',
+    'footer.privacy': 'Política de privacidad',
+    'footer.rights': 'Todos los derechos reservados.',
+
+    // Restaurant status
+    'restaurant.open': 'Abierto',
+    'restaurant.closed': 'Cerrado',
+    
     // Auth
     'auth.login': 'Iniciar Sesión',
     'auth.register': 'Registrarse',
@@ -53,8 +69,6 @@ const translations = {
     'restaurant.manage': 'Gestionar',
     'restaurant.realTime': 'en tiempo real',
     'restaurant.status': 'Estado',
-    'restaurant.open': 'Abierto',
-    'restaurant.closed': 'Cerrado',
     'restaurant.backToHome': 'Volver al inicio',
     'restaurant.overview': 'Vista general',
     'restaurant.menu': 'Menú',
@@ -283,6 +297,23 @@ const translations = {
     'nav.cart': 'Panier',
     'nav.myAccount': 'Mon Compte',
 
+    // Footer
+    'footer.description': 'Votre plateforme de livraison de nourriture préférée à Yaoundé. Commandez vos plats favoris et faites-vous livrer rapidement.',
+    'footer.quickLinks': 'Liens rapides',
+    'footer.restaurants': 'Restaurants',
+    'footer.login': 'Se connecter',
+    'footer.register': 'S\'inscrire',
+    'footer.information': 'Informations',
+    'footer.about': 'À propos',
+    'footer.contact': 'Contact',
+    'footer.terms': 'Conditions d\'utilisation',
+    'footer.privacy': 'Politique de confidentialité',
+    'footer.rights': 'Tous droits réservés.',
+
+    // Restaurant status
+    'restaurant.open': 'Ouvert',
+    'restaurant.closed': 'Fermé',
+
     // Auth
     'auth.login': 'Se connecter',
     'auth.register': 'S\'inscrire',
@@ -308,8 +339,6 @@ const translations = {
     'restaurant.manage': 'Gérez',
     'restaurant.realTime': 'en temps réel',
     'restaurant.status': 'Statut',
-    'restaurant.open': 'Ouvert',
-    'restaurant.closed': 'Fermé',
     'restaurant.backToHome': 'Retour à l\'accueil',
     'restaurant.overview': 'Vue d\'ensemble',
     'restaurant.menu': 'Menu',

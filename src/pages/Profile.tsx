@@ -1,20 +1,23 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, MapPin, Phone, Mail, Edit, Package, Star, LogOut, Settings } from 'lucide-react';
+import { User, MapPin, Phone, Mail, Edit, Package, Star, LogOut, Settings, ArrowLeft, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/hooks/useAuth';
 import { useOrders } from '@/hooks/useOrders';
+import { useLanguage } from '@/hooks/useLanguage';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
 const Profile = () => {
   const { user, profile, signOut } = useAuth();
   const { orders, loading: ordersLoading } = useOrders();
+  const { language, setLanguage, t } = useLanguage();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -48,11 +51,11 @@ const Profile = () => {
 
       if (error) throw error;
 
-      toast.success('Profil mis à jour avec succès');
+      toast.success(t('message.updated'));
       setEditing(false);
     } catch (error) {
       console.error('Error updating profile:', error);
-      toast.error('Erreur lors de la mise à jour du profil');
+      toast.error(t('message.error'));
     } finally {
       setLoading(false);
     }
@@ -92,7 +95,7 @@ const Profile = () => {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-delivery-orange mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement du profil...</p>
+          <p className="mt-4 text-gray-600">{t('message.loading')}</p>
         </div>
       </div>
     );
@@ -102,38 +105,54 @@ const Profile = () => {
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-4xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Mon Profil</h1>
+          <div className="flex items-center gap-4">
+            <Link to="/">
+              <Button variant="outline" size="sm">
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                {t('profile.backToHome')}
+              </Button>
+            </Link>
+            <h1 className="text-3xl font-bold text-gray-900">{t('profile.title')}</h1>
+          </div>
           <div className="flex gap-2">
+            {profile.user_type === 'admin' && (
+              <Link to="/admin">
+                <Button variant="outline">
+                  <Settings className="h-4 w-4 mr-2" />
+                  {t('profile.adminDashboard')}
+                </Button>
+              </Link>
+            )}
             {profile.user_type === 'restaurant' && (
               <Link to="/restaurant-dashboard">
                 <Button variant="outline">
                   <Settings className="h-4 w-4 mr-2" />
-                  Dashboard Restaurant
+                  {t('profile.restaurantDashboard')}
                 </Button>
               </Link>
             )}
             <Button variant="outline" onClick={handleLogout}>
               <LogOut className="h-4 w-4 mr-2" />
-              Déconnexion
+              {t('nav.logout')}
             </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Informations personnelles */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 space-y-6">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <User className="h-5 w-5" />
-                  Informations personnelles
+                  {t('profile.personalInfo')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {editing ? (
                   <>
                     <div>
-                      <Label htmlFor="first_name">Prénom</Label>
+                      <Label htmlFor="first_name">{t('profile.firstName')}</Label>
                       <Input
                         id="first_name"
                         value={profileData.first_name}
@@ -141,7 +160,7 @@ const Profile = () => {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="last_name">Nom</Label>
+                      <Label htmlFor="last_name">{t('profile.lastName')}</Label>
                       <Input
                         id="last_name"
                         value={profileData.last_name}
@@ -149,7 +168,7 @@ const Profile = () => {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="phone">Téléphone</Label>
+                      <Label htmlFor="phone">{t('profile.phone')}</Label>
                       <Input
                         id="phone"
                         value={profileData.phone}
@@ -157,7 +176,7 @@ const Profile = () => {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="whatsapp">WhatsApp</Label>
+                      <Label htmlFor="whatsapp">{t('profile.whatsapp')}</Label>
                       <Input
                         id="whatsapp"
                         value={profileData.whatsapp_number}
@@ -166,10 +185,10 @@ const Profile = () => {
                     </div>
                     <div className="flex gap-2">
                       <Button onClick={handleSave} disabled={loading} className="flex-1">
-                        {loading ? 'Sauvegarde...' : 'Sauvegarder'}
+                        {loading ? t('message.saving') : t('button.save')}
                       </Button>
                       <Button variant="outline" onClick={() => setEditing(false)}>
-                        Annuler
+                        {t('button.cancel')}
                       </Button>
                     </div>
                   </>
@@ -177,11 +196,11 @@ const Profile = () => {
                   <>
                     <div className="space-y-3">
                       <div>
-                        <p className="text-sm text-gray-600">Nom complet</p>
+                        <p className="text-sm text-gray-600">{t('profile.firstName')} {t('profile.lastName')}</p>
                         <p className="font-medium">{profile.first_name} {profile.last_name}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-gray-600">Nom d'utilisateur</p>
+                        <p className="text-sm text-gray-600">{t('profile.username')}</p>
                         <p className="font-medium">@{profile.username}</p>
                       </div>
                       <div>
@@ -203,10 +222,32 @@ const Profile = () => {
                     </div>
                     <Button variant="outline" onClick={() => setEditing(true)} className="w-full">
                       <Edit className="h-4 w-4 mr-2" />
-                      Modifier
+                      {t('profile.editInfo')}
                     </Button>
                   </>
                 )}
+              </CardContent>
+            </Card>
+
+            {/* Sélecteur de langue */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Globe className="h-5 w-5" />
+                  {t('profile.language')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 mb-3">{t('profile.languageDesc')}</p>
+                <Select value={language} onValueChange={(value: 'es' | 'fr') => setLanguage(value)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="es">Español</SelectItem>
+                    <SelectItem value="fr">Français</SelectItem>
+                  </SelectContent>
+                </Select>
               </CardContent>
             </Card>
           </div>
@@ -217,22 +258,23 @@ const Profile = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Package className="h-5 w-5" />
-                  Mes Commandes ({orders.length})
+                  {t('profile.orderHistory')} ({orders.length})
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 {ordersLoading ? (
                   <div className="text-center py-8">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-delivery-orange mx-auto"></div>
-                    <p className="mt-2 text-gray-600">Chargement des commandes...</p>
+                    <p className="mt-2 text-gray-600">{t('message.loading')}</p>
                   </div>
                 ) : orders.length === 0 ? (
                   <div className="text-center py-8">
                     <Package className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-600 mb-4">Aucune commande pour le moment</p>
+                    <p className="text-gray-600 mb-4">{t('profile.noOrders')}</p>
+                    <p className="text-sm text-gray-500 mb-4">{t('profile.noOrdersDesc')}</p>
                     <Link to="/restaurants">
                       <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
-                        Découvrir les restaurants
+                        {t('profile.startOrdering')}
                       </Button>
                     </Link>
                   </div>
@@ -249,7 +291,7 @@ const Profile = () => {
                               </Badge>
                             </div>
                             <p className="text-sm text-gray-600">
-                              {new Date(order.created_at).toLocaleDateString('fr-FR', {
+                              {new Date(order.created_at).toLocaleDateString(language === 'fr' ? 'fr-FR' : 'es-ES', {
                                 day: 'numeric',
                                 month: 'long',
                                 year: 'numeric',
@@ -259,7 +301,7 @@ const Profile = () => {
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="font-bold text-lg text-delivery-orange">{order.total_amount} FCFA</p>
+                            <p className="font-bold text-lg text-delivery-orange">{order.total_amount} {t('unit.fcfa')}</p>
                             <p className="text-sm text-gray-600">
                               {order.delivery_type === 'delivery' ? 'Livraison' : 'À emporter'}
                             </p>
