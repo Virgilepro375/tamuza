@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -86,6 +87,43 @@ export const useOrders = () => {
       console.error('Erreur:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchOrderById = async (orderId: string) => {
+    if (!user) return null;
+    
+    try {
+      console.log('Récupération de la commande par ID:', orderId);
+      
+      const { data, error } = await supabase
+        .from('orders')
+        .select(`
+          *,
+          restaurant:restaurants(name, phone, whatsapp_number),
+          deliverer:deliverers(name, phone, whatsapp_number, vehicle, rating),
+          order_items(
+            id,
+            quantity,
+            unit_price,
+            total_price,
+            menu_item:menu_items(name)
+          )
+        `)
+        .eq('id', orderId)
+        .eq('user_id', user.id)
+        .single();
+
+      if (error) {
+        console.error('Erreur lors de la récupération de la commande:', error);
+        return null;
+      }
+
+      console.log('Commande récupérée par ID:', data);
+      return data as Order;
+    } catch (error) {
+      console.error('Erreur:', error);
+      return null;
     }
   };
 
@@ -219,6 +257,7 @@ export const useOrders = () => {
     orders,
     loading,
     fetchUserOrders,
+    fetchOrderById,
     fetchRestaurantOrders,
     updateOrderStatus,
     notifyNewOrder,
