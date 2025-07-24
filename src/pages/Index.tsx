@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Truck, Shield, CreditCard, Star } from 'lucide-react';
+import { ArrowRight, Truck, Shield, CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useRestaurants } from '@/hooks/useRestaurants';

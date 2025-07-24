@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { Clock, MapPin, Star } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { RestaurantSchedule } from './RestaurantSchedule';
 import { useLanguage } from '@/hooks/useLanguage';
 import { RestaurantWithSchedule } from '@/types';
 
@@ -69,7 +68,7 @@ export const RestaurantCard = ({ restaurant }: RestaurantCardProps) => {
           </p>
         )}
 
-        <div className="space-y-2 mb-4">
+        <div className="space-y-2">
           <div className="flex items-center text-sm text-gray-600">
             <MapPin className="h-4 w-4 mr-1" />
             <span className="truncate">{restaurant.address}</span>
@@ -85,13 +84,6 @@ export const RestaurantCard = ({ restaurant }: RestaurantCardProps) => {
             </div>
           </div>
         </div>
-
-        {/* Horaires d'ouverture */}
-        <RestaurantSchedule 
-          restaurantId={restaurant.id} 
-          showTitle={false}
-          className="border-t pt-3 mt-3"
-        />
       </CardContent>
     </Card>
   );
