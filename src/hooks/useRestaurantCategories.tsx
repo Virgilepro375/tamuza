@@ -2,17 +2,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-
-export interface Category {
-  id: string;
-  name: string;
-  description?: string;
-  image_url?: string;
-  display_order?: number;
-  is_menu_category?: boolean;
-  restaurant_id?: string;
-  created_at?: string;
-}
+import { Category } from '@/types';
 
 export const useRestaurantCategories = (restaurantId?: string) => {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -70,7 +60,7 @@ export const useRestaurantCategories = (restaurantId?: string) => {
 
       if (error) throw error;
 
-      setCategories(prev => [...prev, data].sort((a, b) => (a.display_order || 0) - (b.display_order || 0)));
+      setCategories(prev => [...prev, data as Category].sort((a, b) => (a.display_order || 0) - (b.display_order || 0)));
       toast({
         title: "Succès",
         description: "Catégorie ajoutée avec succès",
@@ -99,7 +89,7 @@ export const useRestaurantCategories = (restaurantId?: string) => {
 
       if (error) throw error;
 
-      setCategories(prev => prev.map(cat => cat.id === id ? data : cat).sort((a, b) => (a.display_order || 0) - (b.display_order || 0)));
+      setCategories(prev => prev.map(cat => cat.id === id ? data as Category : cat).sort((a, b) => (a.display_order || 0) - (b.display_order || 0)));
       toast({
         title: "Succès",
         description: "Catégorie modifiée avec succès",

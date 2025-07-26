@@ -1,25 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-
-export interface MenuItem {
-  id: string;
-  restaurant_id: string;
-  name: string;
-  description?: string;
-  price: number;
-  category?: string;
-  category_id?: string;
-  image_url?: string;
-  is_available: boolean;
-  display_order?: number;
-  created_at: string;
-  category?: {
-    id: string;
-    name: string;
-    display_order?: number;
-  };
-}
+import { MenuItem } from '@/types';
 
 export const useMenuItems = (restaurantId: string) => {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
