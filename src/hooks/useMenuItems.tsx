@@ -1,7 +1,25 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { MenuItem } from '@/types';
+
+export interface MenuItem {
+  id: string;
+  restaurant_id: string;
+  name: string;
+  description?: string;
+  price: number;
+  category?: string;
+  category_id?: string;
+  image_url?: string;
+  is_available: boolean;
+  display_order?: number;
+  created_at: string;
+  category?: {
+    id: string;
+    name: string;
+    display_order?: number;
+  };
+}
 
 export const useMenuItems = (restaurantId: string) => {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -19,16 +37,10 @@ export const useMenuItems = (restaurantId: string) => {
       setLoading(true);
       setError(null);
 
+      // Requête simplifiée pour éviter les erreurs de relation
       const { data, error: fetchError } = await supabase
         .from('menu_items')
-        .select(`
-          *,
-          category:categories(
-            id,
-            name,
-            display_order
-          )
-        `)
+        .select('*')
         .eq('restaurant_id', restaurantId)
         .order('display_order', { ascending: true });
 

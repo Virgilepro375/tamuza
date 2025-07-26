@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -60,10 +61,10 @@ export function RestaurantMenu() {
 
       await addMenuItem({
         name: newItem.name,
-        description: newItem.description || null,
+        description: newItem.description || undefined,
         price: parseFloat(newItem.price),
         category_id: newItem.category_id,
-        image_url: newItem.image_url || null,
+        image_url: newItem.image_url || undefined,
         is_available: true,
         restaurant_id: id,
         display_order: newItem.display_order
@@ -152,8 +153,6 @@ export function RestaurantMenu() {
         <TabsContent value="status">
           <RestaurantStatusToggle 
             restaurantId={id || ''}
-            currentStatus={true} // This should come from restaurant data
-            restaurantName="Mon Restaurant" // This should come from restaurant data
           />
         </TabsContent>
 

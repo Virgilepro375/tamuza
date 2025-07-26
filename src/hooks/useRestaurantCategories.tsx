@@ -2,7 +2,17 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Category } from '@/types/index';
+
+export interface Category {
+  id: string;
+  name: string;
+  description?: string;
+  image_url?: string;
+  display_order?: number;
+  is_menu_category?: boolean;
+  restaurant_id?: string;
+  created_at?: string;
+}
 
 export const useRestaurantCategories = (restaurantId?: string) => {
   const [categories, setCategories] = useState<Category[]>([]);

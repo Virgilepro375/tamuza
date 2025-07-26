@@ -42,6 +42,11 @@ export interface MenuItem {
   is_available: boolean;
   display_order?: number;
   created_at: string;
+  category?: {
+    id: string;
+    name: string;
+    display_order?: number;
+  };
 }
 
 export interface Category {
