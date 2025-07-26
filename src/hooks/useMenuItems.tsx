@@ -21,9 +21,16 @@ export const useMenuItems = (restaurantId: string) => {
 
       const { data, error: fetchError } = await supabase
         .from('menu_items')
-        .select('*')
+        .select(`
+          *,
+          category:categories(
+            id,
+            name,
+            display_order
+          )
+        `)
         .eq('restaurant_id', restaurantId)
-        .order('created_at', { ascending: false });
+        .order('display_order', { ascending: true });
 
       if (fetchError) {
         console.error('Error fetching menu items:', fetchError);
@@ -49,7 +56,7 @@ export const useMenuItems = (restaurantId: string) => {
 
       if (error) throw error;
 
-      setMenuItems(prev => [data, ...prev]);
+      setMenuItems(prev => [...prev, data].sort((a, b) => (a.display_order || 0) - (b.display_order || 0)));
       return data;
     } catch (err: any) {
       console.error('Error adding menu item:', err);

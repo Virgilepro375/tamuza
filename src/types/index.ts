@@ -37,8 +37,10 @@ export interface MenuItem {
   description?: string;
   price: number;
   category?: string;
+  category_id?: string;
   image_url?: string;
   is_available: boolean;
+  display_order?: number;
   created_at: string;
 }
 
@@ -47,5 +49,8 @@ export interface Category {
   name: string;
   description?: string;  
   image_url?: string;
+  display_order?: number;
+  is_menu_category?: boolean;
+  restaurant_id?: string;
   created_at?: string;
 }

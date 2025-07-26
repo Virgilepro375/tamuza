@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,15 +11,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Plus, Edit, Trash2, Search, Settings } from 'lucide-react';
 import { useMenuItems } from '@/hooks/useMenuItems';
-import { useCategories } from '@/hooks/useCategories';
+import { useRestaurantCategories } from '@/hooks/useRestaurantCategories';
 import { ImageUpload } from '@/components/ImageUpload';
-import { CategoryManager } from '@/components/CategoryManager';
+import { RestaurantMenuCategories } from '@/components/restaurant/RestaurantMenuCategories';
+import { RestaurantStatusToggle } from '@/components/restaurant/RestaurantStatusToggle';
 import { toast } from 'sonner';
 
 export function RestaurantMenu() {
   const { id } = useParams();
   const { menuItems, loading, error, addMenuItem, updateMenuItem, deleteMenuItem } = useMenuItems(id || '');
-  const { categories } = useCategories();
+  const { categories } = useRestaurantCategories(id);
   
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -31,19 +31,24 @@ export function RestaurantMenu() {
     name: '',
     description: '',
     price: '',
-    category: '',
-    image_url: ''
+    category_id: '',
+    image_url: '',
+    display_order: 0
   });
 
-  const filteredItems = menuItems.filter(item => {
-    const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
+  // Grouper les éléments par catégorie
+  const groupedItems = menuItems.reduce((acc, item) => {
+    const categoryId = item.category_id || 'uncategorized';
+    if (!acc[categoryId]) {
+      acc[categoryId] = [];
+    }
+    acc[categoryId].push(item);
+    return acc;
+  }, {} as Record<string, typeof menuItems>);
 
   const handleAddItem = async () => {
     try {
-      if (!newItem.name || !newItem.price || !newItem.category) {
+      if (!newItem.name || !newItem.price || !newItem.category_id) {
         toast.error('Veuillez remplir tous les champs obligatoires');
         return;
       }
@@ -57,15 +62,16 @@ export function RestaurantMenu() {
         name: newItem.name,
         description: newItem.description || null,
         price: parseFloat(newItem.price),
-        category: newItem.category,
+        category_id: newItem.category_id,
         image_url: newItem.image_url || null,
         is_available: true,
-        restaurant_id: id
+        restaurant_id: id,
+        display_order: newItem.display_order
       });
 
       toast.success('Plat ajouté avec succès');
       setIsAddingItem(false);
-      setNewItem({ name: '', description: '', price: '', category: '', image_url: '' });
+      setNewItem({ name: '', description: '', price: '', category_id: '', image_url: '', display_order: 0 });
     } catch (error) {
       console.error('Error adding item:', error);
       toast.error('Erreur lors de l\'ajout du plat');
@@ -105,11 +111,11 @@ export function RestaurantMenu() {
     }
   };
 
-  // Grouper les éléments par catégorie pour les statistiques
-  const categoriesWithCount = categories.map(category => ({
-    name: category.name,
-    count: menuItems.filter(item => item.category === category.name).length
-  }));
+  const filteredItems = menuItems.filter(item => {
+    const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === 'all' || item.category_id === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   if (loading) {
     return (
@@ -136,16 +142,57 @@ export function RestaurantMenu() {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="menu" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="menu">Gestion du Menu</TabsTrigger>
-          <TabsTrigger value="categories">
-            <Settings className="h-4 w-4 mr-2" />
-            Catégories
-          </TabsTrigger>
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="status">Statut</TabsTrigger>
+          <TabsTrigger value="menu">Menu</TabsTrigger>
+          <TabsTrigger value="categories">Catégories</TabsTrigger>
+          <TabsTrigger value="organization">Organisation</TabsTrigger>
         </TabsList>
 
+        <TabsContent value="status">
+          <RestaurantStatusToggle 
+            restaurantId={id || ''}
+            currentStatus={true} // This should come from restaurant data
+            restaurantName="Mon Restaurant" // This should come from restaurant data
+          />
+        </TabsContent>
+
         <TabsContent value="categories">
-          <CategoryManager />
+          <RestaurantMenuCategories restaurantId={id || ''} />
+        </TabsContent>
+
+        <TabsContent value="organization">
+          <Card>
+            <CardHeader>
+              <CardTitle>Organisation du Menu</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6">
+                {categories.map((category) => (
+                  <div key={category.id}>
+                    <h3 className="text-lg font-semibold mb-3">{category.name}</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {(groupedItems[category.id] || []).map((item) => (
+                        <Card key={item.id} className="p-4">
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'}
+                              alt={item.name}
+                              className="w-16 h-16 object-cover rounded-lg"
+                            />
+                            <div className="flex-1">
+                              <h4 className="font-medium">{item.name}</h4>
+                              <p className="text-sm text-gray-600">{item.price.toLocaleString()} FCFA</p>
+                            </div>
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="menu" className="space-y-6">
@@ -198,13 +245,13 @@ export function RestaurantMenu() {
                   </div>
                   <div>
                     <Label htmlFor="itemCategory">Catégorie *</Label>
-                    <Select value={newItem.category} onValueChange={(value) => setNewItem({...newItem, category: value})}>
+                    <Select value={newItem.category_id} onValueChange={(value) => setNewItem({...newItem, category_id: value})}>
                       <SelectTrigger>
                         <SelectValue placeholder="Sélectionner une catégorie" />
                       </SelectTrigger>
                       <SelectContent>
                         {categories.map((category) => (
-                          <SelectItem key={category.id} value={category.name}>
+                          <SelectItem key={category.id} value={category.id}>
                             {category.name}
                           </SelectItem>
                         ))}
@@ -232,25 +279,6 @@ export function RestaurantMenu() {
             </Dialog>
           </div>
 
-          {/* Categories Statistics */}
-          {categoriesWithCount.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Catégories</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {categoriesWithCount.map((category) => (
-                    <div key={category.name} className="p-4 border rounded-lg hover:bg-gray-50">
-                      <h3 className="font-medium">{category.name}</h3>
-                      <p className="text-sm text-gray-600">{category.count} plats</p>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
           {/* Search and Filter */}
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="relative flex-1">
@@ -272,8 +300,8 @@ export function RestaurantMenu() {
               {categories.map((category) => (
                 <Button
                   key={category.id}
-                  variant={selectedCategory === category.name ? 'default' : 'outline'}
-                  onClick={() => setSelectedCategory(category.name)}
+                  variant={selectedCategory === category.id ? 'default' : 'outline'}
+                  onClick={() => setSelectedCategory(category.id)}
                 >
                   {category.name}
                 </Button>
@@ -281,69 +309,80 @@ export function RestaurantMenu() {
             </div>
           </div>
 
-          {/* Menu Items */}
-          <div className="space-y-4">
-            {filteredItems.length > 0 ? (
-              filteredItems.map((item) => (
-                <Card key={item.id}>
-                  <CardContent className="p-6">
-                    <div className="flex items-center gap-4">
-                      <img
-                        src={item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'}
-                        alt={item.name}
-                        className="w-20 h-20 object-cover rounded-lg"
-                      />
-                      <div className="flex-1">
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <h3 className="font-semibold text-lg">{item.name}</h3>
-                            <p className="text-gray-600 text-sm mb-2">{item.description || 'Aucune description'}</p>
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-lg">{item.price.toLocaleString()} FCFA</span>
-                              <Badge variant="secondary">{item.category}</Badge>
-                              <Badge 
-                                variant={item.is_available ? 'default' : 'destructive'}
-                                className="cursor-pointer"
-                                onClick={() => toggleAvailability(item)}
-                              >
-                                {item.is_available ? 'Disponible' : 'Indisponible'}
-                              </Badge>
+          {/* Menu Items organized by category */}
+          <div className="space-y-6">
+            {categories.map((category) => {
+              const categoryItems = filteredItems.filter(item => item.category_id === category.id);
+              if (categoryItems.length === 0) return null;
+              
+              return (
+                <div key={category.id}>
+                  <h3 className="text-xl font-semibold mb-4">{category.name}</h3>
+                  <div className="space-y-4">
+                    {categoryItems.map((item) => (
+                      <Card key={item.id}>
+                        <CardContent className="p-6">
+                          <div className="flex items-center gap-4">
+                            <img
+                              src={item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'}
+                              alt={item.name}
+                              className="w-20 h-20 object-cover rounded-lg"
+                            />
+                            <div className="flex-1">
+                              <div className="flex items-start justify-between">
+                                <div>
+                                  <h3 className="font-semibold text-lg">{item.name}</h3>
+                                  <p className="text-gray-600 text-sm mb-2">{item.description || 'Aucune description'}</p>
+                                  <div className="flex items-center gap-2">
+                                    <span className="font-bold text-lg">{item.price.toLocaleString()} FCFA</span>
+                                    <Badge 
+                                      variant={item.is_available ? 'default' : 'destructive'}
+                                      className="cursor-pointer"
+                                      onClick={() => toggleAvailability(item)}
+                                    >
+                                      {item.is_available ? 'Disponible' : 'Indisponible'}
+                                    </Badge>
+                                  </div>
+                                </div>
+                                <div className="flex gap-2">
+                                  <Button 
+                                    size="sm" 
+                                    variant="outline"
+                                    onClick={() => setEditingItem(item)}
+                                  >
+                                    <Edit className="h-4 w-4" />
+                                  </Button>
+                                  <Button 
+                                    size="sm" 
+                                    variant="outline"
+                                    onClick={() => handleDeleteItem(item.id)}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </div>
+                              </div>
                             </div>
                           </div>
-                          <div className="flex gap-2">
-                            <Button 
-                              size="sm" 
-                              variant="outline"
-                              onClick={() => setEditingItem(item)}
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <Button 
-                              size="sm" 
-                              variant="outline"
-                              onClick={() => handleDeleteItem(item.id)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            ) : (
-              <Card>
-                <CardContent className="p-12 text-center">
-                  <p className="text-gray-500 mb-4">Aucun plat trouvé</p>
-                  <Button onClick={() => setIsAddingItem(true)}>
-                    <Plus className="h-4 w-4 mr-2" />
-                    Ajouter votre premier plat
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
+
+          {filteredItems.length === 0 && (
+            <Card>
+              <CardContent className="p-12 text-center">
+                <p className="text-gray-500 mb-4">Aucun plat trouvé</p>
+                <Button onClick={() => setIsAddingItem(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Ajouter votre premier plat
+                </Button>
+              </CardContent>
+            </Card>
+          )}
         </TabsContent>
       </Tabs>
     </div>
