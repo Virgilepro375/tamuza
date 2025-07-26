@@ -1,4 +1,5 @@
 
+
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { MenuItem } from '@/types';
@@ -19,12 +20,11 @@ export const useMenuItems = (restaurantId: string) => {
       setLoading(true);
       setError(null);
 
-      // Requête simplifiée pour éviter les erreurs de relation
       const { data, error: fetchError } = await supabase
         .from('menu_items')
         .select('*')
         .eq('restaurant_id', restaurantId)
-        .order('display_order', { ascending: true });
+        .order('name', { ascending: true });
 
       if (fetchError) {
         console.error('Error fetching menu items:', fetchError);
@@ -50,7 +50,7 @@ export const useMenuItems = (restaurantId: string) => {
 
       if (error) throw error;
 
-      setMenuItems(prev => [...prev, data].sort((a, b) => (a.display_order || 0) - (b.display_order || 0)));
+      setMenuItems(prev => [...prev, data as MenuItem]);
       return data;
     } catch (err: any) {
       console.error('Error adding menu item:', err);
@@ -71,7 +71,7 @@ export const useMenuItems = (restaurantId: string) => {
       if (error) throw error;
 
       setMenuItems(prev => prev.map(item => 
-        item.id === id ? { ...item, ...data } : item
+        item.id === id ? { ...item, ...data } as MenuItem : item
       ));
       return data;
     } catch (err: any) {
@@ -111,3 +111,4 @@ export const useMenuItems = (restaurantId: string) => {
     refetch: fetchMenuItems
   };
 };
+

@@ -1,4 +1,5 @@
 
+
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Plus, Edit, Trash2, Search, Settings } from 'lucide-react';
+import { Plus, Edit, Trash2, Search } from 'lucide-react';
 import { useMenuItems } from '@/hooks/useMenuItems';
 import { useRestaurantCategories } from '@/hooks/useRestaurantCategories';
 import { ImageUpload } from '@/components/ImageUpload';
@@ -21,7 +22,7 @@ import { toast } from 'sonner';
 export function RestaurantMenu() {
   const { id } = useParams();
   const { menuItems, loading, error, addMenuItem, updateMenuItem, deleteMenuItem } = useMenuItems(id || '');
-  const { categories } = useRestaurantCategories(id);
+  const { categories } = useRestaurantCategories();
   
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -32,24 +33,23 @@ export function RestaurantMenu() {
     name: '',
     description: '',
     price: '',
-    category_id: '',
-    image_url: '',
-    display_order: 0
+    category: '',
+    image_url: ''
   });
 
   // Grouper les éléments par catégorie
   const groupedItems = menuItems.reduce((acc, item) => {
-    const categoryId = item.category_id || 'uncategorized';
-    if (!acc[categoryId]) {
-      acc[categoryId] = [];
+    const categoryName = item.category || 'Autres';
+    if (!acc[categoryName]) {
+      acc[categoryName] = [];
     }
-    acc[categoryId].push(item);
+    acc[categoryName].push(item);
     return acc;
   }, {} as Record<string, typeof menuItems>);
 
   const handleAddItem = async () => {
     try {
-      if (!newItem.name || !newItem.price || !newItem.category_id) {
+      if (!newItem.name || !newItem.price) {
         toast.error('Veuillez remplir tous les champs obligatoires');
         return;
       }
@@ -63,16 +63,15 @@ export function RestaurantMenu() {
         name: newItem.name,
         description: newItem.description || undefined,
         price: parseFloat(newItem.price),
-        category_id: newItem.category_id,
+        category: newItem.category || undefined,
         image_url: newItem.image_url || undefined,
         is_available: true,
-        restaurant_id: id,
-        display_order: newItem.display_order
+        restaurant_id: id
       });
 
       toast.success('Plat ajouté avec succès');
       setIsAddingItem(false);
-      setNewItem({ name: '', description: '', price: '', category_id: '', image_url: '', display_order: 0 });
+      setNewItem({ name: '', description: '', price: '', category: '', image_url: '' });
     } catch (error) {
       console.error('Error adding item:', error);
       toast.error('Erreur lors de l\'ajout du plat');
@@ -114,9 +113,12 @@ export function RestaurantMenu() {
 
   const filteredItems = menuItems.filter(item => {
     const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === 'all' || item.category_id === selectedCategory;
+    const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
+
+  // Get unique categories from menu items
+  const menuCategories = Array.from(new Set(menuItems.map(item => item.category).filter(Boolean)));
 
   if (loading) {
     return (
@@ -143,11 +145,10 @@ export function RestaurantMenu() {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="menu" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="status">Statut</TabsTrigger>
           <TabsTrigger value="menu">Menu</TabsTrigger>
           <TabsTrigger value="categories">Catégories</TabsTrigger>
-          <TabsTrigger value="organization">Organisation</TabsTrigger>
         </TabsList>
 
         <TabsContent value="status">
@@ -158,40 +159,6 @@ export function RestaurantMenu() {
 
         <TabsContent value="categories">
           <RestaurantMenuCategories restaurantId={id || ''} />
-        </TabsContent>
-
-        <TabsContent value="organization">
-          <Card>
-            <CardHeader>
-              <CardTitle>Organisation du Menu</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
-                {categories.map((category) => (
-                  <div key={category.id}>
-                    <h3 className="text-lg font-semibold mb-3">{category.name}</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {(groupedItems[category.id] || []).map((item) => (
-                        <Card key={item.id} className="p-4">
-                          <div className="flex items-center gap-3">
-                            <img
-                              src={item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'}
-                              alt={item.name}
-                              className="w-16 h-16 object-cover rounded-lg"
-                            />
-                            <div className="flex-1">
-                              <h4 className="font-medium">{item.name}</h4>
-                              <p className="text-sm text-gray-600">{item.price.toLocaleString()} FCFA</p>
-                            </div>
-                          </div>
-                        </Card>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
         </TabsContent>
 
         <TabsContent value="menu" className="space-y-6">
@@ -243,19 +210,13 @@ export function RestaurantMenu() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="itemCategory">Catégorie *</Label>
-                    <Select value={newItem.category_id} onValueChange={(value) => setNewItem({...newItem, category_id: value})}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Sélectionner une catégorie" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categories.map((category) => (
-                          <SelectItem key={category.id} value={category.id}>
-                            {category.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Label htmlFor="itemCategory">Catégorie</Label>
+                    <Input 
+                      id="itemCategory" 
+                      placeholder="Ex: Plats principaux"
+                      value={newItem.category}
+                      onChange={(e) => setNewItem({...newItem, category: e.target.value})}
+                    />
                   </div>
                   <div>
                     <Label>Image du plat</Label>
@@ -296,13 +257,13 @@ export function RestaurantMenu() {
               >
                 Tous
               </Button>
-              {categories.map((category) => (
+              {menuCategories.map((category) => (
                 <Button
-                  key={category.id}
-                  variant={selectedCategory === category.id ? 'default' : 'outline'}
-                  onClick={() => setSelectedCategory(category.id)}
+                  key={category}
+                  variant={selectedCategory === category ? 'default' : 'outline'}
+                  onClick={() => setSelectedCategory(category)}
                 >
-                  {category.name}
+                  {category}
                 </Button>
               ))}
             </div>
@@ -310,13 +271,13 @@ export function RestaurantMenu() {
 
           {/* Menu Items organized by category */}
           <div className="space-y-6">
-            {categories.map((category) => {
-              const categoryItems = filteredItems.filter(item => item.category_id === category.id);
+            {menuCategories.map((category) => {
+              const categoryItems = filteredItems.filter(item => item.category === category);
               if (categoryItems.length === 0) return null;
               
               return (
-                <div key={category.id}>
-                  <h3 className="text-xl font-semibold mb-4">{category.name}</h3>
+                <div key={category}>
+                  <h3 className="text-xl font-semibold mb-4">{category}</h3>
                   <div className="space-y-4">
                     {categoryItems.map((item) => (
                       <Card key={item.id}>
@@ -369,6 +330,67 @@ export function RestaurantMenu() {
                 </div>
               );
             })}
+
+            {/* Items without category */}
+            {(() => {
+              const uncategorizedItems = filteredItems.filter(item => !item.category);
+              if (uncategorizedItems.length === 0) return null;
+              
+              return (
+                <div>
+                  <h3 className="text-xl font-semibold mb-4">Autres</h3>
+                  <div className="space-y-4">
+                    {uncategorizedItems.map((item) => (
+                      <Card key={item.id}>
+                        <CardContent className="p-6">
+                          <div className="flex items-center gap-4">
+                            <img
+                              src={item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'}
+                              alt={item.name}
+                              className="w-20 h-20 object-cover rounded-lg"
+                            />
+                            <div className="flex-1">
+                              <div className="flex items-start justify-between">
+                                <div>
+                                  <h3 className="font-semibold text-lg">{item.name}</h3>
+                                  <p className="text-gray-600 text-sm mb-2">{item.description || 'Aucune description'}</p>
+                                  <div className="flex items-center gap-2">
+                                    <span className="font-bold text-lg">{item.price.toLocaleString()} FCFA</span>
+                                    <Badge 
+                                      variant={item.is_available ? 'default' : 'destructive'}
+                                      className="cursor-pointer"
+                                      onClick={() => toggleAvailability(item)}
+                                    >
+                                      {item.is_available ? 'Disponible' : 'Indisponible'}
+                                    </Badge>
+                                  </div>
+                                </div>
+                                <div className="flex gap-2">
+                                  <Button 
+                                    size="sm" 
+                                    variant="outline"
+                                    onClick={() => setEditingItem(item)}
+                                  >
+                                    <Edit className="h-4 w-4" />
+                                  </Button>
+                                  <Button 
+                                    size="sm" 
+                                    variant="outline"
+                                    onClick={() => handleDeleteItem(item.id)}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
           {filteredItems.length === 0 && (
@@ -387,3 +409,4 @@ export function RestaurantMenu() {
     </div>
   );
 }
+

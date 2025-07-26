@@ -1,4 +1,5 @@
 
+
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Star, Clock, MapPin, Plus, Minus, ShoppingCart } from 'lucide-react';
@@ -7,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
-import { Restaurant, MenuItem, Category } from '@/types';
+import { Restaurant, MenuItem } from '@/types';
 import { useCart } from '@/hooks/useCart';
 import { toast } from 'sonner';
 
@@ -21,7 +22,7 @@ const RestaurantDetail = () => {
     getItemQuantity 
   } = useCart();
   
-  const [selectedCategory, setSelectedCategory] = useState('Entrées');
+  const [selectedCategory, setSelectedCategory] = useState('');
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,14 +40,7 @@ const RestaurantDetail = () => {
       // Récupérer les données du restaurant
       const { data: restaurantData, error: restaurantError } = await supabase
         .from('restaurants')
-        .select(`
-          *,
-          categories (
-            id,
-            name,
-            description
-          )
-        `)
+        .select('*')
         .eq('id', id)
         .single();
 
@@ -72,7 +66,7 @@ const RestaurantDetail = () => {
         // Grouper par catégorie et définir la première catégorie comme sélectionnée
         const uniqueCategories = Array.from(new Set(menuData?.map(item => item.category).filter(Boolean)));
         if (uniqueCategories.length > 0) {
-          setSelectedCategory(uniqueCategories[0] || 'Entrées');
+          setSelectedCategory(uniqueCategories[0] || 'Autres');
         }
       }
 
@@ -288,3 +282,4 @@ const RestaurantDetail = () => {
 };
 
 export default RestaurantDetail;
+

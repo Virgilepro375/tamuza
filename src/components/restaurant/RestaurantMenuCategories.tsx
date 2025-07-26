@@ -1,4 +1,5 @@
 
+
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,14 +16,13 @@ interface RestaurantMenuCategoriesProps {
 }
 
 export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategoriesProps) {
-  const { categories, isLoading, addCategory, updateCategory, deleteCategory } = useRestaurantCategories(restaurantId);
+  const { categories, isLoading, addCategory, updateCategory, deleteCategory } = useRestaurantCategories();
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [editingCategory, setEditingCategory] = useState<any>(null);
   
   const [newCategory, setNewCategory] = useState({
     name: '',
-    description: '',
-    display_order: categories.length + 1
+    description: ''
   });
 
   const handleAddCategory = async () => {
@@ -35,7 +35,7 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
       await addCategory(newCategory);
       toast.success('Catégorie ajoutée avec succès');
       setIsAddingCategory(false);
-      setNewCategory({ name: '', description: '', display_order: categories.length + 2 });
+      setNewCategory({ name: '', description: '' });
     } catch (error) {
       console.error('Error adding category:', error);
     }
@@ -50,8 +50,7 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
 
       await updateCategory(editingCategory.id, {
         name: editingCategory.name,
-        description: editingCategory.description,
-        display_order: editingCategory.display_order
+        description: editingCategory.description
       });
 
       toast.success('Catégorie modifiée avec succès');
@@ -84,7 +83,7 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
     <Card>
       <CardHeader>
         <div className="flex justify-between items-center">
-          <CardTitle>Catégories de Menu</CardTitle>
+          <CardTitle>Catégories Générales</CardTitle>
           <Dialog open={isAddingCategory} onOpenChange={setIsAddingCategory}>
             <DialogTrigger asChild>
               <Button>
@@ -113,15 +112,6 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
                     placeholder="Description de la catégorie..."
                     value={newCategory.description}
                     onChange={(e) => setNewCategory({...newCategory, description: e.target.value})}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="displayOrder">Ordre d'affichage</Label>
-                  <Input 
-                    id="displayOrder" 
-                    type="number"
-                    value={newCategory.display_order}
-                    onChange={(e) => setNewCategory({...newCategory, display_order: parseInt(e.target.value)})}
                   />
                 </div>
                 <div className="flex justify-end gap-2">
@@ -203,15 +193,6 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
                   onChange={(e) => setEditingCategory({...editingCategory, description: e.target.value})}
                 />
               </div>
-              <div>
-                <Label htmlFor="editDisplayOrder">Ordre d'affichage</Label>
-                <Input 
-                  id="editDisplayOrder" 
-                  type="number"
-                  value={editingCategory.display_order || 0}
-                  onChange={(e) => setEditingCategory({...editingCategory, display_order: parseInt(e.target.value)})}
-                />
-              </div>
               <div className="flex justify-end gap-2">
                 <Button variant="outline" onClick={() => setEditingCategory(null)}>
                   Annuler
@@ -227,3 +208,4 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
     </Card>
   );
 }
+

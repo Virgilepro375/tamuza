@@ -1,4 +1,5 @@
 
+
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -10,27 +11,20 @@ export const useRestaurantCategories = (restaurantId?: string) => {
   const { toast } = useToast();
 
   const fetchCategories = async () => {
-    if (!restaurantId) {
-      setIsLoading(false);
-      return;
-    }
-
     try {
-      console.log('Fetching categories for restaurant:', restaurantId);
+      console.log('Fetching all categories...');
       
       const { data, error } = await supabase
         .from('categories')
         .select('*')
-        .eq('restaurant_id', restaurantId)
-        .eq('is_menu_category', true)
-        .order('display_order', { ascending: true });
+        .order('name', { ascending: true });
 
       if (error) {
-        console.error('Error fetching restaurant categories:', error);
+        console.error('Error fetching categories:', error);
         throw error;
       }
       
-      console.log('Restaurant categories fetched:', data?.length || 0);
+      console.log('Categories fetched:', data?.length || 0);
       setCategories(data || []);
     } catch (error) {
       console.error('Erreur lors du chargement des catégories:', error);
@@ -44,23 +38,17 @@ export const useRestaurantCategories = (restaurantId?: string) => {
     }
   };
 
-  const addCategory = async (categoryData: { name: string; description?: string; display_order?: number }) => {
-    if (!restaurantId) return;
-
+  const addCategory = async (categoryData: { name: string; description?: string }) => {
     try {
       const { data, error } = await supabase
         .from('categories')
-        .insert([{
-          ...categoryData,
-          restaurant_id: restaurantId,
-          is_menu_category: true
-        }])
+        .insert([categoryData])
         .select()
         .single();
 
       if (error) throw error;
 
-      setCategories(prev => [...prev, data as Category].sort((a, b) => (a.display_order || 0) - (b.display_order || 0)));
+      setCategories(prev => [...prev, data as Category]);
       toast({
         title: "Succès",
         description: "Catégorie ajoutée avec succès",
@@ -83,13 +71,12 @@ export const useRestaurantCategories = (restaurantId?: string) => {
         .from('categories')
         .update(updates)
         .eq('id', id)
-        .eq('restaurant_id', restaurantId)
         .select()
         .single();
 
       if (error) throw error;
 
-      setCategories(prev => prev.map(cat => cat.id === id ? data as Category : cat).sort((a, b) => (a.display_order || 0) - (b.display_order || 0)));
+      setCategories(prev => prev.map(cat => cat.id === id ? data as Category : cat));
       toast({
         title: "Succès",
         description: "Catégorie modifiée avec succès",
@@ -111,8 +98,7 @@ export const useRestaurantCategories = (restaurantId?: string) => {
       const { error } = await supabase
         .from('categories')
         .delete()
-        .eq('id', id)
-        .eq('restaurant_id', restaurantId);
+        .eq('id', id);
 
       if (error) throw error;
 
@@ -134,7 +120,7 @@ export const useRestaurantCategories = (restaurantId?: string) => {
 
   useEffect(() => {
     fetchCategories();
-  }, [restaurantId]);
+  }, []);
 
   return {
     categories,
@@ -145,3 +131,4 @@ export const useRestaurantCategories = (restaurantId?: string) => {
     refetch: fetchCategories
   };
 };
+
