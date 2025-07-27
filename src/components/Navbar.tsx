@@ -8,7 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
 
 export function Navbar() {
-  const { items } = useCart();
+  const { cartItems } = useCart();
   const { user, profile, signOut } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
@@ -18,7 +18,7 @@ export function Navbar() {
     navigate('/');
   };
 
-  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <nav className="bg-white shadow-sm border-b">
