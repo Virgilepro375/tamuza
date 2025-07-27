@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Eye, EyeOff, Key, Mail } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { validatePassword } from '@/utils/authUtils';
 
 export function ChangeCredentials() {
   const [showPassword, setShowPassword] = useState(false);
@@ -22,13 +23,15 @@ export function ChangeCredentials() {
   const [loading, setLoading] = useState(false);
 
   const handleChangePassword = async () => {
-    if (passwordData.newPassword !== passwordData.confirmPassword) {
-      toast.error('Les mots de passe ne correspondent pas');
+    const passwordValidation = validatePassword(passwordData.newPassword);
+    
+    if (!passwordValidation.isValid) {
+      toast.error(passwordValidation.error);
       return;
     }
 
-    if (passwordData.newPassword.length < 6) {
-      toast.error('Le mot de passe doit contenir au moins 6 caractères');
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      toast.error('Les mots de passe ne correspondent pas');
       return;
     }
 
@@ -122,6 +125,9 @@ export function ChangeCredentials() {
                     value={passwordData.newPassword}
                     onChange={(e) => setPasswordData({...passwordData, newPassword: e.target.value})}
                   />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Le mot de passe doit contenir au moins 6 caractères
+                  </p>
                 </div>
                 <div>
                   <Label htmlFor="confirmPassword">Confirmer le nouveau mot de passe</Label>

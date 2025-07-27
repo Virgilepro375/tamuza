@@ -10,7 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/hooks/useLanguage';
 import { UsernameInput } from '@/components/UsernameInput';
-import { validateUsername } from '@/utils/authUtils';
+import { validateUsername, validatePassword } from '@/utils/authUtils';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -23,12 +23,13 @@ const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isUsernameValid, setIsUsernameValid] = useState(false);
+  const [isUsernameAvailable, setIsUsernameAvailable] = useState(false);
   const { signUp, user } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
   const navigate = useNavigate();
 
-  // Rediriger si déjà connecté
   useEffect(() => {
     if (user) {
       navigate('/');
@@ -49,14 +50,39 @@ const Register = () => {
     });
   };
 
+  const handleUsernameValidation = (isValid: boolean, isAvailable: boolean) => {
+    setIsUsernameValid(isValid);
+    setIsUsernameAvailable(isAvailable);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    const validation = validateUsername(formData.username);
-    if (!validation.isValid) {
+    const usernameValidation = validateUsername(formData.username);
+    const passwordValidation = validatePassword(formData.password);
+    
+    if (!usernameValidation.isValid) {
       toast({
         title: t('auth.registerError'),
-        description: validation.error,
+        description: usernameValidation.error,
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!isUsernameAvailable) {
+      toast({
+        title: t('auth.registerError'),
+        description: "Ce nom d'utilisateur est déjà pris",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!passwordValidation.isValid) {
+      toast({
+        title: t('message.error'),
+        description: passwordValidation.error,
         variant: "destructive"
       });
       return;
@@ -66,15 +92,6 @@ const Register = () => {
       toast({
         title: t('message.error'),
         description: "Les mots de passe ne correspondent pas",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    if (formData.password.length < 6) {
-      toast({
-        title: t('message.error'),
-        description: "Le mot de passe doit contenir au moins 6 caractères",
         variant: "destructive"
       });
       return;
@@ -91,9 +108,17 @@ const Register = () => {
       );
       
       if (error) {
+        let errorMessage = t('auth.registerError');
+        
+        if (error.message?.includes('duplicate key value violates unique constraint')) {
+          errorMessage = "Ce nom d'utilisateur est déjà pris";
+        } else if (error.message?.includes('Password should be at least 6 characters')) {
+          errorMessage = "Le mot de passe doit contenir au moins 6 caractères";
+        }
+        
         toast({
           title: t('auth.registerError'),
-          description: error.message || t('auth.registerError'),
+          description: errorMessage,
           variant: "destructive"
         });
       } else {
@@ -114,7 +139,8 @@ const Register = () => {
     }
   };
 
-  const isFormValid = validateUsername(formData.username).isValid && 
+  const isFormValid = isUsernameValid && 
+                     isUsernameAvailable &&
                      formData.password.length >= 6 && 
                      formData.password === formData.confirmPassword;
 
@@ -140,6 +166,7 @@ const Register = () => {
             <UsernameInput
               value={formData.username}
               onChange={handleUsernameChange}
+              onValidationChange={handleUsernameValidation}
               disabled={loading}
               showEmailPreview={true}
             />
@@ -197,6 +224,9 @@ const Register = () => {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+              <p className="text-xs text-gray-500">
+                Le mot de passe doit contenir au moins 6 caractères
+              </p>
             </div>
 
             <div className="space-y-2">

@@ -1,110 +1,98 @@
 
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, LogOut, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ShoppingCart, User, LogOut, Settings } from 'lucide-react';
+import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
-import { toast } from '@/hooks/use-toast';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
 
-const Navbar = () => {
-  const { user, signOut, loading } = useAuth();
+export function Navbar() {
+  const { items } = useCart();
+  const { user, profile, signOut } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
 
-  const handleSignOut = async () => {
-    try {
-      await signOut();
-      toast({
-        title: t('message.success'),
-        description: t('nav.logout'),
-      });
-      navigate('/');
-    } catch (error) {
-      console.error('Error during sign out:', error);
-      toast({
-        title: t('message.error'),
-        description: "Une erreur est survenue lors de la déconnexion",
-        variant: "destructive",
-      });
-    }
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/');
   };
 
-  const handleMyOrders = () => {
-    // Créer une route pour les commandes ou naviguer vers le profil
-    navigate('/profile');
-  };
-
-  if (loading) {
-    return null; // ou un skeleton
-  }
+  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <nav className="bg-white shadow-sm border-b">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
-            <Link to="/" className="text-xl font-bold text-delivery-orange">
-              FoodDelivery
+            <Link to="/" className="text-2xl font-bold text-delivery-orange">
+              Food Delivery
             </Link>
           </div>
 
           <div className="flex items-center space-x-4">
-            <Link to="/cart">
-              <Button variant="ghost" size="sm">
-                <ShoppingCart className="h-4 w-4 mr-2" />
-                {t('nav.cart')}
-              </Button>
-            </Link>
-
             {user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm">
-                    <User className="h-4 w-4 mr-2" />
-                    {t('nav.myAccount')}
+              <>
+                <Link to="/cart">
+                  <Button variant="outline" size="sm" className="relative">
+                    <ShoppingCart className="h-4 w-4" />
+                    {itemCount > 0 && (
+                      <span className="absolute -top-2 -right-2 bg-delivery-orange text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                        {itemCount}
+                      </span>
+                    )}
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem asChild>
-                    <Link to="/profile">{t('nav.profile')}</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={handleMyOrders}>
-                    {t('nav.myOrders')}
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleSignOut}>
-                    <LogOut className="h-4 w-4 mr-2" />
-                    {t('nav.logout')}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                </Link>
+
+                <Link to="/profile">
+                  <Button variant="outline" size="sm">
+                    <User className="h-4 w-4 mr-2" />
+                    {profile?.first_name || profile?.username || 'Profil'}
+                  </Button>
+                </Link>
+
+                {/* Restaurant Dashboard Button */}
+                {profile?.user_type === 'restaurant' && (
+                  <Link to="/restaurant-dashboard">
+                    <Button variant="outline" size="sm">
+                      <Settings className="h-4 w-4 mr-2" />
+                      {t('restaurant.dashboard')}
+                    </Button>
+                  </Link>
+                )}
+
+                {/* Admin Dashboard Button */}
+                {profile?.user_type === 'admin' && (
+                  <Link to="/admin">
+                    <Button variant="outline" size="sm">
+                      <Settings className="h-4 w-4 mr-2" />
+                      Admin
+                    </Button>
+                  </Link>
+                )}
+
+                <Button variant="outline" size="sm" onClick={handleLogout}>
+                  <LogOut className="h-4 w-4 mr-2" />
+                  {t('auth.logout')}
+                </Button>
+              </>
             ) : (
-              <div className="flex space-x-2">
+              <>
                 <Link to="/login">
-                  <Button variant="ghost" size="sm">
-                    {t('nav.login')}
+                  <Button variant="outline" size="sm">
+                    {t('auth.login')}
                   </Button>
                 </Link>
                 <Link to="/register">
                   <Button size="sm" className="bg-delivery-orange hover:bg-delivery-orange-hover">
-                    {t('nav.register')}
+                    {t('auth.register')}
                   </Button>
                 </Link>
-              </div>
+              </>
             )}
           </div>
         </div>
       </div>
     </nav>
   );
-};
-
-export default Navbar;
+}

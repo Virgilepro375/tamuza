@@ -6,7 +6,17 @@ export const USERNAME_RULES = {
   DOMAIN: '@fooddelivery.local'
 };
 
+export const PASSWORD_RULES = {
+  MIN_LENGTH: 6,
+  MAX_LENGTH: 50
+};
+
 export interface UsernameValidation {
+  isValid: boolean;
+  error?: string;
+}
+
+export interface PasswordValidation {
   isValid: boolean;
   error?: string;
 }
@@ -34,6 +44,28 @@ export const validateUsername = (username: string): UsernameValidation => {
     return { 
       isValid: false, 
       error: "Seules les lettres minuscules, chiffres, tirets (-) et underscores (_) sont autorisés" 
+    };
+  }
+
+  return { isValid: true };
+};
+
+export const validatePassword = (password: string): PasswordValidation => {
+  if (!password) {
+    return { isValid: false, error: "Le mot de passe est requis" };
+  }
+
+  if (password.length < PASSWORD_RULES.MIN_LENGTH) {
+    return { 
+      isValid: false, 
+      error: `Le mot de passe doit contenir au moins ${PASSWORD_RULES.MIN_LENGTH} caractères` 
+    };
+  }
+
+  if (password.length > PASSWORD_RULES.MAX_LENGTH) {
+    return { 
+      isValid: false, 
+      error: `Le mot de passe ne peut pas dépasser ${PASSWORD_RULES.MAX_LENGTH} caractères` 
     };
   }
 

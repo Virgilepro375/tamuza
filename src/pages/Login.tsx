@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Lock, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Lock, LogIn, User, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,8 +9,7 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/hooks/useLanguage';
-import { UsernameInput } from '@/components/UsernameInput';
-import { validateUsername } from '@/utils/authUtils';
+import { validateUsername, validatePassword } from '@/utils/authUtils';
 
 const Login = () => {
   const [username, setUsername] = useState('');
@@ -22,7 +21,6 @@ const Login = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
 
-  // Rediriger si déjà connecté
   useEffect(() => {
     if (user) {
       navigate('/');
@@ -32,11 +30,22 @@ const Login = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    const validation = validateUsername(username);
-    if (!validation.isValid) {
+    const usernameValidation = validateUsername(username);
+    const passwordValidation = validatePassword(password);
+
+    if (!usernameValidation.isValid) {
       toast({
-        title: t('auth.loginError'),
-        description: validation.error,
+        title: t('message.error'),
+        description: usernameValidation.error,
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!passwordValidation.isValid) {
+      toast({
+        title: t('message.error'),
+        description: passwordValidation.error,
         variant: "destructive"
       });
       return;
@@ -48,11 +57,17 @@ const Login = () => {
       const { error } = await signIn(username, password);
       
       if (error) {
-        console.log('Login error:', error);
+        let errorMessage = t('auth.loginError');
+        
+        if (error.message?.includes('Invalid login credentials')) {
+          errorMessage = 'Nom d\'utilisateur ou mot de passe incorrect';
+        } else if (error.message?.includes('Too many requests')) {
+          errorMessage = 'Trop de tentatives de connexion. Veuillez réessayer plus tard.';
+        }
         
         toast({
-          title: t('auth.loginError'),
-          description: error.message || t('auth.invalidCredentials'),
+          title: t('message.error'),
+          description: errorMessage,
           variant: "destructive"
         });
       } else {
@@ -89,21 +104,29 @@ const Login = () => {
           <p className="text-gray-600 text-center">
             {t('auth.loginDesc')}
           </p>
-          <div className="text-sm text-gray-500 text-center mt-2">
-            {t('auth.testCredentials')}
-          </div>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <UsernameInput
-              value={username}
-              onChange={setUsername}
-              disabled={loading}
-              showEmailPreview={false}
-            />
-            
             <div className="space-y-2">
-              <Label htmlFor="password">{t('auth.password')}</Label>
+              <Label htmlFor="username">{t('auth.username')} *</Label>
+              <div className="relative">
+                <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Input
+                  id="username"
+                  type="text"
+                  placeholder={t('auth.usernamePlaceholder')}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                  className="pl-10"
+                  required
+                  disabled={loading}
+                  autoComplete="username"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password">{t('auth.password')} *</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
@@ -126,13 +149,14 @@ const Login = () => {
                 </button>
               </div>
             </div>
-            
+
             <Button 
               type="submit" 
               className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
-              disabled={loading || !validateUsername(username).isValid}
+              disabled={loading}
             >
               {loading ? t('message.loading') : t('auth.login')}
+              <LogIn className="ml-2 h-4 w-4" />
             </Button>
           </form>
 
