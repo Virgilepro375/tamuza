@@ -97,6 +97,8 @@ const Cart = () => {
       setLoading(true);
       setIsAnimating(true);
 
+      console.log('Création de la commande...');
+
       // Créer la commande
       const { data: order, error: orderError } = await supabase
         .from('orders')
@@ -112,7 +114,12 @@ const Cart = () => {
         .select()
         .single();
 
-      if (orderError) throw orderError;
+      if (orderError) {
+        console.error('Erreur création commande:', orderError);
+        throw orderError;
+      }
+
+      console.log('Commande créée:', order);
 
       // Créer les items de la commande
       const orderItems = cartItems.map(item => ({
@@ -127,7 +134,10 @@ const Cart = () => {
         .from('order_items')
         .insert(orderItems);
 
-      if (itemsError) throw itemsError;
+      if (itemsError) {
+        console.error('Erreur création items:', itemsError);
+        throw itemsError;
+      }
 
       // Mettre à jour le profil avec le numéro de téléphone si fourni
       if (customerInfo.phone !== profile?.phone) {
@@ -145,8 +155,10 @@ const Cart = () => {
         .single();
 
       if (restaurantError) {
-        console.error('Erreur lors de la récupération du restaurant:', restaurantError);
+        console.error('Erreur récupération restaurant:', restaurantError);
       }
+
+      console.log('Données restaurant:', restaurantData);
 
       // Préparer les données pour le message WhatsApp
       const customerName = `${profile?.first_name || ''} ${profile?.last_name || ''}`.trim() || 'Client';
@@ -164,6 +176,8 @@ const Cart = () => {
         platformName: 'Food Delivery'
       };
 
+      console.log('Données WhatsApp:', whatsappOrderData);
+
       // Animation de succès
       setTimeout(() => {
         setIsAnimating(false);
@@ -171,23 +185,28 @@ const Cart = () => {
         
         // Redirection vers WhatsApp si le restaurant a un numéro
         if (restaurantData?.whatsapp_number) {
+          console.log('Redirection vers WhatsApp:', restaurantData.whatsapp_number);
           const message = generateWhatsAppMessage(whatsappOrderData);
+          console.log('Message WhatsApp généré:', message);
+          
+          // Redirection immédiate vers WhatsApp
           redirectToWhatsApp(restaurantData.whatsapp_number, message);
           
-          // Petit délai avant de vider le panier et rediriger
+          // Vider le panier et rediriger après un délai
           setTimeout(() => {
             clearCart();
             navigate(`/order-confirmation/${order.id}`);
-          }, 1000);
+          }, 2000);
         } else {
+          console.log('Pas de numéro WhatsApp trouvé');
           // Si pas de numéro WhatsApp, redirection normale
           clearCart();
           navigate(`/order-confirmation/${order.id}`);
         }
-      }, 2000);
+      }, 1500);
 
     } catch (error) {
-      console.error('Error placing order:', error);
+      console.error('Erreur lors de la commande:', error);
       setIsAnimating(false);
       toast.error('Erreur lors de la commande');
     } finally {
@@ -377,7 +396,7 @@ const Cart = () => {
                   disabled={loading || subtotal < minimumOrder || !customerInfo.phone.trim() || (deliveryType === 'delivery' && !customerInfo.address.trim())}
                   className={`w-full transition-all duration-300 ${
                     isAnimating 
-                      ? 'animate-order-animate bg-delivery-orange hover:bg-delivery-orange-hover' 
+                      ? 'animate-pulse bg-delivery-orange hover:bg-delivery-orange-hover' 
                       : 'bg-delivery-orange hover:bg-delivery-orange-hover'
                   }`}
                 >

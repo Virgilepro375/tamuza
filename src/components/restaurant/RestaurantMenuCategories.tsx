@@ -1,5 +1,4 @@
 
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,6 +18,7 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
   const { categories, isLoading, addCategory, updateCategory, deleteCategory } = useRestaurantCategories();
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [editingCategory, setEditingCategory] = useState<any>(null);
+  const [submitting, setSubmitting] = useState(false);
   
   const [newCategory, setNewCategory] = useState({
     name: '',
@@ -26,37 +26,51 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
   });
 
   const handleAddCategory = async () => {
-    try {
-      if (!newCategory.name) {
-        toast.error('Le nom de la catégorie est requis');
-        return;
-      }
+    if (!newCategory.name.trim()) {
+      toast.error('Le nom de la catégorie est requis');
+      return;
+    }
 
-      await addCategory(newCategory);
+    try {
+      setSubmitting(true);
+      console.log('Ajout de catégorie:', newCategory);
+      
+      await addCategory({
+        name: newCategory.name.trim(),
+        description: newCategory.description.trim() || undefined
+      });
+      
       toast.success('Catégorie ajoutée avec succès');
       setIsAddingCategory(false);
       setNewCategory({ name: '', description: '' });
     } catch (error) {
-      console.error('Error adding category:', error);
+      console.error('Erreur détaillée lors de l\'ajout:', error);
+      toast.error('Erreur lors de l\'ajout de la catégorie');
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleUpdateCategory = async () => {
-    try {
-      if (!editingCategory || !editingCategory.name) {
-        toast.error('Le nom de la catégorie est requis');
-        return;
-      }
+    if (!editingCategory || !editingCategory.name.trim()) {
+      toast.error('Le nom de la catégorie est requis');
+      return;
+    }
 
+    try {
+      setSubmitting(true);
       await updateCategory(editingCategory.id, {
-        name: editingCategory.name,
-        description: editingCategory.description
+        name: editingCategory.name.trim(),
+        description: editingCategory.description?.trim() || undefined
       });
 
       toast.success('Catégorie modifiée avec succès');
       setEditingCategory(null);
     } catch (error) {
-      console.error('Error updating category:', error);
+      console.error('Erreur lors de la modification:', error);
+      toast.error('Erreur lors de la modification de la catégorie');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -66,7 +80,8 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
         await deleteCategory(id);
         toast.success('Catégorie supprimée avec succès');
       } catch (error) {
-        console.error('Error deleting category:', error);
+        console.error('Erreur lors de la suppression:', error);
+        toast.error('Erreur lors de la suppression de la catégorie');
       }
     }
   };
@@ -80,94 +95,153 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex justify-between items-center">
-          <CardTitle>Catégories Générales</CardTitle>
-          <Dialog open={isAddingCategory} onOpenChange={setIsAddingCategory}>
-            <DialogTrigger asChild>
-              <Button>
+    <div className="flex gap-6">
+      {/* Sidebar */}
+      <div className="w-64 space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Gestion du Menu</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="space-y-2">
+              <h4 className="font-medium text-sm">Actions rapides</h4>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="w-full justify-start"
+                onClick={() => setIsAddingCategory(true)}
+              >
                 <Plus className="h-4 w-4 mr-2" />
-                Ajouter une catégorie
+                Nouvelle catégorie
               </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle>Ajouter une catégorie</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="categoryName">Nom de la catégorie *</Label>
-                  <Input 
-                    id="categoryName" 
-                    placeholder="Ex: Plats principaux"
-                    value={newCategory.name}
-                    onChange={(e) => setNewCategory({...newCategory, name: e.target.value})}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="categoryDescription">Description</Label>
-                  <Textarea 
-                    id="categoryDescription" 
-                    placeholder="Description de la catégorie..."
-                    value={newCategory.description}
-                    onChange={(e) => setNewCategory({...newCategory, description: e.target.value})}
-                  />
-                </div>
-                <div className="flex justify-end gap-2">
-                  <Button variant="outline" onClick={() => setIsAddingCategory(false)}>
-                    Annuler
-                  </Button>
-                  <Button onClick={handleAddCategory}>
-                    Ajouter
-                  </Button>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-3">
-          {categories.map((category) => (
-            <div key={category.id} className="flex items-center gap-3 p-3 border rounded-lg">
-              <GripVertical className="h-4 w-4 text-gray-400" />
-              <div className="flex-1">
-                <h4 className="font-medium">{category.name}</h4>
-                <p className="text-sm text-gray-600">
-                  {category.description || 'Aucune description'}
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <Button 
-                  size="sm" 
-                  variant="outline"
-                  onClick={() => setEditingCategory({...category})}
-                >
-                  <Edit className="h-3 w-3" />
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="outline"
-                  onClick={() => handleDeleteCategory(category.id)}
-                >
-                  <Trash2 className="h-3 w-3" />
-                </Button>
+            </div>
+            
+            <div className="space-y-2">
+              <h4 className="font-medium text-sm">Statistiques</h4>
+              <div className="text-sm text-gray-600">
+                <p>Total catégories: {categories.length}</p>
+                <p>Catégories actives: {categories.filter(c => c.name).length}</p>
               </div>
             </div>
-          ))}
-        </div>
+            
+            <div className="space-y-2">
+              <h4 className="font-medium text-sm">Conseils</h4>
+              <div className="text-xs text-gray-500">
+                <p>• Utilisez des noms clairs et courts</p>
+                <p>• Organisez par type de plat</p>
+                <p>• Ajoutez des descriptions utiles</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
-        {categories.length === 0 && (
-          <div className="text-center py-8">
-            <p className="text-gray-500 mb-4">Aucune catégorie créée</p>
-            <Button onClick={() => setIsAddingCategory(true)}>
-              <Plus className="h-4 w-4 mr-2" />
-              Créer votre première catégorie
-            </Button>
-          </div>
-        )}
-      </CardContent>
+      {/* Main Content */}
+      <div className="flex-1">
+        <Card>
+          <CardHeader>
+            <div className="flex justify-between items-center">
+              <div>
+                <CardTitle>Catégories du Menu</CardTitle>
+                <p className="text-sm text-gray-600 mt-1">
+                  Gérez les catégories de votre menu restaurant
+                </p>
+              </div>
+              <Dialog open={isAddingCategory} onOpenChange={setIsAddingCategory}>
+                <DialogTrigger asChild>
+                  <Button>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Ajouter une catégorie
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Ajouter une catégorie</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="categoryName">Nom de la catégorie *</Label>
+                      <Input 
+                        id="categoryName" 
+                        placeholder="Ex: Plats principaux"
+                        value={newCategory.name}
+                        onChange={(e) => setNewCategory({...newCategory, name: e.target.value})}
+                        disabled={submitting}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="categoryDescription">Description</Label>
+                      <Textarea 
+                        id="categoryDescription" 
+                        placeholder="Description de la catégorie..."
+                        value={newCategory.description}
+                        onChange={(e) => setNewCategory({...newCategory, description: e.target.value})}
+                        disabled={submitting}
+                      />
+                    </div>
+                    <div className="flex justify-end gap-2">
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setIsAddingCategory(false)}
+                        disabled={submitting}
+                      >
+                        Annuler
+                      </Button>
+                      <Button 
+                        onClick={handleAddCategory}
+                        disabled={submitting || !newCategory.name.trim()}
+                      >
+                        {submitting ? 'Ajout...' : 'Ajouter'}
+                      </Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {categories.map((category) => (
+                <div key={category.id} className="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50">
+                  <GripVertical className="h-4 w-4 text-gray-400" />
+                  <div className="flex-1">
+                    <h4 className="font-medium">{category.name}</h4>
+                    <p className="text-sm text-gray-600">
+                      {category.description || 'Aucune description'}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      onClick={() => setEditingCategory({...category})}
+                    >
+                      <Edit className="h-3 w-3" />
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      onClick={() => handleDeleteCategory(category.id)}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {categories.length === 0 && (
+              <div className="text-center py-8">
+                <p className="text-gray-500 mb-4">Aucune catégorie créée</p>
+                <Button onClick={() => setIsAddingCategory(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Créer votre première catégorie
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Edit Category Dialog */}
       {editingCategory && (
@@ -183,6 +257,7 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
                   id="editCategoryName" 
                   value={editingCategory.name}
                   onChange={(e) => setEditingCategory({...editingCategory, name: e.target.value})}
+                  disabled={submitting}
                 />
               </div>
               <div>
@@ -191,21 +266,28 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
                   id="editCategoryDescription" 
                   value={editingCategory.description || ''}
                   onChange={(e) => setEditingCategory({...editingCategory, description: e.target.value})}
+                  disabled={submitting}
                 />
               </div>
               <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setEditingCategory(null)}>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setEditingCategory(null)}
+                  disabled={submitting}
+                >
                   Annuler
                 </Button>
-                <Button onClick={handleUpdateCategory}>
-                  Modifier
+                <Button 
+                  onClick={handleUpdateCategory}
+                  disabled={submitting || !editingCategory.name.trim()}
+                >
+                  {submitting ? 'Modification...' : 'Modifier'}
                 </Button>
               </div>
             </div>
           </DialogContent>
         </Dialog>
       )}
-    </Card>
+    </div>
   );
 }
-
