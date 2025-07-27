@@ -30,6 +30,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
     name: '',
     address: '',
     phone: '',
+    whatsappNumber: '',
     email: '',
     description: '',
     categoryId: '',
@@ -122,6 +123,12 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
       return;
     }
 
+    // Validation du numéro WhatsApp
+    if (restaurantData.whatsappNumber && !restaurantData.whatsappNumber.match(/^[0-9]{9,15}$/)) {
+      toast.error('Le numéro WhatsApp doit contenir entre 9 et 15 chiffres (format international sans le +)');
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -180,6 +187,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
               name: restaurantData.name,
               address: restaurantData.address,
               phone: restaurantData.phone,
+              whatsapp_number: restaurantData.whatsappNumber || null,
               email: managerEmail,
               description: restaurantData.description,
               category_id: restaurantData.categoryId,
@@ -212,6 +220,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
             name: restaurantData.name,
             address: restaurantData.address,
             phone: restaurantData.phone,
+            whatsapp_number: restaurantData.whatsappNumber || null,
             email: managerEmail,
             description: restaurantData.description,
             category_id: restaurantData.categoryId,
@@ -436,6 +445,20 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="restaurantWhatsApp">Numéro WhatsApp</Label>
+              <Input
+                id="restaurantWhatsApp"
+                value={restaurantData.whatsappNumber}
+                onChange={(e) => setRestaurantData({ ...restaurantData, whatsappNumber: e.target.value })}
+                placeholder="Ex: 237XXXXXXXX (format international)"
+                disabled={loading}
+              />
+              <p className="text-xs text-gray-500">
+                Format international sans le +. Ex: 237XXXXXXXX pour le Cameroun
+              </p>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="restaurantDescription">Description</Label>
               <Textarea
                 id="restaurantDescription"
@@ -473,7 +496,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="minimumOrder">Commande minimale (€)</Label>
+                <Label htmlFor="minimumOrder">Commande minimale (FCFA)</Label>
                 <Input
                   id="minimumOrder"
                   type="number"
@@ -486,7 +509,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="deliveryFee">Frais de livraison (€)</Label>
+              <Label htmlFor="deliveryFee">Frais de livraison (FCFA)</Label>
               <Input
                 id="deliveryFee"
                 type="number"

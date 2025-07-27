@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Minus, Plus, Trash2, MapPin, Phone, ShoppingCart } from 'lucide-react';
@@ -11,6 +12,7 @@ import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { generateWhatsAppMessage, redirectToWhatsApp } from '@/utils/whatsappRedirect';
 
 const Cart = () => {
   const { 
@@ -135,13 +137,54 @@ const Cart = () => {
           .eq('id', user.id);
       }
 
-      // Animation de succès avant la redirection
+      // Récupérer le numéro WhatsApp du restaurant
+      const { data: restaurantData, error: restaurantError } = await supabase
+        .from('restaurants')
+        .select('whatsapp_number, name')
+        .eq('id', restaurant?.id)
+        .single();
+
+      if (restaurantError) {
+        console.error('Erreur lors de la récupération du restaurant:', restaurantError);
+      }
+
+      // Préparer les données pour le message WhatsApp
+      const customerName = `${profile?.first_name || ''} ${profile?.last_name || ''}`.trim() || 'Client';
+      
+      const whatsappOrderData = {
+        customerName,
+        items: cartItems.map(item => ({
+          name: item.name,
+          quantity: item.quantity,
+          price: item.price
+        })),
+        totalAmount: total,
+        deliveryAddress: deliveryType === 'delivery' ? customerInfo.address : undefined,
+        deliveryType,
+        platformName: 'Food Delivery'
+      };
+
+      // Animation de succès
       setTimeout(() => {
         setIsAnimating(false);
         toast.success('Commande passée avec succès !');
-        clearCart();
-        navigate(`/order-confirmation/${order.id}`);
-      }, 3000);
+        
+        // Redirection vers WhatsApp si le restaurant a un numéro
+        if (restaurantData?.whatsapp_number) {
+          const message = generateWhatsAppMessage(whatsappOrderData);
+          redirectToWhatsApp(restaurantData.whatsapp_number, message);
+          
+          // Petit délai avant de vider le panier et rediriger
+          setTimeout(() => {
+            clearCart();
+            navigate(`/order-confirmation/${order.id}`);
+          }, 1000);
+        } else {
+          // Si pas de numéro WhatsApp, redirection normale
+          clearCart();
+          navigate(`/order-confirmation/${order.id}`);
+        }
+      }, 2000);
 
     } catch (error) {
       console.error('Error placing order:', error);
@@ -338,13 +381,13 @@ const Cart = () => {
                       : 'bg-delivery-orange hover:bg-delivery-orange-hover'
                   }`}
                 >
-                  {isAnimating ? 'Commande en cours...' : 
+                  {isAnimating ? 'Redirection WhatsApp...' : 
                    loading ? 'Traitement...' : 
                    'Passer la commande'}
                 </Button>
 
                 <p className="text-xs text-gray-500 text-center">
-                  En passant commande, vous acceptez nos conditions d'utilisation
+                  En passant commande, vous acceptez nos conditions d'utilisation et serez redirigé vers WhatsApp
                 </p>
               </CardContent>
             </Card>
