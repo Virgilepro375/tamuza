@@ -132,46 +132,47 @@ const Cart = () => {
   const handleOrderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    console.log('=== Order Submission Started ===');
+    console.log('=== Début de la soumission de commande ===');
     console.log('Session:', session);
-    console.log('Cart items:', cartItems);
-    console.log('Phone number:', phoneNumber);
-    console.log('Delivery address:', deliveryAddress);
-    console.log('Delivery type:', deliveryType);
+    console.log('Articles du panier:', cartItems);
+    console.log('Numéro de téléphone:', phoneNumber);
+    console.log('Adresse de livraison:', deliveryAddress);
+    console.log('Type de livraison:', deliveryType);
+    console.log('WhatsApp activé:', whatsappEnabled);
     
-    if (!session) {
-      console.error('No session found');
+    if (!session || !user) {
+      console.error('Aucune session trouvée');
       toast.error(t('cart.loginRequired'));
       navigate('/login');
       return;
     }
 
     if (cartItems.length === 0) {
-      console.error('Cart is empty');
+      console.error('Le panier est vide');
       toast.error(t('cart.empty'));
       return;
     }
 
     if (!deliveryAddress && deliveryType === 'delivery') {
-      console.error('Delivery address required');
+      console.error('Adresse de livraison requise');
       toast.error(t('cart.addressRequired'));
       return;
     }
 
     if (!phoneNumber) {
-      console.error('Phone number required');
+      console.error('Numéro de téléphone requis');
       toast.error(t('cart.phoneRequired'));
       return;
     }
 
     if (!validatePhoneNumber(phoneNumber)) {
-      console.error('Invalid phone number format:', phoneNumber);
+      console.error('Format de numéro de téléphone invalide:', phoneNumber);
       toast.error('Número de teléfono inválido. Formatos válidos: XXXXXXXXX, 240XXXXXXXXX, +240XXXXXXXXX');
       return;
     }
     
     if (!restaurant) {
-      console.error('No restaurant found');
+      console.error('Aucun restaurant trouvé');
       toast.error('Error: No se encontró información del restaurante');
       return;
     }
@@ -179,19 +180,19 @@ const Cart = () => {
     setLoading(true);
     
     try {
-      // Calculate amounts with proper precision
+      // Calculer les montants avec précision appropriée
       const subtotal = getCartTotal();
       const deliveryFee = restaurant?.delivery_fee || 0;
       const totalAmount = subtotal + deliveryFee;
       
-      console.log('Order amounts:', { subtotal, deliveryFee, totalAmount });
+      console.log('Montants de la commande:', { subtotal, deliveryFee, totalAmount });
       
-      // Validate amounts
+      // Valider les montants
       if (totalAmount <= 0) {
-        throw new Error('El monto total debe ser mayor que 0');
+        throw new Error('Le montant total doit être supérieur à 0');
       }
       
-      console.log('Creating order with data:', {
+      console.log('Création de la commande avec les données:', {
         user_id: user.id,
         restaurant_id: cartItems[0].restaurantId,
         total_amount: totalAmount,
@@ -215,19 +216,19 @@ const Cart = () => {
         .single();
 
       if (orderError) {
-        console.error('Order creation error:', orderError);
-        throw new Error(`Error al crear la orden: ${orderError.message}`);
+        console.error('Erreur lors de la création de la commande:', orderError);
+        throw new Error(`Erreur lors de la création de la commande: ${orderError.message}`);
       }
 
-      console.log('Order created successfully:', orderData);
+      console.log('Commande créée avec succès:', orderData);
       
-      // Insert order items
-      console.log('Inserting order items...');
+      // Insérer les éléments de commande
+      console.log('Insertion des éléments de commande...');
       for (const item of cartItems) {
         const unitPrice = item.price;
         const totalPrice = item.price * item.quantity;
         
-        console.log('Inserting item:', {
+        console.log('Insertion de l\'élément:', {
           order_id: orderData.id,
           menu_item_id: item.id,
           quantity: item.quantity,
@@ -246,22 +247,22 @@ const Cart = () => {
           });
 
         if (orderItemError) {
-          console.error('Order item insertion error:', orderItemError);
-          throw new Error(`Error al agregar artículo: ${orderItemError.message}`);
+          console.error('Erreur lors de l\'insertion de l\'élément de commande:', orderItemError);
+          throw new Error(`Erreur lors de l'ajout de l'article: ${orderItemError.message}`);
         }
       }
       
-      console.log('All order items inserted successfully');
+      console.log('Tous les éléments de commande insérés avec succès');
       
-      // Handle WhatsApp redirection if enabled
+      // Gérer la redirection WhatsApp si activée
       if (whatsappEnabled && restaurant?.whatsapp_enabled && restaurant?.whatsapp_number) {
-        console.log('Processing WhatsApp redirection...');
+        console.log('Traitement de la redirection WhatsApp...');
         
         try {
           const template = getDefaultTemplate();
           if (template) {
             const itemsList = cartItems.map(item => 
-              `• ${item.name} x${item.quantity} - ${item.price * item.quantity} FCFA`
+              `• ${item.name} x${item.quantity} - ${(item.price * item.quantity).toFixed(0)} FCFA`
             ).join('\n');
             
             const messageData = {
@@ -269,7 +270,7 @@ const Cart = () => {
               customerName: user.user_metadata?.first_name || 'Cliente',
               customerPhone: phoneNumber,
               itemsList,
-              totalAmount: Math.round(totalAmount),
+              totalAmount: totalAmount.toFixed(0),
               paymentMethod: paymentMethod === 'cash' ? 'Efectivo' : 
                             paymentMethod === 'mobile_money' ? 'Mobile Money' : 'Tarjeta',
               deliveryInfo: deliveryType === 'delivery' ? 
@@ -280,7 +281,7 @@ const Cart = () => {
             
             const processedMessage = customMessage || processTemplate(template.template_content, messageData);
             
-            // Record the redirection
+            // Enregistrer la redirection
             await recordRedirection({
               orderId: orderData.id,
               restaurantId: cartItems[0].restaurantId,
@@ -290,7 +291,7 @@ const Cart = () => {
               userChoice: whatsappEnabled
             });
             
-            // Redirect to WhatsApp
+            // Rediriger vers WhatsApp
             const success = await redirectToWhatsApp(
               restaurant.whatsapp_number,
               processedMessage,
@@ -298,37 +299,38 @@ const Cart = () => {
             );
             
             if (success) {
-              console.log('WhatsApp redirection successful');
+              console.log('Redirection WhatsApp réussie');
               toast.success('Pedido creado y redirigido a WhatsApp exitosamente');
             } else {
-              console.log('WhatsApp redirection failed, but order was created');
+              console.log('Échec de la redirection WhatsApp, mais commande créée');
               toast.success('Pedido creado exitosamente');
             }
           } else {
-            console.log('No WhatsApp template found');
+            console.log('Aucun modèle WhatsApp trouvé');
             toast.success('Pedido creado exitosamente');
           }
         } catch (whatsappError) {
-          console.error('WhatsApp redirection error:', whatsappError);
+          console.error('Erreur de redirection WhatsApp:', whatsappError);
           toast.success('Pedido creado exitosamente (sin redirección WhatsApp)');
         }
       } else {
-        console.log('WhatsApp redirection not enabled or not configured');
+        console.log('Redirection WhatsApp non activée ou non configurée');
         toast.success(t('cart.orderSuccess'));
       }
       
+      // Vider le panier
       clearCart();
-      console.log('=== Order Submission Completed Successfully ===');
+      console.log('=== Soumission de commande terminée avec succès ===');
       
-      // Redirect to order confirmation
+      // Rediriger vers la confirmation de commande - TOUJOURS, même sans WhatsApp
       navigate(`/order-confirmation/${orderData.id}`);
       
     } catch (error: any) {
-      console.error('=== Order Submission Error ===');
-      console.error('Error details:', error);
+      console.error('=== Erreur lors de la soumission de commande ===');
+      console.error('Détails de l\'erreur:', error);
       
-      const errorMessage = error.message || 'Error desconocido al procesar el pedido';
-      toast.error(`Error al procesar el pedido: ${errorMessage}`);
+      const errorMessage = error.message || 'Erreur inconnue lors du traitement de la commande';
+      toast.error(`Erreur lors du traitement de la commande: ${errorMessage}`);
     } finally {
       setLoading(false);
     }
@@ -341,7 +343,7 @@ const Cart = () => {
     if (!template) return '';
     
     const itemsList = cartItems.map(item => 
-      `• ${item.name} x${item.quantity} - ${Math.round(item.price * item.quantity)} FCFA`
+      `• ${item.name} x${item.quantity} - ${(item.price * item.quantity).toFixed(0)} FCFA`
     ).join('\n');
     
     const messageData = {
@@ -349,7 +351,7 @@ const Cart = () => {
       customerName: user?.user_metadata?.first_name || 'Cliente',
       customerPhone: phoneNumber,
       itemsList,
-      totalAmount: Math.round(getCartTotal()),
+      totalAmount: getCartTotal().toFixed(0),
       paymentMethod: paymentMethod === 'cash' ? 'Efectivo' : 
                     paymentMethod === 'mobile_money' ? 'Mobile Money' : 'Tarjeta',
       deliveryInfo: deliveryType === 'delivery' ? 
@@ -411,7 +413,7 @@ const Cart = () => {
                       <img src={item.image} alt={item.name} className="w-full h-32 object-cover rounded-md" />
                     </div>
                     <div>
-                      <p>{t('cart.price')}: {Math.round(item.price)} {t('unit.fcfa')}</p>
+                      <p>{t('cart.price')}: {item.price.toFixed(0)} {t('unit.fcfa')}</p>
                       <div className="flex items-center space-x-2 mt-2">
                         <Label htmlFor={`quantity-${item.id}`}>{t('cart.quantity')}:</Label>
                         <Input
@@ -429,7 +431,7 @@ const Cart = () => {
                     <Button variant="destructive" onClick={() => handleRemoveFromCart(item.id)}>
                       {t('cart.remove')}
                     </Button>
-                    <div>{t('cart.total')}: {Math.round(item.price * item.quantity)} {t('unit.fcfa')}</div>
+                    <div>{t('cart.total')}: {(item.price * item.quantity).toFixed(0)} {t('unit.fcfa')}</div>
                   </CardFooter>
                 </Card>
               ))}
@@ -444,13 +446,13 @@ const Cart = () => {
               <CardTitle>{t('cart.orderSummary')}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p>{t('cart.subtotal')}: {Math.round(getCartTotal())} {t('unit.fcfa')}</p>
-              <p>{t('cart.deliveryFee')}: {Math.round(restaurant?.delivery_fee || 0)} {t('unit.fcfa')}</p>
-              <p className="font-bold">{t('cart.total')}: {Math.round(getCartTotal() + (restaurant?.delivery_fee || 0))} {t('unit.fcfa')}</p>
+              <p>{t('cart.subtotal')}: {getCartTotal().toFixed(0)} {t('unit.fcfa')}</p>
+              <p>{t('cart.deliveryFee')}: {(restaurant?.delivery_fee || 0).toFixed(0)} {t('unit.fcfa')}</p>
+              <p className="font-bold">{t('cart.total')}: {(getCartTotal() + (restaurant?.delivery_fee || 0)).toFixed(0)} {t('unit.fcfa')}</p>
             </CardContent>
           </Card>
           
-          {/* WhatsApp Redirection Option */}
+          {/* Option de redirection WhatsApp */}
           {restaurant?.whatsapp_enabled && restaurant?.whatsapp_number && (
             <WhatsAppRedirectionOption
               enabled={whatsappEnabled}
