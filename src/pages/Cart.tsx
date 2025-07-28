@@ -393,8 +393,8 @@ const Cart = () => {
               <div className="grid gap-2">
                 <Label>Método de pago</Label>
                 <PaymentMethodSelector
-                  value={paymentMethod}
-                  onChange={setPaymentMethod}
+                  selectedMethod={paymentMethod}
+                  onMethodChange={setPaymentMethod}
                 />
               </div>
 
