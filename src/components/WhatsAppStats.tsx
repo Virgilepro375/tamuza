@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -14,7 +13,7 @@ interface WhatsAppNotification {
   recipient_type: string;
   template_name: string;
   message_content: string;
-  status: 'pending' | 'sent' | 'delivered' | 'read' | 'failed';
+  status: string;
   whatsapp_message_id: string | null;
   sent_at: string | null;
   delivered_at: string | null;
@@ -89,8 +88,11 @@ const WhatsAppStats = () => {
 
       const statsData = data?.reduce((acc, notification) => {
         acc.total++;
-        const statusKey = notification.status as keyof WhatsAppStats;
-        acc[statusKey] = (acc[statusKey] as number) + 1;
+        // Handle the status safely
+        const status = notification.status as keyof WhatsAppStats;
+        if (status in acc && typeof acc[status] === 'number') {
+          acc[status] = (acc[status] as number) + 1;
+        }
         return acc;
       }, {
         total: 0,

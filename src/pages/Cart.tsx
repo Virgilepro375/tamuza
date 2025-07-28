@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@/hooks/useCart';
@@ -36,7 +35,7 @@ interface Restaurant {
 const Cart = () => {
   const navigate = useNavigate();
   const { cartItems, clearCart, getCartTotal, removeFromCart, updateQuantity } = useCart();
-  const { user, session, isLoading: userLoading } = useUser();
+  const { user, session, loading: userLoading } = useUser();
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>('delivery');
