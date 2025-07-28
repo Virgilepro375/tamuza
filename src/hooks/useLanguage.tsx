@@ -1,4 +1,3 @@
-
 import { useEffect, useState, useCallback, createContext, useContext } from 'react';
 
 interface Translation {
@@ -350,7 +349,7 @@ export const useLanguage = (): LanguageContextType => {
 };
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [locale, setLocale] = useState('en');
+  const [locale, setLocale] = useState('es');
 
   const t = useCallback((key: string): string => {
     const translation = translations[locale]?.[key] || translations['en']?.[key] || key;

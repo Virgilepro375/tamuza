@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@/hooks/useCart';
@@ -18,11 +19,13 @@ import {
 } from "@/components/ui/card"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
-import { Loader2 } from 'lucide-react';
+import { Loader2, ArrowLeft, Phone } from 'lucide-react';
 import { WhatsAppRedirectionOption } from '@/components/WhatsAppRedirectionOption';
 import { useWhatsAppTemplates } from '@/hooks/useWhatsAppTemplates';
 import { useWhatsAppRedirection } from '@/hooks/useWhatsAppRedirection';
 import { useLanguage } from '@/hooks/useLanguage';
+import { PaymentMethodSelector } from '@/components/PaymentMethodSelector';
+import { Link } from 'react-router-dom';
 
 interface Restaurant {
   id: string;
@@ -40,8 +43,10 @@ const Cart = () => {
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>('delivery');
   const [notes, setNotes] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'mobile_money' | 'card'>('cash');
   const [loading, setLoading] = useState(false);
-  const { t } = useLanguage();
+  const { t, setLocale } = useLanguage();
   
   const [whatsappEnabled, setWhatsappEnabled] = useState(true);
   const [customMessage, setCustomMessage] = useState('');
@@ -51,6 +56,11 @@ const Cart = () => {
   );
   
   const { processTemplate, recordRedirection, redirectToWhatsApp } = useWhatsAppRedirection();
+
+  // Configurer la langue par défaut en espagnol
+  useEffect(() => {
+    setLocale('es');
+  }, [setLocale]);
 
   useEffect(() => {
     if (cartItems.length > 0) {
@@ -106,6 +116,11 @@ const Cart = () => {
       toast.error(t('cart.addressRequired'));
       return;
     }
+
+    if (!phoneNumber) {
+      toast.error('El número de teléfono es requerido');
+      return;
+    }
     
     setLoading(true);
     
@@ -153,10 +168,11 @@ const Cart = () => {
           const messageData = {
             platformName: 'Food Delivery',
             customerName: user.user_metadata?.first_name || 'Cliente',
-            customerPhone: user.phone || '',
+            customerPhone: phoneNumber,
             itemsList,
             totalAmount: getCartTotal(),
-            paymentMethod: 'Efectivo',
+            paymentMethod: paymentMethod === 'cash' ? 'Efectivo' : 
+                          paymentMethod === 'mobile_money' ? 'Mobile Money' : 'Tarjeta',
             deliveryInfo: deliveryType === 'delivery' ? 
               `Entrega a domicilio: ${deliveryAddress}` : 
               'Recoger en restaurante',
@@ -169,7 +185,7 @@ const Cart = () => {
           await recordRedirection({
             orderId: orderData.id,
             restaurantId: cartItems[0].restaurantId,
-            customerPhone: user.phone || '',
+            customerPhone: phoneNumber,
             restaurantWhatsApp: restaurant.whatsapp_number,
             messageContent: processedMessage,
             userChoice: whatsappEnabled
@@ -189,7 +205,8 @@ const Cart = () => {
       }
       
       clearCart();
-      navigate('/orders');
+      // Rediriger vers la page de confirmation de commande
+      navigate(`/order-confirmation/${orderData.id}`);
       toast.success(t('cart.orderSuccess'));
       
     } catch (error: any) {
@@ -213,10 +230,11 @@ const Cart = () => {
     const messageData = {
       platformName: 'Food Delivery',
       customerName: user?.user_metadata?.first_name || 'Cliente',
-      customerPhone: user?.phone || '',
+      customerPhone: phoneNumber,
       itemsList,
       totalAmount: getCartTotal(),
-      paymentMethod: 'Efectivo',
+      paymentMethod: paymentMethod === 'cash' ? 'Efectivo' : 
+                    paymentMethod === 'mobile_money' ? 'Mobile Money' : 'Tarjeta',
       deliveryInfo: deliveryType === 'delivery' ? 
         `Entrega a domicilio: ${deliveryAddress}` : 
         'Recoger en restaurante',
@@ -233,7 +251,15 @@ const Cart = () => {
   if (!restaurant) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold mb-4">{t('cart.title')}</h1>
+        <div className="flex items-center mb-6">
+          <Link to="/restaurants">
+            <Button variant="outline" className="mr-4">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Volver
+            </Button>
+          </Link>
+          <h1 className="text-2xl font-bold">{t('cart.title')}</h1>
+        </div>
         <p>{t('cart.empty')}</p>
       </div>
     );
@@ -241,7 +267,15 @@ const Cart = () => {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold mb-8">{t('cart.title')}</h1>
+      <div className="flex items-center mb-8">
+        <Link to="/restaurants">
+          <Button variant="outline" className="mr-4">
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Volver
+          </Button>
+        </Link>
+        <h1 className="text-2xl font-bold">{t('cart.title')}</h1>
+      </div>
       
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
@@ -340,6 +374,29 @@ const Cart = () => {
                   />
                 </div>
               )}
+
+              <div className="grid gap-2">
+                <Label htmlFor="phone">
+                  <Phone className="h-4 w-4 inline mr-2" />
+                  Número de teléfono
+                </Label>
+                <Input
+                  type="tel"
+                  id="phone"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  placeholder="+33 6 12 34 56 78"
+                  required
+                />
+              </div>
+
+              <div className="grid gap-2">
+                <Label>Método de pago</Label>
+                <PaymentMethodSelector
+                  value={paymentMethod}
+                  onChange={setPaymentMethod}
+                />
+              </div>
 
               <div className="grid gap-2">
                 <Label htmlFor="notes">{t('cart.notes')}</Label>
