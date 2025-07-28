@@ -1,181 +1,275 @@
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { MessageCircle, TrendingUp, Users, Clock } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useLanguage } from '@/hooks/useLanguage';
+import { supabase } from '@/integrations/supabase/client';
+import { MessageCircle, CheckCircle, XCircle, Clock, Eye } from 'lucide-react';
 
-interface WhatsAppStatsData {
-  totalRedirections: number;
-  successfulRedirections: number;
-  todayRedirections: number;
-  optInRate: number;
-  topRestaurants: Array<{
-    name: string;
-    redirections: number;
-  }>;
+interface WhatsAppNotification {
+  id: string;
+  restaurant_id: string;
+  order_id: string;
+  customer_phone: string;
+  message_content: string;
+  status: 'pending' | 'sent' | 'delivered' | 'read' | 'failed';
+  sent_at: string | null;
+  delivered_at: string | null;
+  read_at: string | null;
+  failed_at: string | null;
+  error_message: string | null;
+  created_at: string;
 }
 
-export const WhatsAppStats = () => {
-  const [stats, setStats] = useState<WhatsAppStatsData | null>(null);
-  const [loading, setLoading] = useState(true);
+interface WhatsAppStats {
+  total: number;
+  sent: number;
+  delivered: number;
+  read: number;
+  failed: number;
+  pending: number;
+}
+
+const WhatsAppStats = () => {
   const { t } = useLanguage();
+  const [stats, setStats] = useState<WhatsAppStats>({
+    total: 0,
+    sent: 0,
+    delivered: 0,
+    read: 0,
+    failed: 0,
+    pending: 0
+  });
+  const [notifications, setNotifications] = useState<WhatsAppNotification[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedPeriod, setSelectedPeriod] = useState<'today' | 'week' | 'month'>('today');
 
   useEffect(() => {
     fetchStats();
-  }, []);
+    fetchNotifications();
+  }, [selectedPeriod]);
 
   const fetchStats = async () => {
     try {
-      // Get total redirections
-      const { data: totalData, error: totalError } = await supabase
-        .from('whatsapp_redirections')
-        .select('*');
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      
+      const weekStart = new Date();
+      weekStart.setDate(weekStart.getDate() - 7);
+      
+      const monthStart = new Date();
+      monthStart.setMonth(monthStart.getMonth() - 1);
 
-      if (totalError) throw totalError;
+      let startDate: Date;
+      switch (selectedPeriod) {
+        case 'today':
+          startDate = todayStart;
+          break;
+        case 'week':
+          startDate = weekStart;
+          break;
+        case 'month':
+          startDate = monthStart;
+          break;
+        default:
+          startDate = todayStart;
+      }
 
-      // Get today's redirections
-      const today = new Date().toISOString().split('T')[0];
-      const { data: todayData, error: todayError } = await supabase
-        .from('whatsapp_redirections')
-        .select('*')
-        .gte('created_at', `${today}T00:00:00.000Z`)
-        .lte('created_at', `${today}T23:59:59.999Z`);
+      const { data, error } = await supabase
+        .from('whatsapp_notifications')
+        .select('status')
+        .gte('created_at', startDate.toISOString());
 
-      if (todayError) throw todayError;
+      if (error) throw error;
 
-      // Get top restaurants
-      const { data: restaurantData, error: restaurantError } = await supabase
-        .from('whatsapp_redirections')
-        .select(`
-          restaurant_id,
-          restaurants (name)
-        `)
-        .eq('user_choice', true);
+      const statsData = data?.reduce((acc, notification) => {
+        acc.total++;
+        acc[notification.status as keyof WhatsAppStats] = (acc[notification.status as keyof WhatsAppStats] as number) + 1;
+        return acc;
+      }, {
+        total: 0,
+        sent: 0,
+        delivered: 0,
+        read: 0,
+        failed: 0,
+        pending: 0
+      } as WhatsAppStats) || {
+        total: 0,
+        sent: 0,
+        delivered: 0,
+        read: 0,
+        failed: 0,
+        pending: 0
+      };
 
-      if (restaurantError) throw restaurantError;
-
-      // Process data
-      const total = totalData?.length || 0;
-      const successful = totalData?.filter(r => r.user_choice).length || 0;
-      const today = todayData?.length || 0;
-      const optInRate = total > 0 ? (successful / total) * 100 : 0;
-
-      // Count by restaurant
-      const restaurantCounts: Record<string, { name: string; count: number }> = {};
-      restaurantData?.forEach(item => {
-        const restaurantName = (item.restaurants as any)?.name || 'Unknown';
-        if (!restaurantCounts[restaurantName]) {
-          restaurantCounts[restaurantName] = { name: restaurantName, count: 0 };
-        }
-        restaurantCounts[restaurantName].count++;
-      });
-
-      const topRestaurants = Object.values(restaurantCounts)
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 5)
-        .map(r => ({ name: r.name, redirections: r.count }));
-
-      setStats({
-        totalRedirections: total,
-        successfulRedirections: successful,
-        todayRedirections: today,
-        optInRate,
-        topRestaurants
-      });
+      setStats(statsData);
     } catch (error) {
       console.error('Error fetching WhatsApp stats:', error);
+    }
+  };
+
+  const fetchNotifications = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('whatsapp_notifications')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) throw error;
+      setNotifications(data || []);
+    } catch (error) {
+      console.error('Error fetching notifications:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        {[...Array(4)].map((_, i) => (
-          <Card key={i} className="animate-pulse">
-            <CardContent className="p-6">
-              <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-              <div className="h-8 bg-gray-200 rounded w-1/2"></div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    );
-  }
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'sent':
+        return <CheckCircle className="h-4 w-4 text-green-500" />;
+      case 'delivered':
+        return <CheckCircle className="h-4 w-4 text-blue-500" />;
+      case 'read':
+        return <Eye className="h-4 w-4 text-purple-500" />;
+      case 'failed':
+        return <XCircle className="h-4 w-4 text-red-500" />;
+      case 'pending':
+        return <Clock className="h-4 w-4 text-yellow-500" />;
+      default:
+        return <MessageCircle className="h-4 w-4 text-gray-500" />;
+    }
+  };
 
-  if (!stats) return null;
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'sent':
+        return 'bg-green-100 text-green-800';
+      case 'delivered':
+        return 'bg-blue-100 text-blue-800';
+      case 'read':
+        return 'bg-purple-100 text-purple-800';
+      case 'failed':
+        return 'bg-red-100 text-red-800';
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  if (loading) {
+    return <div>Loading WhatsApp statistics...</div>;
+  }
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold">WhatsApp Statistics</h2>
+        <div className="flex space-x-2">
+          <Button
+            variant={selectedPeriod === 'today' ? 'default' : 'outline'}
+            onClick={() => setSelectedPeriod('today')}
+          >
+            Today
+          </Button>
+          <Button
+            variant={selectedPeriod === 'week' ? 'default' : 'outline'}
+            onClick={() => setSelectedPeriod('week')}
+          >
+            This Week
+          </Button>
+          <Button
+            variant={selectedPeriod === 'month' ? 'default' : 'outline'}
+            onClick={() => setSelectedPeriod('month')}
+          >
+            This Month
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Redirections</p>
-                <p className="text-2xl font-bold">{stats.totalRedirections}</p>
-              </div>
-              <MessageCircle className="h-8 w-8 text-blue-500" />
-            </div>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Total</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.total}</div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Successful</p>
-                <p className="text-2xl font-bold text-green-600">{stats.successfulRedirections}</p>
-              </div>
-              <TrendingUp className="h-8 w-8 text-green-500" />
-            </div>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Sent</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-600">{stats.sent}</div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Today</p>
-                <p className="text-2xl font-bold">{stats.todayRedirections}</p>
-              </div>
-              <Clock className="h-8 w-8 text-orange-500" />
-            </div>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Delivered</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-blue-600">{stats.delivered}</div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Opt-in Rate</p>
-                <p className="text-2xl font-bold">{stats.optInRate.toFixed(1)}%</p>
-              </div>
-              <Users className="h-8 w-8 text-purple-500" />
-            </div>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Read</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-purple-600">{stats.read}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Failed</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-red-600">{stats.failed}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Pending</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-yellow-600">{stats.pending}</div>
           </CardContent>
         </Card>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Top Restaurants by WhatsApp Usage</CardTitle>
+          <CardTitle>Recent Notifications</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
-            {stats.topRestaurants.map((restaurant, index) => (
-              <div key={restaurant.name} className="flex items-center justify-between">
+            {notifications.map((notification) => (
+              <div
+                key={notification.id}
+                className="flex items-center justify-between p-3 border rounded-lg"
+              >
                 <div className="flex items-center space-x-3">
-                  <Badge variant="outline">{index + 1}</Badge>
-                  <span className="font-medium">{restaurant.name}</span>
+                  {getStatusIcon(notification.status)}
+                  <div>
+                    <div className="font-medium">{notification.customer_phone}</div>
+                    <div className="text-sm text-gray-500">
+                      {new Date(notification.created_at).toLocaleString()}
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <MessageCircle className="h-4 w-4 text-green-500" />
-                  <span className="text-sm font-medium">{restaurant.redirections}</span>
-                </div>
+                <Badge className={getStatusColor(notification.status)}>
+                  {notification.status}
+                </Badge>
               </div>
             ))}
           </div>
@@ -184,3 +278,5 @@ export const WhatsAppStats = () => {
     </div>
   );
 };
+
+export default WhatsAppStats;

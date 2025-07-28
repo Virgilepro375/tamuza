@@ -1,9 +1,10 @@
+
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from 'react-router-dom';
 import { useCart } from '@/hooks/useCart';
 import { useUser } from '@/hooks/useUser';
 import { supabase } from '@/integrations/supabase/client';
-import { MenuItem, Restaurant } from '@/types';
+import { MenuItem } from '@/types';
 import { toast } from 'sonner';
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -24,8 +25,16 @@ import { useWhatsAppTemplates } from '@/hooks/useWhatsAppTemplates';
 import { useWhatsAppRedirection } from '@/hooks/useWhatsAppRedirection';
 import { useLanguage } from '@/hooks/useLanguage';
 
+interface Restaurant {
+  id: string;
+  name: string;
+  delivery_fee: number;
+  whatsapp_enabled?: boolean;
+  whatsapp_number?: string;
+}
+
 const Cart = () => {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { cartItems, clearCart, getCartTotal, removeFromCart, updateQuantity } = useCart();
   const { user, session, isLoading: userLoading } = useUser();
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
@@ -77,7 +86,7 @@ const Cart = () => {
 
   const handleClearCart = () => {
     clearCart();
-    router.push('/');
+    navigate('/');
   };
 
   const handleOrderSubmit = async (e: React.FormEvent) => {
@@ -85,7 +94,7 @@ const Cart = () => {
     
     if (!session) {
       toast.error(t('cart.loginRequired'));
-      router.push('/login');
+      navigate('/login');
       return;
     }
 
@@ -181,7 +190,7 @@ const Cart = () => {
       }
       
       clearCart();
-      router.push('/orders');
+      navigate('/orders');
       toast.success(t('cart.orderSuccess'));
       
     } catch (error: any) {
