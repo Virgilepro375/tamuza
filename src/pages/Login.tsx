@@ -8,7 +8,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
-import { useLanguage } from '@/hooks/useLanguage';
 import { validateUsername, validatePassword } from '@/utils/authUtils';
 
 const Login = () => {
@@ -16,9 +15,9 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isConnecting, setIsConnecting] = useState(false);
   const { signIn, user } = useAuth();
   const { toast } = useToast();
-  const { t } = useLanguage();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -35,7 +34,7 @@ const Login = () => {
 
     if (!usernameValidation.isValid) {
       toast({
-        title: t('message.error'),
+        title: 'Error',
         description: usernameValidation.error,
         variant: "destructive"
       });
@@ -44,7 +43,7 @@ const Login = () => {
 
     if (!passwordValidation.isValid) {
       toast({
-        title: t('message.error'),
+        title: 'Error',
         description: passwordValidation.error,
         variant: "destructive"
       });
@@ -52,37 +51,43 @@ const Login = () => {
     }
 
     setLoading(true);
+    setIsConnecting(true);
 
     try {
       const { error } = await signIn(username, password);
       
       if (error) {
-        let errorMessage = t('auth.loginError');
+        let errorMessage = 'Error al iniciar sesión';
         
         if (error.message?.includes('Invalid login credentials')) {
-          errorMessage = 'Nom d\'utilisateur ou mot de passe incorrect';
+          errorMessage = 'Nombre de usuario o contraseña incorrectos';
         } else if (error.message?.includes('Too many requests')) {
-          errorMessage = 'Trop de tentatives de connexion. Veuillez réessayer plus tard.';
+          errorMessage = 'Demasiados intentos de conexión. Inténtalo de nuevo más tarde.';
         }
         
         toast({
-          title: t('message.error'),
+          title: 'Error',
           description: errorMessage,
           variant: "destructive"
         });
+        setIsConnecting(false);
       } else {
         toast({
-          title: t('auth.loginSuccess'),
-          description: t('message.success')
+          title: 'Conexión exitosa',
+          description: 'Bienvenido de vuelta'
         });
-        navigate('/');
+        // Mantener la animación un poco más antes de redirigir
+        setTimeout(() => {
+          navigate('/');
+        }, 1000);
       }
     } catch (error) {
       toast({
-        title: t('message.error'),
-        description: t('auth.loginError'),
+        title: 'Error',
+        description: 'Error al iniciar sesión',
         variant: "destructive"
       });
+      setIsConnecting(false);
     } finally {
       setLoading(false);
     }
@@ -96,25 +101,25 @@ const Login = () => {
             <Link to="/">
               <Button variant="ghost" className="mr-2">
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                {t('auth.backToHome')}
+                Volver
               </Button>
             </Link>
           </div>
-          <CardTitle className="text-2xl font-bold text-center">{t('auth.login')}</CardTitle>
+          <CardTitle className="text-2xl font-bold text-center">Iniciar sesión</CardTitle>
           <p className="text-gray-600 text-center">
-            {t('auth.loginDesc')}
+            Conéctate a tu cuenta FoodDelivery
           </p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="username">{t('auth.username')} *</Label>
+              <Label htmlFor="username">Nombre de usuario *</Label>
               <div className="relative">
                 <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
                   id="username"
                   type="text"
-                  placeholder={t('auth.usernamePlaceholder')}
+                  placeholder="auth.usernamePlaceholder"
                   value={username}
                   onChange={(e) => setUsername(e.target.value.toLowerCase())}
                   className="pl-10"
@@ -126,7 +131,7 @@ const Login = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">{t('auth.password')} *</Label>
+              <Label htmlFor="password">Contraseña *</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
@@ -152,19 +157,36 @@ const Login = () => {
 
             <Button 
               type="submit" 
-              className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
+              className={`w-full bg-delivery-orange hover:bg-delivery-orange-hover transition-all duration-300 ${
+                isConnecting ? 'animate-pulse scale-105' : ''
+              }`}
               disabled={loading}
             >
-              {loading ? t('message.loading') : t('auth.login')}
-              <LogIn className="ml-2 h-4 w-4" />
+              {loading ? (
+                <div className="flex items-center">
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  {isConnecting ? 'Conectando...' : 'Cargando...'}
+                </div>
+              ) : (
+                <>
+                  Iniciar sesión
+                  <LogIn className="ml-2 h-4 w-4" />
+                </>
+              )}
             </Button>
           </form>
 
           <div className="mt-4 text-center">
             <p className="text-sm text-gray-600">
-              {t('auth.noAccount')}{' '}
-              <Link to="/register" className="text-delivery-orange hover:underline">
-                {t('auth.register')}
+              ¿Aún no tienes cuenta?{' '}
+              <Link 
+                to="/register" 
+                className="text-delivery-orange hover:underline animate-pulse font-semibold"
+                style={{
+                  animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite'
+                }}
+              >
+                Regístrate
               </Link>
             </p>
           </div>

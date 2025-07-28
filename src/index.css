@@ -111,4 +111,44 @@ All colors MUST be HSL.
   .admin-sidebar {
     background: linear-gradient(180deg, #2C3E50 0%, #34495E 100%);
   }
+
+  /* Animation personnalisée pour le lien d'inscription */
+  .blink-register {
+    animation: blink-register 2s infinite;
+  }
+
+  @keyframes blink-register {
+    0%, 50% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    25% {
+      opacity: 0.7;
+      transform: scale(1.05);
+    }
+    75% {
+      opacity: 0.9;
+      transform: scale(0.98);
+    }
+  }
+
+  /* Animation de connexion */
+  .connecting-animation {
+    animation: connecting 1.5s ease-in-out infinite;
+  }
+
+  @keyframes connecting {
+    0% {
+      transform: scale(1);
+      box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.7);
+    }
+    50% {
+      transform: scale(1.02);
+      box-shadow: 0 0 0 10px rgba(255, 107, 53, 0.3);
+    }
+    100% {
+      transform: scale(1);
+      box-shadow: 0 0 0 0 rgba(255, 107, 53, 0);
+    }
+  }
 }
