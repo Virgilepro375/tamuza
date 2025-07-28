@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@/hooks/useCart';
@@ -98,27 +97,42 @@ const Cart = () => {
     navigate('/');
   };
 
+  const validatePhoneNumber = (phone: string): boolean => {
+    const cleanPhone = phone.replace(/\D/g, '');
+    
+    // Accept Equatorial Guinea numbers with or without country code
+    // Format: +240 XXX XXX XXX or 240XXXXXXXXX or XXXXXXXXX
+    return cleanPhone.length === 9 || 
+           (cleanPhone.length === 12 && cleanPhone.startsWith('240')) ||
+           (cleanPhone.length === 13 && cleanPhone.startsWith('240'));
+  };
+
   const handleOrderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!session) {
-      toast.error('Por favor inicia sesión para realizar un pedido');
+      toast.error(t('cart.loginRequired'));
       navigate('/login');
       return;
     }
 
     if (cartItems.length === 0) {
-      toast.error('Tu carrito está vacío');
+      toast.error(t('cart.empty'));
       return;
     }
 
     if (!deliveryAddress && deliveryType === 'delivery') {
-      toast.error('La dirección de entrega es requerida');
+      toast.error(t('cart.addressRequired'));
       return;
     }
 
     if (!phoneNumber) {
-      toast.error('El número de teléfono es requerido');
+      toast.error(t('cart.phoneRequired'));
+      return;
+    }
+
+    if (!validatePhoneNumber(phoneNumber)) {
+      toast.error('Número de teléfono inválido. Use el formato: +240 XXX XXX XXX');
       return;
     }
     
@@ -126,10 +140,13 @@ const Cart = () => {
     
     try {
       // Convertir les montants en nombres entiers (centimes) pour éviter les problèmes de précision
-      const totalAmount = Math.round(getCartTotal());
-      const deliveryFee = Math.round(restaurant?.delivery_fee || 0);
+      const totalAmount = Math.round(getCartTotal() * 100) / 100;
+      const deliveryFee = Math.round((restaurant?.delivery_fee || 0) * 100) / 100;
       
       console.log('Submitting order with total:', totalAmount, 'delivery fee:', deliveryFee);
+      console.log('Phone number:', phoneNumber);
+      console.log('Delivery address:', deliveryAddress);
+      console.log('Payment method:', paymentMethod);
       
       const { data: orderData, error: orderError } = await supabase
         .from('orders')
@@ -154,8 +171,8 @@ const Cart = () => {
       
       // Insérer les articles de la commande
       for (const item of cartItems) {
-        const unitPrice = Math.round(item.price);
-        const totalPrice = Math.round(item.price * item.quantity);
+        const unitPrice = Math.round(item.price * 100) / 100;
+        const totalPrice = Math.round(item.price * item.quantity * 100) / 100;
         
         const { error: orderItemError } = await supabase
           .from('order_items')
@@ -186,7 +203,7 @@ const Cart = () => {
             customerName: user.user_metadata?.first_name || 'Cliente',
             customerPhone: phoneNumber,
             itemsList,
-            totalAmount: totalAmount,
+            totalAmount: Math.round(totalAmount),
             paymentMethod: paymentMethod === 'cash' ? 'Efectivo' : 
                           paymentMethod === 'mobile_money' ? 'Mobile Money' : 'Tarjeta',
             deliveryInfo: deliveryType === 'delivery' ? 
@@ -215,19 +232,19 @@ const Cart = () => {
           );
           
           if (success) {
-            toast.success('Redirigiendo a WhatsApp...');
+            toast.success(t('whatsapp.redirectSuccess'));
           }
         }
       }
       
       clearCart();
-      toast.success('¡Pedido realizado con éxito!');
+      toast.success(t('cart.orderSuccess'));
       // Rediriger vers la page de confirmation de commande
       navigate(`/order-confirmation/${orderData.id}`);
       
     } catch (error: any) {
       console.error('Error submitting order:', error);
-      toast.error('Error al realizar el pedido: ' + (error.message || 'Error desconocido'));
+      toast.error(t('cart.orderError') + ': ' + (error.message || 'Error desconocido'));
     } finally {
       setLoading(false);
     }
@@ -271,12 +288,12 @@ const Cart = () => {
           <Link to="/restaurants">
             <Button variant="outline" className="mr-4">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Volver
+              {t('cart.back')}
             </Button>
           </Link>
-          <h1 className="text-2xl font-bold">Carrito de compra</h1>
+          <h1 className="text-2xl font-bold">{t('cart.title')}</h1>
         </div>
-        <p>Tu carrito está vacío</p>
+        <p>{t('cart.empty')}</p>
       </div>
     );
   }
@@ -287,16 +304,16 @@ const Cart = () => {
         <Link to="/restaurants">
           <Button variant="outline" className="mr-4">
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Volver
+            {t('cart.back')}
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold">Carrito de compra</h1>
+        <h1 className="text-2xl font-bold">{t('cart.title')}</h1>
       </div>
       
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
           {cartItems.length === 0 ? (
-            <p>Tu carrito está vacío</p>
+            <p>{t('cart.empty')}</p>
           ) : (
             <div className="space-y-4">
               {cartItems.map(item => (
@@ -310,9 +327,9 @@ const Cart = () => {
                       <img src={item.image} alt={item.name} className="w-full h-32 object-cover rounded-md" />
                     </div>
                     <div>
-                      <p>Precio: {Math.round(item.price)} FCFA</p>
+                      <p>{t('cart.price')}: {Math.round(item.price)} {t('unit.fcfa')}</p>
                       <div className="flex items-center space-x-2 mt-2">
-                        <Label htmlFor={`quantity-${item.id}`}>Cantidad:</Label>
+                        <Label htmlFor={`quantity-${item.id}`}>{t('cart.quantity')}:</Label>
                         <Input
                           type="number"
                           id={`quantity-${item.id}`}
@@ -325,12 +342,14 @@ const Cart = () => {
                     </div>
                   </CardContent>
                   <CardFooter className="justify-between">
-                    <Button variant="destructive" onClick={() => handleRemoveFromCart(item.id)}>Eliminar</Button>
-                    <div>Total: {Math.round(item.price * item.quantity)} FCFA</div>
+                    <Button variant="destructive" onClick={() => handleRemoveFromCart(item.id)}>
+                      {t('cart.remove')}
+                    </Button>
+                    <div>{t('cart.total')}: {Math.round(item.price * item.quantity)} {t('unit.fcfa')}</div>
                   </CardFooter>
                 </Card>
               ))}
-              <Button onClick={handleClearCart} variant="secondary">Limpiar Carrito</Button>
+              <Button onClick={handleClearCart} variant="secondary">{t('cart.clear')}</Button>
             </div>
           )}
         </div>
@@ -338,12 +357,12 @@ const Cart = () => {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Resumen del Pedido</CardTitle>
+              <CardTitle>{t('cart.orderSummary')}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p>Subtotal: {Math.round(getCartTotal())} FCFA</p>
-              <p>Costo de Envío: {Math.round(restaurant.delivery_fee)} FCFA</p>
-              <p className="font-bold">Total: {Math.round(getCartTotal() + restaurant.delivery_fee)} FCFA</p>
+              <p>{t('cart.subtotal')}: {Math.round(getCartTotal())} {t('unit.fcfa')}</p>
+              <p>{t('cart.deliveryFee')}: {Math.round(restaurant?.delivery_fee || 0)} {t('unit.fcfa')}</p>
+              <p className="font-bold">{t('cart.total')}: {Math.round(getCartTotal() + (restaurant?.delivery_fee || 0))} {t('unit.fcfa')}</p>
             </CardContent>
           </Card>
           
@@ -362,32 +381,32 @@ const Cart = () => {
           
           <Card>
             <CardHeader>
-              <CardTitle>Detalles de Entrega</CardTitle>
+              <CardTitle>{t('cart.deliveryDetails')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-2">
-                <Label htmlFor="deliveryType">Tipo de Entrega</Label>
+                <Label htmlFor="deliveryType">{t('cart.deliveryType')}</Label>
                 <RadioGroup defaultValue={deliveryType} onValueChange={(value) => setDeliveryType(value as 'delivery' | 'pickup')}>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="delivery" id="r1" />
-                    <Label htmlFor="r1">Entrega</Label>
+                    <Label htmlFor="r1">{t('cart.delivery')}</Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="pickup" id="r2" />
-                    <Label htmlFor="r2">Recogida</Label>
+                    <Label htmlFor="r2">{t('cart.pickup')}</Label>
                   </div>
                 </RadioGroup>
               </div>
 
               {deliveryType === 'delivery' && (
                 <div className="grid gap-2">
-                  <Label htmlFor="address">Dirección</Label>
+                  <Label htmlFor="address">{t('cart.address')}</Label>
                   <Input
                     type="text"
                     id="address"
                     value={deliveryAddress}
                     onChange={(e) => setDeliveryAddress(e.target.value)}
-                    placeholder="Ingresa tu dirección de entrega"
+                    placeholder={t('cart.addressPlaceholder')}
                   />
                 </div>
               )}
@@ -395,16 +414,19 @@ const Cart = () => {
               <div className="grid gap-2">
                 <Label htmlFor="phone">
                   <Phone className="h-4 w-4 inline mr-2" />
-                  Número de teléfono
+                  {t('cart.phone')}
                 </Label>
                 <Input
                   type="tel"
                   id="phone"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="+240 000 000 000"
+                  placeholder={t('cart.phonePlaceholder')}
                   required
                 />
+                <p className="text-sm text-gray-500">
+                  Formato: +240 XXX XXX XXX o 240XXXXXXXXX
+                </p>
               </div>
 
               <div className="grid gap-2">
@@ -416,10 +438,10 @@ const Cart = () => {
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="notes">Notas</Label>
+                <Label htmlFor="notes">{t('cart.notes')}</Label>
                 <Textarea
                   id="notes"
-                  placeholder="Instrucciones especiales..."
+                  placeholder={t('cart.notesPlaceholder')}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                 />
@@ -428,7 +450,7 @@ const Cart = () => {
             <CardFooter>
               <Button onClick={handleOrderSubmit} disabled={loading} className="w-full">
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Realizar Pedido
+                {t('cart.submitOrder')}
               </Button>
             </CardFooter>
           </Card>

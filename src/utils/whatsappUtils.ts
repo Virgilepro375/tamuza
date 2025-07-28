@@ -3,8 +3,14 @@ export const validateWhatsAppNumber = (number: string): boolean => {
   // Remove all non-digit characters
   const cleanNumber = number.replace(/\D/g, '');
   
-  // Check if it's a valid Senegal number (8 or 9 digits) or international format
-  if (cleanNumber.length === 8 || cleanNumber.length === 9) {
+  // Check if it's a valid Equatorial Guinea number
+  // Equatorial Guinea: +240 followed by 9 digits
+  if (cleanNumber.length === 9 && cleanNumber.startsWith('240')) {
+    return true;
+  }
+  
+  // Check if it's a local number (without country code)
+  if (cleanNumber.length === 9 && !cleanNumber.startsWith('240')) {
     return true;
   }
   
@@ -19,9 +25,9 @@ export const validateWhatsAppNumber = (number: string): boolean => {
 export const formatWhatsAppNumber = (number: string): string => {
   const cleanNumber = number.replace(/\D/g, '');
   
-  // If it's a local Senegal number, add country code
-  if (cleanNumber.length === 8 || cleanNumber.length === 9) {
-    return `221${cleanNumber}`;
+  // If it's a local Equatorial Guinea number (9 digits without country code), add country code
+  if (cleanNumber.length === 9 && !cleanNumber.startsWith('240')) {
+    return `240${cleanNumber}`;
   }
   
   // If it already has country code, return as is
