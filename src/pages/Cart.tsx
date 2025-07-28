@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@/hooks/useCart';
@@ -97,38 +98,6 @@ const Cart = () => {
     navigate('/');
   };
 
-  const validatePhoneNumber = (phone: string): boolean => {
-    const cleanPhone = phone.replace(/\D/g, '');
-    
-    console.log('Validating phone number:', phone, 'cleaned:', cleanPhone);
-    
-    // Accept Equatorial Guinea numbers:
-    // - 9 digits (local): XXXXXXXXX
-    // - 12 digits with country code: 240XXXXXXXXX
-    // - 13 digits with + and country code: +240XXXXXXXXX
-    
-    // Local number (9 digits)
-    if (cleanPhone.length === 9) {
-      console.log('Valid local number (9 digits)');
-      return true;
-    }
-    
-    // Number with country code (12 digits starting with 240)
-    if (cleanPhone.length === 12 && cleanPhone.startsWith('240')) {
-      console.log('Valid number with country code (12 digits)');
-      return true;
-    }
-    
-    // Number with + (13 digits after cleaning, starting with 240)
-    if (cleanPhone.length === 13 && cleanPhone.startsWith('240')) {
-      console.log('Valid number with + prefix (13 digits)');
-      return true;
-    }
-    
-    console.log('Invalid phone number format');
-    return false;
-  };
-
   const handleOrderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -136,8 +105,6 @@ const Cart = () => {
     console.log('Session:', session);
     console.log('Articles du panier:', cartItems);
     console.log('Numéro de téléphone:', phoneNumber);
-    console.log('Adresse de livraison:', deliveryAddress);
-    console.log('Type de livraison:', deliveryType);
     console.log('WhatsApp activé:', whatsappEnabled);
     
     if (!session || !user) {
@@ -159,15 +126,9 @@ const Cart = () => {
       return;
     }
 
-    if (!phoneNumber) {
+    if (!phoneNumber.trim()) {
       console.error('Numéro de téléphone requis');
       toast.error(t('cart.phoneRequired'));
-      return;
-    }
-
-    if (!validatePhoneNumber(phoneNumber)) {
-      console.error('Format de numéro de téléphone invalide:', phoneNumber);
-      toast.error('Número de teléfono inválido. Formatos válidos: XXXXXXXXX, 240XXXXXXXXX, +240XXXXXXXXX');
       return;
     }
     
@@ -180,27 +141,18 @@ const Cart = () => {
     setLoading(true);
     
     try {
-      // Calculer les montants avec précision appropriée
+      // Calculer les montants
       const subtotal = getCartTotal();
       const deliveryFee = restaurant?.delivery_fee || 0;
       const totalAmount = subtotal + deliveryFee;
       
       console.log('Montants de la commande:', { subtotal, deliveryFee, totalAmount });
       
-      // Valider les montants
       if (totalAmount <= 0) {
         throw new Error('Le montant total doit être supérieur à 0');
       }
       
-      console.log('Création de la commande avec les données:', {
-        user_id: user.id,
-        restaurant_id: cartItems[0].restaurantId,
-        total_amount: totalAmount,
-        delivery_address: deliveryAddress,
-        delivery_type: deliveryType,
-        notes: notes || null
-      });
-      
+      // Créer la commande
       const { data: orderData, error: orderError } = await supabase
         .from('orders')
         .insert({
@@ -223,27 +175,15 @@ const Cart = () => {
       console.log('Commande créée avec succès:', orderData);
       
       // Insérer les éléments de commande
-      console.log('Insertion des éléments de commande...');
       for (const item of cartItems) {
-        const unitPrice = item.price;
-        const totalPrice = item.price * item.quantity;
-        
-        console.log('Insertion de l\'élément:', {
-          order_id: orderData.id,
-          menu_item_id: item.id,
-          quantity: item.quantity,
-          unit_price: unitPrice,
-          total_price: totalPrice
-        });
-        
         const { error: orderItemError } = await supabase
           .from('order_items')
           .insert({
             order_id: orderData.id,
             menu_item_id: item.id,
             quantity: item.quantity,
-            unit_price: unitPrice,
-            total_price: totalPrice
+            unit_price: item.price,
+            total_price: item.price * item.quantity
           });
 
         if (orderItemError) {
@@ -254,7 +194,7 @@ const Cart = () => {
       
       console.log('Tous les éléments de commande insérés avec succès');
       
-      // Gérer la redirection WhatsApp si activée
+      // Gérer WhatsApp si activé
       if (whatsappEnabled && restaurant?.whatsapp_enabled && restaurant?.whatsapp_number) {
         console.log('Traitement de la redirection WhatsApp...');
         
@@ -292,37 +232,25 @@ const Cart = () => {
             });
             
             // Rediriger vers WhatsApp
-            const success = await redirectToWhatsApp(
+            await redirectToWhatsApp(
               restaurant.whatsapp_number,
               processedMessage,
               whatsappEnabled
             );
-            
-            if (success) {
-              console.log('Redirection WhatsApp réussie');
-              toast.success('Pedido creado y redirigido a WhatsApp exitosamente');
-            } else {
-              console.log('Échec de la redirection WhatsApp, mais commande créée');
-              toast.success('Pedido creado exitosamente');
-            }
-          } else {
-            console.log('Aucun modèle WhatsApp trouvé');
-            toast.success('Pedido creado exitosamente');
           }
         } catch (whatsappError) {
           console.error('Erreur de redirection WhatsApp:', whatsappError);
-          toast.success('Pedido creado exitosamente (sin redirección WhatsApp)');
+          // Continuer même en cas d'erreur WhatsApp
         }
-      } else {
-        console.log('Redirection WhatsApp non activée ou non configurée');
-        toast.success(t('cart.orderSuccess'));
       }
       
       // Vider le panier
       clearCart();
-      console.log('=== Soumission de commande terminée avec succès ===');
       
-      // Rediriger vers la confirmation de commande - TOUJOURS, même sans WhatsApp
+      // Message de succès
+      toast.success('Pedido creado exitosamente');
+      
+      // Rediriger vers la confirmation - TOUJOURS
       navigate(`/order-confirmation/${orderData.id}`);
       
     } catch (error: any) {
@@ -330,7 +258,7 @@ const Cart = () => {
       console.error('Détails de l\'erreur:', error);
       
       const errorMessage = error.message || 'Erreur inconnue lors du traitement de la commande';
-      toast.error(`Erreur lors du traitement de la commande: ${errorMessage}`);
+      toast.error(`Error al procesar el pedido: ${errorMessage}`);
     } finally {
       setLoading(false);
     }
@@ -507,12 +435,9 @@ const Cart = () => {
                   id="phone"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="Ej: 222333444, 240222333444, +240222333444"
+                  placeholder="Ingrese su número de teléfono"
                   required
                 />
-                <p className="text-sm text-gray-500">
-                  Formatos válidos: XXXXXXXXX, 240XXXXXXXXX, +240XXXXXXXXX
-                </p>
               </div>
 
               <div className="grid gap-2">
