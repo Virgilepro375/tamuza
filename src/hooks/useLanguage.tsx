@@ -49,7 +49,7 @@ const translations = {
     'auth.testCredentials': 'Para probar: admin / admin123',
 
     // Restaurant Dashboard
-    'restaurant.dashboard': 'Dashboard Restaurant',
+    'restaurant.dashboard': 'Panel de Restaurante',
     'restaurant.manage': 'Gestionar',
     'restaurant.realTime': 'en tiempo real',
     'restaurant.status': 'Estado',
@@ -61,6 +61,7 @@ const translations = {
     'restaurant.orders': 'Pedidos',
     'restaurant.reviews': 'Reseñas',
     'restaurant.profile': 'Perfil',
+    'restaurant.reports': 'Reportes',
     'restaurant.totalRevenue': 'Ingresos totales',
     'restaurant.todayRevenue': 'Ingresos del día',
     'restaurant.totalOrders': 'Pedidos totales',
@@ -78,6 +79,11 @@ const translations = {
     'restaurant.noReviews': 'Sin reseñas por el momento',
     'restaurant.loadingStats': 'Cargando estadísticas...',
     'restaurant.statsError': 'Error al cargar estadísticas',
+    'restaurant.configuration': 'Configuración del Restaurante',
+    'restaurant.manageInfo': 'Gestiona la información de tu restaurante',
+    'restaurant.information': 'Información del Restaurante',
+    'restaurant.owner': 'Propietario',
+    'restaurant.schedule': 'Horarios',
 
     // Menu Management
     'menu.title': 'Gestión del Menú',
@@ -91,8 +97,9 @@ const translations = {
     'menu.newDish': 'nuevo plato',
     'menu.dishCount': 'platos',
     'menu.noDishes': 'No hay platos por el momento',
-    'menu.noDishesDesc': 'Los platos de tus clientes aparecerán aquí una vez que los agregues',
+    'menu.noDishesDesc': 'Los platos aparecerán aquí una vez que los agregues',
     'menu.loadingError': 'Error al cargar los platos',
+    'menu.status': 'Estado',
 
     // Order Management
     'orders.title': 'Gestión de Pedidos',
@@ -107,12 +114,16 @@ const translations = {
     'orders.orderNumber': 'Pedido #',
     'orders.client': 'Cliente',
     'orders.delivery': 'Entrega',
-    'orders.time': '15:11',
+    'orders.time': 'Hora',
     'orders.items': 'Artículos:',
     'orders.refuse': 'Rechazar',
     'orders.accept': 'Aceptar',
-    'orders.total': 'FCFA',
+    'orders.total': 'Total',
     'orders.noOrders': 'No hay pedidos por el momento',
+    'orders.waitingOrders': 'Pedidos en espera',
+    'orders.inPreparationOrders': 'En preparación',
+    'orders.readyOrders': 'Listos',
+    'orders.allOrders': 'Todos',
 
     // Reviews
     'reviews.title': 'Reseñas de clientes',
@@ -126,6 +137,11 @@ const translations = {
     'reviews.noReviews': 'No hay reseñas por el momento',
     'reviews.noReviewsDesc': 'Las reseñas de tus clientes aparecerán aquí una vez que las recibas',
     'reviews.loadingError': 'Error al cargar las reseñas',
+    'reviews.averageNote': 'Nota promedio',
+    'reviews.totalAvis': 'Total de reseñas',
+    'reviews.clientAvis': 'Reseñas de clientes',
+    'reviews.noAvis': 'Sin reseñas por el momento',
+    'reviews.noAvisDesc': 'Las reseñas de tus clientes aparecerán aquí una vez que evalúen tu restaurante',
 
     // Restaurant Profile
     'restaurantProfile.title': 'Información del Restaurante',
@@ -139,6 +155,29 @@ const translations = {
     'restaurantProfile.deliveryTime': 'Tiempo de entrega (min)',
     'restaurantProfile.isOpen': 'Restaurante abierto',
     'restaurantProfile.openDesc': 'Activa para aceptar pedidos',
+
+    // Reports
+    'reports.title': 'Reportes',
+    'reports.periodFilters': 'Filtros de período',
+    'reports.today': 'Hoy',
+    'reports.thisWeek': 'Esta semana',
+    'reports.thisMonth': 'Este mes',
+    'reports.customPeriod': 'Período personalizado',
+    'reports.pdf': 'PDF',
+    'reports.print': 'Imprimir',
+    'reports.totalRevenue': 'Ingresos totales',
+    'reports.todayRevenue': 'Ingresos del día',
+    'reports.totalOrders': 'Pedidos totales',
+    'reports.activeClients': 'Clientes activos',
+    'reports.averageBasket': 'Canasta promedio',
+    'reports.detailedReport': 'Reporte detallado',
+    'reports.salesPerformance': 'Rendimiento de ventas',
+    'reports.orderActivity': 'Actividad de pedidos',
+    'reports.clientAnalysis': 'Análisis de clientes',
+    'reports.operationalEfficiency': 'Eficiencia operacional',
+    'reports.pendingOrdersRate': 'Tasa de pedidos pendientes',
+    'reports.revenuePerClient': 'Ingresos por cliente',
+    'reports.loadingReports': 'Cargando reportes...',
 
     // Admin Dashboard
     'admin.dashboard': 'Panel de Control',
@@ -400,6 +439,7 @@ const translations = {
     'restaurant.orders': 'Commandes',
     'restaurant.reviews': 'Avis',
     'restaurant.profile': 'Profil',
+    'restaurant.reports': 'Rapports',
     'restaurant.totalRevenue': 'Chiffre d\'affaires total',
     'restaurant.todayRevenue': 'Revenus du jour',
     'restaurant.totalOrders': 'Commandes totales',
@@ -417,6 +457,11 @@ const translations = {
     'restaurant.noReviews': 'Aucun avis pour le moment',
     'restaurant.loadingStats': 'Chargement des statistiques...',
     'restaurant.statsError': 'Erreur lors du chargement des statistiques',
+    'restaurant.configuration': 'Configuration du Restaurant',
+    'restaurant.manageInfo': 'Gérez les informations de votre restaurant',
+    'restaurant.information': 'Informations Restaurant',
+    'restaurant.owner': 'Propriétaire',
+    'restaurant.schedule': 'Horaires',
 
     // Menu Management
     'menu.title': 'Gestion du Menu',
@@ -432,6 +477,7 @@ const translations = {
     'menu.noDishes': 'Aucun plat pour le moment',
     'menu.noDishesDesc': 'Les plats de vos clients apparaîtront ici une fois qu\'ils auront',
     'menu.loadingError': 'Erreur lors du chargement des plats',
+    'menu.status': 'Statut',
 
     // Order Management
     'orders.title': 'Gestion des Commandes',
@@ -446,12 +492,16 @@ const translations = {
     'orders.orderNumber': 'Commande #',
     'orders.client': 'Client',
     'orders.delivery': 'Livraison',
-    'orders.time': '15:11',
+    'orders.time': 'Heure',
     'orders.items': 'Articles:',
     'orders.refuse': 'Refuser',
     'orders.accept': 'Accepter',
-    'orders.total': 'FCFA',
+    'orders.total': 'Total',
     'orders.noOrders': 'Aucune commande pour le moment',
+    'orders.waitingOrders': 'Commandes en attente',
+    'orders.inPreparationOrders': 'En préparation',
+    'orders.readyOrders': 'Prêtes',
+    'orders.allOrders': 'Toutes',
 
     // Reviews
     'reviews.title': 'Avis clients',
@@ -465,6 +515,11 @@ const translations = {
     'reviews.noReviews': 'Aucun avis pour le moment',
     'reviews.noReviewsDesc': 'Les avis de vos clients apparaîtront ici une fois qu\'ils auront',
     'reviews.loadingError': 'Erreur lors du chargement des avis',
+    'reviews.averageNote': 'Note moyenne',
+    'reviews.totalAvis': 'Total avis',
+    'reviews.clientAvis': 'Avis clients',
+    'reviews.noAvis': 'Aucun avis pour le moment',
+    'reviews.noAvisDesc': 'Les avis de vos clients apparaîtront ici une fois qu\'ils auront évalué votre restaurant',
 
     // Restaurant Profile
     'restaurantProfile.title': 'Informations Restaurant',
@@ -478,6 +533,29 @@ const translations = {
     'restaurantProfile.deliveryTime': 'Temps de livraison (min)',
     'restaurantProfile.isOpen': 'Restaurant ouvert',
     'restaurantProfile.openDesc': 'Activez pour accepter les commandes',
+
+    // Reports
+    'reports.title': 'Rapports',
+    'reports.periodFilters': 'Filtres de période',
+    'reports.today': 'Aujourd\'hui',
+    'reports.thisWeek': 'Cette semaine',
+    'reports.thisMonth': 'Ce mois',
+    'reports.customPeriod': 'Période personnalisée',
+    'reports.pdf': 'PDF',
+    'reports.print': 'Imprimer',
+    'reports.totalRevenue': 'Chiffre d\'affaires total',
+    'reports.todayRevenue': 'Revenus du jour',
+    'reports.totalOrders': 'Commandes totales',
+    'reports.activeClients': 'Clients actifs',
+    'reports.averageBasket': 'Panier moyen',
+    'reports.detailedReport': 'Rapport détaillé',
+    'reports.salesPerformance': 'Performance des ventes',
+    'reports.orderActivity': 'Activité des commandes',
+    'reports.clientAnalysis': 'Analyse clientèle',
+    'reports.operationalEfficiency': 'Efficacité opérationnelle',
+    'reports.pendingOrdersRate': 'Taux de commandes en attente',
+    'reports.revenuePerClient': 'Revenus par client',
+    'reports.loadingReports': 'Chargement des rapports...',
 
     // Admin Dashboard
     'admin.dashboard': 'Tableau de Bord',
