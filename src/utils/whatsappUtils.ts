@@ -4,18 +4,23 @@ export const validateWhatsAppNumber = (number: string): boolean => {
   const cleanNumber = number.replace(/\D/g, '');
   
   // Check if it's a valid Equatorial Guinea number
-  // Equatorial Guinea: +240 followed by 9 digits
-  if (cleanNumber.length === 9 && cleanNumber.startsWith('240')) {
+  // Formats acceptés:
+  // - 9 chiffres (numéro local): XXXXXXXXX
+  // - 12 chiffres avec code pays: 240XXXXXXXXX
+  // - 13 chiffres avec + et code pays: +240XXXXXXXXX (sera nettoyé en 12 chiffres)
+  
+  // Numéro local (9 chiffres)
+  if (cleanNumber.length === 9) {
     return true;
   }
   
-  // Check if it's a local number (without country code)
-  if (cleanNumber.length === 9 && !cleanNumber.startsWith('240')) {
+  // Numéro avec code pays (12 chiffres commençant par 240)
+  if (cleanNumber.length === 12 && cleanNumber.startsWith('240')) {
     return true;
   }
   
-  // Check if it's international format (starting with country code)
-  if (cleanNumber.length >= 10 && cleanNumber.length <= 15) {
+  // Numéro avec + (13 chiffres après nettoyage, commençant par 240)
+  if (cleanNumber.length === 13 && cleanNumber.startsWith('240')) {
     return true;
   }
   
@@ -25,12 +30,22 @@ export const validateWhatsAppNumber = (number: string): boolean => {
 export const formatWhatsAppNumber = (number: string): string => {
   const cleanNumber = number.replace(/\D/g, '');
   
-  // If it's a local Equatorial Guinea number (9 digits without country code), add country code
-  if (cleanNumber.length === 9 && !cleanNumber.startsWith('240')) {
+  // Si c'est un numéro local (9 chiffres), ajouter le code pays
+  if (cleanNumber.length === 9) {
     return `240${cleanNumber}`;
   }
   
-  // If it already has country code, return as is
+  // Si c'est déjà formaté avec le code pays, retourner tel quel
+  if (cleanNumber.length === 12 && cleanNumber.startsWith('240')) {
+    return cleanNumber;
+  }
+  
+  // Si c'est 13 chiffres (avec +), retourner les 12 derniers
+  if (cleanNumber.length === 13 && cleanNumber.startsWith('240')) {
+    return cleanNumber.substring(1);
+  }
+  
+  // Par défaut, retourner le numéro nettoyé
   return cleanNumber;
 };
 

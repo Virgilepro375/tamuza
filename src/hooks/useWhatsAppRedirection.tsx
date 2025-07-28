@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { formatWhatsAppNumber } from '@/utils/whatsappUtils';
 
 interface WhatsAppRedirectionData {
   orderId: string;
@@ -40,6 +41,8 @@ export const useWhatsAppRedirection = () => {
 
   const recordRedirection = async (data: WhatsAppRedirectionData) => {
     try {
+      console.log('Recording WhatsApp redirection:', data);
+      
       const { error } = await supabase
         .from('whatsapp_redirections')
         .insert({
@@ -52,9 +55,15 @@ export const useWhatsAppRedirection = () => {
           redirected_at: new Date().toISOString()
         });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error recording redirection:', error);
+        throw error;
+      }
+      
+      console.log('WhatsApp redirection recorded successfully');
     } catch (error) {
       console.error('Error recording redirection:', error);
+      throw error;
     }
   };
 
@@ -66,19 +75,23 @@ export const useWhatsAppRedirection = () => {
     setLoading(true);
     
     try {
+      console.log('Redirecting to WhatsApp:', { restaurantWhatsApp, userChoice });
+      
       if (!userChoice) {
+        console.log('User chose not to redirect to WhatsApp');
         return false;
       }
 
-      // Clean and format WhatsApp number
-      const cleanNumber = restaurantWhatsApp.replace(/\D/g, '');
-      const formattedNumber = cleanNumber.startsWith('33') ? cleanNumber : `33${cleanNumber}`;
+      // Format the WhatsApp number correctly for Equatorial Guinea
+      const formattedNumber = formatWhatsAppNumber(restaurantWhatsApp);
+      console.log('Formatted WhatsApp number:', formattedNumber);
       
       // Encode message for URL
       const encodedMessage = encodeURIComponent(message);
       
       // Create WhatsApp URL
       const whatsappUrl = `https://wa.me/${formattedNumber}?text=${encodedMessage}`;
+      console.log('WhatsApp URL:', whatsappUrl);
       
       // Open WhatsApp
       window.open(whatsappUrl, '_blank');
@@ -86,7 +99,7 @@ export const useWhatsAppRedirection = () => {
       return true;
     } catch (error) {
       console.error('Error redirecting to WhatsApp:', error);
-      toast.error('Error al redirigir a WhatsApp');
+      toast.error('Error al redirigir a WhatsApp: ' + (error as Error).message);
       return false;
     } finally {
       setLoading(false);
