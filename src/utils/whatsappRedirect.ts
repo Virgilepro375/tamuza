@@ -9,44 +9,66 @@ export interface WhatsAppOrderData {
   totalAmount: number;
   deliveryAddress?: string;
   deliveryType: 'delivery' | 'pickup';
+  paymentMethod?: 'cash' | 'mobile_money' | 'card';
+  notes?: string;
   platformName?: string;
 }
 
 export const generateWhatsAppMessage = (orderData: WhatsAppOrderData): string => {
-  const { customerName, items, totalAmount, deliveryAddress, deliveryType, platformName = 'Food Delivery' } = orderData;
+  const { 
+    customerName, 
+    items, 
+    totalAmount, 
+    deliveryAddress, 
+    deliveryType, 
+    paymentMethod,
+    notes,
+    platformName = 'Food Delivery' 
+  } = orderData;
   
-  // Construire la liste des articles
+  // Construir la lista de artículos
   const itemsList = items.map(item => 
     `${item.quantity}x ${item.name} (${item.price * item.quantity} FCFA)`
   ).join('\n');
 
-  // Construire le message
-  let message = `Bonjour, je viens de passer une commande sur ${platformName}.\n\n`;
-  message += `👤 Client : ${customerName}\n`;
-  message += `🛒 Commande :\n${itemsList}\n\n`;
-  message += `💰 Total : ${totalAmount.toLocaleString('fr-FR')} FCFA\n`;
+  // Construir el mensaje
+  let message = `¡Hola! He realizado un pedido en ${platformName}.\n\n`;
+  message += `👤 Cliente: ${customerName}\n`;
+  message += `🛒 Pedido:\n${itemsList}\n\n`;
+  message += `💰 Total: ${totalAmount.toLocaleString('es-ES')} FCFA\n`;
   
-  if (deliveryType === 'delivery' && deliveryAddress) {
-    message += `📍 Livraison : ${deliveryAddress}\n`;
-  } else if (deliveryType === 'pickup') {
-    message += `📍 Type : À emporter\n`;
+  if (paymentMethod) {
+    const paymentText = paymentMethod === 'cash' ? 'Efectivo' : 
+                       paymentMethod === 'mobile_money' ? 'Mobile Money' : 'Tarjeta';
+    message += `💳 Método de pago: ${paymentText}\n`;
   }
   
-  message += `\nMerci de confirmer la commande ! 🙏`;
+  if (deliveryType === 'delivery' && deliveryAddress) {
+    message += `📍 Entrega: ${deliveryAddress}\n`;
+  } else if (deliveryType === 'pickup') {
+    message += `📍 Tipo: Para llevar\n`;
+  }
+  
+  // Incluir instrucciones especiales si existen
+  if (notes && notes.trim()) {
+    message += `📝 Instrucciones especiales: ${notes}\n`;
+  }
+  
+  message += `\n¡Gracias por confirmar el pedido! 🙏`;
   
   return message;
 };
 
 export const redirectToWhatsApp = (whatsappNumber: string, message: string): void => {
-  // Nettoyer le numéro de téléphone (supprimer espaces, tirets, etc.)
+  // Limpiar el número de teléfono (eliminar espacios, guiones, etc.)
   const cleanNumber = whatsappNumber.replace(/[\s\-\(\)]/g, '');
   
-  // Encoder le message pour l'URL
+  // Codificar el mensaje para la URL
   const encodedMessage = encodeURIComponent(message);
   
-  // Construire l'URL WhatsApp
+  // Construir la URL de WhatsApp
   const whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodedMessage}`;
   
-  // Rediriger vers WhatsApp
+  // Redirigir a WhatsApp
   window.open(whatsappUrl, '_blank');
 };

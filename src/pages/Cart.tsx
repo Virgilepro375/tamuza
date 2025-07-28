@@ -13,6 +13,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { generateWhatsAppMessage, redirectToWhatsApp } from '@/utils/whatsappRedirect';
+import PaymentMethodSelector from '@/components/PaymentMethodSelector';
 
 const Cart = () => {
   const { 
@@ -27,6 +28,7 @@ const Cart = () => {
   const [loading, setLoading] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>('delivery');
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'mobile_money' | 'card'>('cash');
   const [customerInfo, setCustomerInfo] = useState({
     phone: profile?.phone || '',
     address: '',
@@ -46,11 +48,11 @@ const Cart = () => {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <ShoppingCart className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Votre panier est vide</h2>
-          <p className="text-gray-600 mb-6">Découvrez nos délicieux restaurants et commencez votre commande</p>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Tu carrito está vacío</h2>
+          <p className="text-gray-600 mb-6">Descubre nuestros deliciosos restaurantes y comienza tu pedido</p>
           <Link to="/restaurants">
             <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
-              Découvrir les restaurants
+              Descubrir restaurantes
             </Button>
           </Link>
         </div>
@@ -73,23 +75,23 @@ const Cart = () => {
 
   const handlePlaceOrder = async () => {
     if (!user) {
-      toast.error('Vous devez être connecté pour passer une commande');
+      toast.error('Debes estar conectado para realizar un pedido');
       navigate('/login');
       return;
     }
 
     if (!customerInfo.phone.trim()) {
-      toast.error('Le numéro de téléphone est obligatoire');
+      toast.error('El número de teléfono es obligatorio');
       return;
     }
 
     if (deliveryType === 'delivery' && !customerInfo.address.trim()) {
-      toast.error('L\'adresse de livraison est obligatoire');
+      toast.error('La dirección de entrega es obligatoria');
       return;
     }
 
     if (subtotal < minimumOrder) {
-      toast.error(`Commande minimum de ${minimumOrder} FCFA requise`);
+      toast.error(`Pedido mínimo de ${minimumOrder} FCFA requerido`);
       return;
     }
 
@@ -97,9 +99,9 @@ const Cart = () => {
       setLoading(true);
       setIsAnimating(true);
 
-      console.log('Création de la commande...');
+      console.log('Creando el pedido...');
 
-      // Créer la commande
+      // Crear la orden con las instrucciones especiales
       const { data: order, error: orderError } = await supabase
         .from('orders')
         .insert({
@@ -108,20 +110,21 @@ const Cart = () => {
           total_amount: total,
           delivery_type: deliveryType,
           delivery_address: deliveryType === 'delivery' ? customerInfo.address : null,
-          notes: customerInfo.notes,
-          status: 'pending'
+          notes: customerInfo.notes, // Incluir las instrucciones especiales
+          status: 'pending',
+          payment_method: paymentMethod
         })
         .select()
         .single();
 
       if (orderError) {
-        console.error('Erreur création commande:', orderError);
+        console.error('Error creando orden:', orderError);
         throw orderError;
       }
 
-      console.log('Commande créée:', order);
+      console.log('Orden creada:', order);
 
-      // Créer les items de la commande
+      // Crear los items de la orden
       const orderItems = cartItems.map(item => ({
         order_id: order.id,
         menu_item_id: item.id,
@@ -135,11 +138,11 @@ const Cart = () => {
         .insert(orderItems);
 
       if (itemsError) {
-        console.error('Erreur création items:', itemsError);
+        console.error('Error creando items:', itemsError);
         throw itemsError;
       }
 
-      // Mettre à jour le profil avec le numéro de téléphone si fourni
+      // Actualizar el perfil con el número de teléfono si se proporciona
       if (customerInfo.phone !== profile?.phone) {
         await supabase
           .from('profiles')
@@ -147,7 +150,7 @@ const Cart = () => {
           .eq('id', user.id);
       }
 
-      // Récupérer le numéro WhatsApp du restaurant
+      // Obtener el número de WhatsApp del restaurante
       const { data: restaurantData, error: restaurantError } = await supabase
         .from('restaurants')
         .select('whatsapp_number, name')
@@ -155,13 +158,13 @@ const Cart = () => {
         .single();
 
       if (restaurantError) {
-        console.error('Erreur récupération restaurant:', restaurantError);
+        console.error('Error obteniendo restaurante:', restaurantError);
       }
 
-      console.log('Données restaurant:', restaurantData);
+      console.log('Datos del restaurante:', restaurantData);
 
-      // Préparer les données pour le message WhatsApp
-      const customerName = `${profile?.first_name || ''} ${profile?.last_name || ''}`.trim() || 'Client';
+      // Preparar datos para el mensaje de WhatsApp
+      const customerName = `${profile?.first_name || ''} ${profile?.last_name || ''}`.trim() || 'Cliente';
       
       const whatsappOrderData = {
         customerName,
@@ -173,42 +176,70 @@ const Cart = () => {
         totalAmount: total,
         deliveryAddress: deliveryType === 'delivery' ? customerInfo.address : undefined,
         deliveryType,
+        paymentMethod,
+        notes: customerInfo.notes, // Incluir las instrucciones especiales
         platformName: 'Food Delivery'
       };
 
-      console.log('Données WhatsApp:', whatsappOrderData);
+      console.log('Datos WhatsApp:', whatsappOrderData);
 
-      // Animation de succès
+      // Animación de éxito
       setTimeout(() => {
         setIsAnimating(false);
-        toast.success('Commande passée avec succès !');
+        toast.success('¡Pedido realizado con éxito!');
         
-        // Redirection vers WhatsApp si le restaurant a un numéro
+        // Redirección a WhatsApp si el restaurante tiene un número
         if (restaurantData?.whatsapp_number) {
-          console.log('Redirection vers WhatsApp:', restaurantData.whatsapp_number);
-          const message = generateWhatsAppMessage(whatsappOrderData);
-          console.log('Message WhatsApp généré:', message);
+          console.log('Redirección a WhatsApp:', restaurantData.whatsapp_number);
           
-          // Redirection immédiate vers WhatsApp
+          // Generar mensaje con instrucciones especiales
+          let message = `¡Hola! He realizado un pedido en Food Delivery.\n\n`;
+          message += `👤 Cliente: ${customerName}\n`;
+          message += `📱 Teléfono: ${customerInfo.phone}\n`;
+          message += `🛒 Pedido:\n`;
+          
+          whatsappOrderData.items.forEach(item => {
+            message += `${item.quantity}x ${item.name} (${item.price * item.quantity} FCFA)\n`;
+          });
+          
+          message += `\n💰 Total: ${total.toLocaleString('es-ES')} FCFA\n`;
+          message += `💳 Método de pago: ${paymentMethod === 'cash' ? 'Efectivo' : paymentMethod === 'mobile_money' ? 'Mobile Money' : 'Tarjeta'}\n`;
+          
+          if (deliveryType === 'delivery' && customerInfo.address) {
+            message += `📍 Dirección: ${customerInfo.address}\n`;
+          } else if (deliveryType === 'pickup') {
+            message += `📍 Tipo: Para llevar\n`;
+          }
+          
+          // Incluir las instrucciones especiales si existen
+          if (customerInfo.notes.trim()) {
+            message += `📝 Instrucciones especiales: ${customerInfo.notes}\n`;
+          }
+          
+          message += `\n¡Gracias por confirmar el pedido! 🙏`;
+          
+          console.log('Mensaje WhatsApp generado:', message);
+          
+          // Redirección inmediata a WhatsApp
           redirectToWhatsApp(restaurantData.whatsapp_number, message);
           
-          // Vider le panier et rediriger après un délai
+          // Vaciar el carrito y redirigir después de un retraso
           setTimeout(() => {
             clearCart();
             navigate(`/order-confirmation/${order.id}`);
           }, 2000);
         } else {
-          console.log('Pas de numéro WhatsApp trouvé');
-          // Si pas de numéro WhatsApp, redirection normale
+          console.log('No se encontró número de WhatsApp');
+          // Si no hay número de WhatsApp, redirección normal
           clearCart();
           navigate(`/order-confirmation/${order.id}`);
         }
       }, 1500);
 
     } catch (error) {
-      console.error('Erreur lors de la commande:', error);
+      console.error('Error durante el pedido:', error);
       setIsAnimating(false);
-      toast.error('Erreur lors de la commande');
+      toast.error('Error durante el pedido');
     } finally {
       setLoading(false);
     }
@@ -221,21 +252,21 @@ const Cart = () => {
           <Link to="/restaurants">
             <Button variant="outline" className="mr-4">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Retour aux restaurants
+              Volver a restaurantes
             </Button>
           </Link>
-          <h1 className="text-3xl font-bold">Mon Panier</h1>
+          <h1 className="text-3xl font-bold">Mi Carrito</h1>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Articles du panier */}
+          {/* Artículos del carrito */}
           <div className="lg:col-span-2 space-y-4">
             <Card>
               <CardHeader>
-                <CardTitle>Articles ({cartItems.length})</CardTitle>
+                <CardTitle>Artículos ({cartItems.length})</CardTitle>
                 {restaurant && (
                   <p className="text-sm text-gray-600">
-                    Restaurant: {restaurant.name}
+                    Restaurante: {restaurant.name}
                   </p>
                 )}
               </CardHeader>
@@ -283,10 +314,10 @@ const Cart = () => {
               </CardContent>
             </Card>
 
-            {/* Type de livraison */}
+            {/* Tipo de entrega */}
             <Card>
               <CardHeader>
-                <CardTitle>Type de commande</CardTitle>
+                <CardTitle>Tipo de pedido</CardTitle>
               </CardHeader>
               <CardContent>
                 <RadioGroup value={deliveryType} onValueChange={(value: 'delivery' | 'pickup') => setDeliveryType(value)}>
@@ -294,31 +325,44 @@ const Cart = () => {
                     <RadioGroupItem value="delivery" id="delivery" />
                     <Label htmlFor="delivery" className="flex items-center gap-2">
                       <MapPin className="h-4 w-4" />
-                      Livraison à domicile (+{deliveryFee} FCFA)
+                      Entrega a domicilio (+{deliveryFee} FCFA)
                     </Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="pickup" id="pickup" />
-                    <Label htmlFor="pickup">À emporter (gratuit)</Label>
+                    <Label htmlFor="pickup">Para llevar (gratis)</Label>
                   </div>
                 </RadioGroup>
               </CardContent>
             </Card>
 
-            {/* Informations de contact */}
+            {/* Método de pago */}
             <Card>
               <CardHeader>
-                <CardTitle>Informations de contact</CardTitle>
+                <CardTitle>Método de pago</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <PaymentMethodSelector 
+                  selectedMethod={paymentMethod} 
+                  onMethodChange={setPaymentMethod} 
+                />
+              </CardContent>
+            </Card>
+
+            {/* Información de contacto */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Información de contacto</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <Label htmlFor="phone">Numéro de téléphone *</Label>
+                  <Label htmlFor="phone">Número de teléfono *</Label>
                   <div className="flex items-center gap-2 mt-1">
                     <Phone className="h-4 w-4 text-gray-400" />
                     <Input
                       id="phone"
                       type="tel"
-                      placeholder="Entrez votre numéro"
+                      placeholder="Ingresa tu número"
                       value={customerInfo.phone}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, phone: e.target.value }))}
                       required
@@ -328,12 +372,12 @@ const Cart = () => {
 
                 {deliveryType === 'delivery' && (
                   <div>
-                    <Label htmlFor="address">Adresse de livraison *</Label>
+                    <Label htmlFor="address">Dirección de entrega *</Label>
                     <div className="flex items-center gap-2 mt-1">
                       <MapPin className="h-4 w-4 text-gray-400" />
                       <Input
                         id="address"
-                        placeholder="Entrez votre adresse complète"
+                        placeholder="Ingresa tu dirección completa"
                         value={customerInfo.address}
                         onChange={(e) => setCustomerInfo(prev => ({ ...prev, address: e.target.value }))}
                         required
@@ -343,10 +387,10 @@ const Cart = () => {
                 )}
 
                 <div>
-                  <Label htmlFor="notes">Instructions spéciales (optionnel)</Label>
+                  <Label htmlFor="notes">Instrucciones especiales (opcional)</Label>
                   <Textarea
                     id="notes"
-                    placeholder="Commentaires pour le restaurant ou le livreur..."
+                    placeholder="Comentarios para el restaurante o el repartidor..."
                     value={customerInfo.notes}
                     onChange={(e) => setCustomerInfo(prev => ({ ...prev, notes: e.target.value }))}
                   />
@@ -355,21 +399,21 @@ const Cart = () => {
             </Card>
           </div>
 
-          {/* Récapitulatif */}
+          {/* Resumen */}
           <div className="lg:col-span-1">
             <Card className="sticky top-4">
               <CardHeader>
-                <CardTitle>Récapitulatif</CardTitle>
+                <CardTitle>Resumen</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <div className="flex justify-between">
-                    <span>Sous-total</span>
+                    <span>Subtotal</span>
                     <span>{subtotal.toFixed(2)} FCFA</span>
                   </div>
                   {deliveryType === 'delivery' && (
                     <div className="flex justify-between">
-                      <span>Frais de livraison</span>
+                      <span>Gastos de envío</span>
                       <span>{deliveryFee} FCFA</span>
                     </div>
                   )}
@@ -384,9 +428,9 @@ const Cart = () => {
                 {subtotal < minimumOrder && (
                   <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
                     <p className="text-sm text-yellow-800">
-                      Commande minimum: {minimumOrder} FCFA
+                      Pedido mínimo: {minimumOrder} FCFA
                       <br />
-                      Il vous manque {(minimumOrder - subtotal).toFixed(2)} FCFA
+                      Te faltan {(minimumOrder - subtotal).toFixed(2)} FCFA
                     </p>
                   </div>
                 )}
@@ -400,13 +444,13 @@ const Cart = () => {
                       : 'bg-delivery-orange hover:bg-delivery-orange-hover'
                   }`}
                 >
-                  {isAnimating ? 'Redirection WhatsApp...' : 
-                   loading ? 'Traitement...' : 
-                   'Passer la commande'}
+                  {isAnimating ? 'Redirección WhatsApp...' : 
+                   loading ? 'Procesando...' : 
+                   'Realizar pedido'}
                 </Button>
 
                 <p className="text-xs text-gray-500 text-center">
-                  En passant commande, vous acceptez nos conditions d'utilisation et serez redirigé vers WhatsApp
+                  Al realizar el pedido, aceptas nuestras condiciones de uso y serás redirigido a WhatsApp
                 </p>
               </CardContent>
             </Card>

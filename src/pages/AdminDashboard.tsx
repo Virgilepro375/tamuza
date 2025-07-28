@@ -7,9 +7,11 @@ import { Button } from '@/components/ui/button';
 import { AdminStats } from '@/components/dashboard/AdminStats';
 import { RecentActivity } from '@/components/dashboard/RecentActivity';
 import { WhatsAppStats } from '@/components/WhatsAppStats';
+import { usePlatformSettingsDisplay } from '@/hooks/usePlatformSettingsDisplay';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
+  const { siteName } = usePlatformSettingsDisplay();
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -20,14 +22,14 @@ const AdminDashboard = () => {
         <header className="bg-white shadow-sm border-b">
           <div className="px-6 py-4">
             <div className="flex items-center justify-between">
-              <h1 className="text-2xl font-bold text-gray-900">Tableau de bord administrateur</h1>
+              <h1 className="text-2xl font-bold text-gray-900">Panel de administración - {siteName}</h1>
               <div className="flex items-center space-x-4">
                 <Badge variant="destructive" className="bg-red-500">
                   9
                 </Badge>
-                <span className="text-sm text-gray-600">Bienvenue, <span className="font-medium">Admin</span></span>
+                <span className="text-sm text-gray-600">Bienvenido, <span className="font-medium">Admin</span></span>
                 <Button variant="outline" size="sm" onClick={() => navigate('/')}>
-                  Retour à l'accueil
+                  Volver al inicio
                 </Button>
               </div>
             </div>
