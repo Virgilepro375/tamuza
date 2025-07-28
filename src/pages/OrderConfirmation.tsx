@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { CheckCircle, Clock, MapPin, Phone, XCircle } from 'lucide-react';
+import { CheckCircle, Clock, MapPin, Phone, XCircle, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +9,9 @@ import { useOrderCancellation } from '@/hooks/useOrderCancellation';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Order } from '@/hooks/useOrders';
+import { useWhatsAppRedirection } from '@/hooks/useWhatsAppRedirection';
+import { useWhatsAppTemplates } from '@/hooks/useWhatsAppTemplates';
+import { toast } from 'sonner';
 
 const OrderConfirmation = () => {
   const navigate = useNavigate();
@@ -17,6 +20,10 @@ const OrderConfirmation = () => {
   const { cancelOrder, isLoading: isCancelling } = useOrderCancellation();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
+  const { processTemplate, recordRedirection, redirectToWhatsApp } = useWhatsAppRedirection();
+  const { getDefaultTemplate } = useWhatsAppTemplates(
+    order?.restaurant_id || undefined
+  );
 
   useEffect(() => {
     if (!user) {
@@ -84,6 +91,64 @@ const OrderConfirmation = () => {
       setTimeout(() => {
         navigate('/');
       }, 2000);
+    }
+  };
+
+  const handleWhatsAppConfirmation = async () => {
+    if (!order || !order.restaurant?.whatsapp_number) {
+      toast.error('Numéro WhatsApp du restaurant non disponible');
+      return;
+    }
+
+    try {
+      const template = getDefaultTemplate();
+      if (!template) {
+        toast.error('Template WhatsApp non disponible');
+        return;
+      }
+
+      const itemsList = order.order_items?.map(item => 
+        `• ${item.menu_item?.name || 'Article'} x${item.quantity} - ${item.total_price.toFixed(0)} FCFA`
+      ).join('\n') || '';
+
+      const messageData = {
+        platformName: 'Food Delivery',
+        customerName: user?.user_metadata?.first_name || 'Cliente',
+        customerPhone: user?.phone || '',
+        itemsList,
+        totalAmount: order.total_amount.toFixed(0),
+        paymentMethod: 'Efectivo',
+        deliveryInfo: order.delivery_type === 'delivery' ? 
+          `Entrega a domicilio: ${order.delivery_address || ''}` : 
+          'Recoger en restaurante',
+        notes: order.notes || null
+      };
+
+      const processedMessage = processTemplate(template.template_content, messageData);
+
+      // Enregistrer la redirection
+      await recordRedirection({
+        orderId: order.id,
+        restaurantId: order.restaurant_id,
+        customerPhone: user?.phone || '',
+        restaurantWhatsApp: order.restaurant.whatsapp_number,
+        messageContent: processedMessage,
+        userChoice: true
+      });
+
+      // Rediriger vers WhatsApp
+      const success = await redirectToWhatsApp(
+        order.restaurant.whatsapp_number,
+        processedMessage,
+        true
+      );
+
+      if (success) {
+        toast.success('Redirection vers WhatsApp réussie');
+      }
+    } catch (error) {
+      console.error('Erreur lors de la confirmation WhatsApp:', error);
+      toast.error('Erreur lors de la redirection vers WhatsApp');
     }
   };
 
@@ -190,6 +255,28 @@ const OrderConfirmation = () => {
                   <p className="font-medium">Contact restaurant</p>
                   <p className="text-sm text-gray-600">{order.restaurant.phone}</p>
                 </div>
+              </div>
+            )}
+
+            {/* Bouton WhatsApp */}
+            {order.restaurant?.whatsapp_number && (
+              <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+                <div className="flex items-center space-x-3 mb-3">
+                  <MessageCircle className="h-5 w-5 text-green-600" />
+                  <div>
+                    <p className="font-medium text-green-800">Confirmer via WhatsApp</p>
+                    <p className="text-sm text-green-600">
+                      Communiquez directement avec le restaurant
+                    </p>
+                  </div>
+                </div>
+                <Button 
+                  onClick={handleWhatsAppConfirmation}
+                  className="w-full bg-green-600 hover:bg-green-700 text-white"
+                >
+                  <MessageCircle className="h-4 w-4 mr-2" />
+                  Confirmer sur WhatsApp
+                </Button>
               </div>
             )}
 

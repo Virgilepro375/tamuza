@@ -20,9 +20,6 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
 import { Loader2, ArrowLeft, Phone } from 'lucide-react';
-import { WhatsAppRedirectionOption } from '@/components/WhatsAppRedirectionOption';
-import { useWhatsAppTemplates } from '@/hooks/useWhatsAppTemplates';
-import { useWhatsAppRedirection } from '@/hooks/useWhatsAppRedirection';
 import { useLanguage } from '@/hooks/useLanguage';
 import PaymentMethodSelector from '@/components/PaymentMethodSelector';
 import { Link } from 'react-router-dom';
@@ -47,15 +44,6 @@ const Cart = () => {
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'mobile_money' | 'card'>('cash');
   const [loading, setLoading] = useState(false);
   const { t, setLocale } = useLanguage();
-  
-  const [whatsappEnabled, setWhatsappEnabled] = useState(true);
-  const [customMessage, setCustomMessage] = useState('');
-  
-  const { templates, getDefaultTemplate } = useWhatsAppTemplates(
-    cartItems.length > 0 ? cartItems[0].restaurantId : undefined
-  );
-  
-  const { processTemplate, recordRedirection, redirectToWhatsApp } = useWhatsAppRedirection();
 
   // Configurer la langue par défaut en espagnol
   useEffect(() => {
@@ -105,7 +93,6 @@ const Cart = () => {
     console.log('Session:', session);
     console.log('Articles du panier:', cartItems);
     console.log('Numéro de téléphone:', phoneNumber);
-    console.log('WhatsApp activé:', whatsappEnabled);
     
     if (!session || !user) {
       console.error('Aucune session trouvée');
@@ -194,63 +181,13 @@ const Cart = () => {
       
       console.log('Tous les éléments de commande insérés avec succès');
       
-      // Gérer WhatsApp si activé
-      if (whatsappEnabled && restaurant?.whatsapp_enabled && restaurant?.whatsapp_number) {
-        console.log('Traitement de la redirection WhatsApp...');
-        
-        try {
-          const template = getDefaultTemplate();
-          if (template) {
-            const itemsList = cartItems.map(item => 
-              `• ${item.name} x${item.quantity} - ${(item.price * item.quantity).toFixed(0)} FCFA`
-            ).join('\n');
-            
-            const messageData = {
-              platformName: 'Food Delivery',
-              customerName: user.user_metadata?.first_name || 'Cliente',
-              customerPhone: phoneNumber,
-              itemsList,
-              totalAmount: totalAmount.toFixed(0),
-              paymentMethod: paymentMethod === 'cash' ? 'Efectivo' : 
-                            paymentMethod === 'mobile_money' ? 'Mobile Money' : 'Tarjeta',
-              deliveryInfo: deliveryType === 'delivery' ? 
-                `Entrega a domicilio: ${deliveryAddress}` : 
-                'Recoger en restaurante',
-              notes: notes || null
-            };
-            
-            const processedMessage = customMessage || processTemplate(template.template_content, messageData);
-            
-            // Enregistrer la redirection
-            await recordRedirection({
-              orderId: orderData.id,
-              restaurantId: cartItems[0].restaurantId,
-              customerPhone: phoneNumber,
-              restaurantWhatsApp: restaurant.whatsapp_number,
-              messageContent: processedMessage,
-              userChoice: whatsappEnabled
-            });
-            
-            // Rediriger vers WhatsApp
-            await redirectToWhatsApp(
-              restaurant.whatsapp_number,
-              processedMessage,
-              whatsappEnabled
-            );
-          }
-        } catch (whatsappError) {
-          console.error('Erreur de redirection WhatsApp:', whatsappError);
-          // Continuer même en cas d'erreur WhatsApp
-        }
-      }
-      
       // Vider le panier
       clearCart();
       
       // Message de succès
       toast.success('Pedido creado exitosamente');
       
-      // Rediriger vers la confirmation - TOUJOURS
+      // Rediriger vers la confirmation
       navigate(`/order-confirmation/${orderData.id}`);
       
     } catch (error: any) {
@@ -262,33 +199,6 @@ const Cart = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const getMessagePreview = () => {
-    if (!restaurant || cartItems.length === 0) return '';
-    
-    const template = getDefaultTemplate();
-    if (!template) return '';
-    
-    const itemsList = cartItems.map(item => 
-      `• ${item.name} x${item.quantity} - ${(item.price * item.quantity).toFixed(0)} FCFA`
-    ).join('\n');
-    
-    const messageData = {
-      platformName: 'Food Delivery',
-      customerName: user?.user_metadata?.first_name || 'Cliente',
-      customerPhone: phoneNumber,
-      itemsList,
-      totalAmount: getCartTotal().toFixed(0),
-      paymentMethod: paymentMethod === 'cash' ? 'Efectivo' : 
-                    paymentMethod === 'mobile_money' ? 'Mobile Money' : 'Tarjeta',
-      deliveryInfo: deliveryType === 'delivery' ? 
-        `Entrega a domicilio: ${deliveryAddress}` : 
-        'Recoger en restaurante',
-      notes: notes || null
-    };
-    
-    return customMessage || processTemplate(template.template_content, messageData);
   };
 
   if (userLoading) {
@@ -379,19 +289,6 @@ const Cart = () => {
               <p className="font-bold">{t('cart.total')}: {(getCartTotal() + (restaurant?.delivery_fee || 0)).toFixed(0)} {t('unit.fcfa')}</p>
             </CardContent>
           </Card>
-          
-          {/* Option de redirection WhatsApp */}
-          {restaurant?.whatsapp_enabled && restaurant?.whatsapp_number && (
-            <WhatsAppRedirectionOption
-              enabled={whatsappEnabled}
-              onToggle={setWhatsappEnabled}
-              restaurantName={restaurant.name}
-              restaurantWhatsApp={restaurant.whatsapp_number}
-              messagePreview={getMessagePreview()}
-              onMessageChange={setCustomMessage}
-              canEdit={true}
-            />
-          )}
           
           <Card>
             <CardHeader>
