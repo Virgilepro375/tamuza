@@ -428,6 +428,8 @@ export type Database = {
           owner_id: string | null
           phone: string | null
           updated_at: string | null
+          whatsapp_auto_redirect: boolean | null
+          whatsapp_enabled: boolean | null
           whatsapp_number: string | null
         }
         Insert: {
@@ -447,6 +449,8 @@ export type Database = {
           owner_id?: string | null
           phone?: string | null
           updated_at?: string | null
+          whatsapp_auto_redirect?: boolean | null
+          whatsapp_enabled?: boolean | null
           whatsapp_number?: string | null
         }
         Update: {
@@ -466,6 +470,8 @@ export type Database = {
           owner_id?: string | null
           phone?: string | null
           updated_at?: string | null
+          whatsapp_auto_redirect?: boolean | null
+          whatsapp_enabled?: boolean | null
           whatsapp_number?: string | null
         }
         Relationships: [
@@ -678,6 +684,95 @@ export type Database = {
             columns: ["related_order_id"]
             isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_redirections: {
+        Row: {
+          created_at: string | null
+          customer_phone: string | null
+          id: string
+          message_content: string | null
+          order_id: string | null
+          redirected_at: string | null
+          restaurant_id: string | null
+          restaurant_whatsapp: string | null
+          user_choice: boolean | null
+        }
+        Insert: {
+          created_at?: string | null
+          customer_phone?: string | null
+          id?: string
+          message_content?: string | null
+          order_id?: string | null
+          redirected_at?: string | null
+          restaurant_id?: string | null
+          restaurant_whatsapp?: string | null
+          user_choice?: boolean | null
+        }
+        Update: {
+          created_at?: string | null
+          customer_phone?: string | null
+          id?: string
+          message_content?: string | null
+          order_id?: string | null
+          redirected_at?: string | null
+          restaurant_id?: string | null
+          restaurant_whatsapp?: string | null
+          user_choice?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_redirections_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_redirections_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_templates: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          restaurant_id: string | null
+          template_content: string
+          template_name: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          restaurant_id?: string | null
+          template_content: string
+          template_name?: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          restaurant_id?: string | null
+          template_content?: string
+          template_name?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_templates_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
             referencedColumns: ["id"]
           },
         ]

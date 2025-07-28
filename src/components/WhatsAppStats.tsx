@@ -1,29 +1,104 @@
 
-import React from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { MessageCircle, CheckCircle, XCircle, Eye } from 'lucide-react';
-import { useWhatsAppNotifications } from '@/hooks/useWhatsAppNotifications';
+import { MessageCircle, TrendingUp, Users, Clock } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useLanguage } from '@/hooks/useLanguage';
+
+interface WhatsAppStatsData {
+  totalRedirections: number;
+  successfulRedirections: number;
+  todayRedirections: number;
+  optInRate: number;
+  topRestaurants: Array<{
+    name: string;
+    redirections: number;
+  }>;
+}
 
 export const WhatsAppStats = () => {
-  const { 
-    notifications, 
-    loading, 
-    getNotificationStats, 
-    getNotificationsByType,
-    getRecentNotifications 
-  } = useWhatsAppNotifications();
+  const [stats, setStats] = useState<WhatsAppStatsData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const { t } = useLanguage();
+
+  useEffect(() => {
+    fetchStats();
+  }, []);
+
+  const fetchStats = async () => {
+    try {
+      // Get total redirections
+      const { data: totalData, error: totalError } = await supabase
+        .from('whatsapp_redirections')
+        .select('*');
+
+      if (totalError) throw totalError;
+
+      // Get today's redirections
+      const today = new Date().toISOString().split('T')[0];
+      const { data: todayData, error: todayError } = await supabase
+        .from('whatsapp_redirections')
+        .select('*')
+        .gte('created_at', `${today}T00:00:00.000Z`)
+        .lte('created_at', `${today}T23:59:59.999Z`);
+
+      if (todayError) throw todayError;
+
+      // Get top restaurants
+      const { data: restaurantData, error: restaurantError } = await supabase
+        .from('whatsapp_redirections')
+        .select(`
+          restaurant_id,
+          restaurants (name)
+        `)
+        .eq('user_choice', true);
+
+      if (restaurantError) throw restaurantError;
+
+      // Process data
+      const total = totalData?.length || 0;
+      const successful = totalData?.filter(r => r.user_choice).length || 0;
+      const today = todayData?.length || 0;
+      const optInRate = total > 0 ? (successful / total) * 100 : 0;
+
+      // Count by restaurant
+      const restaurantCounts: Record<string, { name: string; count: number }> = {};
+      restaurantData?.forEach(item => {
+        const restaurantName = (item.restaurants as any)?.name || 'Unknown';
+        if (!restaurantCounts[restaurantName]) {
+          restaurantCounts[restaurantName] = { name: restaurantName, count: 0 };
+        }
+        restaurantCounts[restaurantName].count++;
+      });
+
+      const topRestaurants = Object.values(restaurantCounts)
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 5)
+        .map(r => ({ name: r.name, redirections: r.count }));
+
+      setStats({
+        totalRedirections: total,
+        successfulRedirections: successful,
+        todayRedirections: today,
+        optInRate,
+        topRestaurants
+      });
+    } catch (error) {
+      console.error('Error fetching WhatsApp stats:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {[...Array(4)].map((_, i) => (
-          <Card key={i}>
+          <Card key={i} className="animate-pulse">
             <CardContent className="p-6">
-              <div className="animate-pulse">
-                <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                <div className="h-8 bg-gray-200 rounded w-1/2"></div>
-              </div>
+              <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+              <div className="h-8 bg-gray-200 rounded w-1/2"></div>
             </CardContent>
           </Card>
         ))}
@@ -31,44 +106,19 @@ export const WhatsAppStats = () => {
     );
   }
 
-  const stats = getNotificationStats();
-  const clientNotifications = getNotificationsByType('client');
-  const restaurantNotifications = getNotificationsByType('restaurant');
-  const delivererNotifications = getNotificationsByType('deliverer');
-  const recentNotifications = getRecentNotifications(5);
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'sent': return 'bg-blue-100 text-blue-800';
-      case 'delivered': return 'bg-green-100 text-green-800';
-      case 'read': return 'bg-purple-100 text-purple-800';
-      case 'failed': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'sent': return <MessageCircle className="h-4 w-4" />;
-      case 'delivered': return <CheckCircle className="h-4 w-4" />;
-      case 'read': return <Eye className="h-4 w-4" />;
-      case 'failed': return <XCircle className="h-4 w-4" />;
-      default: return <MessageCircle className="h-4 w-4" />;
-    }
-  };
+  if (!stats) return null;
 
   return (
     <div className="space-y-6">
-      {/* Statistiques générales */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Total envoyés</p>
-                <p className="text-2xl font-bold">{stats.total}</p>
+                <p className="text-sm text-muted-foreground">Total Redirections</p>
+                <p className="text-2xl font-bold">{stats.totalRedirections}</p>
               </div>
-              <MessageCircle className="h-8 w-8 text-blue-600" />
+              <MessageCircle className="h-8 w-8 text-blue-500" />
             </div>
           </CardContent>
         </Card>
@@ -77,11 +127,10 @@ export const WhatsAppStats = () => {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Livrés</p>
-                <p className="text-2xl font-bold text-green-600">{stats.delivered}</p>
-                <p className="text-xs text-gray-500">{stats.deliveryRate}% taux</p>
+                <p className="text-sm text-muted-foreground">Successful</p>
+                <p className="text-2xl font-bold text-green-600">{stats.successfulRedirections}</p>
               </div>
-              <CheckCircle className="h-8 w-8 text-green-600" />
+              <TrendingUp className="h-8 w-8 text-green-500" />
             </div>
           </CardContent>
         </Card>
@@ -90,11 +139,10 @@ export const WhatsAppStats = () => {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Lus</p>
-                <p className="text-2xl font-bold text-purple-600">{stats.read}</p>
-                <p className="text-xs text-gray-500">{stats.readRate}% taux</p>
+                <p className="text-sm text-muted-foreground">Today</p>
+                <p className="text-2xl font-bold">{stats.todayRedirections}</p>
               </div>
-              <Eye className="h-8 w-8 text-purple-600" />
+              <Clock className="h-8 w-8 text-orange-500" />
             </div>
           </CardContent>
         </Card>
@@ -103,87 +151,34 @@ export const WhatsAppStats = () => {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Échecs</p>
-                <p className="text-2xl font-bold text-red-600">{stats.failed}</p>
+                <p className="text-sm text-muted-foreground">Opt-in Rate</p>
+                <p className="text-2xl font-bold">{stats.optInRate.toFixed(1)}%</p>
               </div>
-              <XCircle className="h-8 w-8 text-red-600" />
+              <Users className="h-8 w-8 text-purple-500" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Répartition par type */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Clients</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{clientNotifications.length}</p>
-            <p className="text-sm text-gray-600">notifications envoyées</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Restaurants</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{restaurantNotifications.length}</p>
-            <p className="text-sm text-gray-600">notifications envoyées</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Livreurs</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{delivererNotifications.length}</p>
-            <p className="text-sm text-gray-600">notifications envoyées</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Notifications récentes */}
       <Card>
         <CardHeader>
-          <CardTitle>Notifications récentes</CardTitle>
+          <CardTitle>Top Restaurants by WhatsApp Usage</CardTitle>
         </CardHeader>
         <CardContent>
-          {recentNotifications.length === 0 ? (
-            <p className="text-gray-500 text-center py-4">
-              Aucune notification récente
-            </p>
-          ) : (
-            <div className="space-y-3">
-              {recentNotifications.map((notification) => (
-                <div 
-                  key={notification.id} 
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
-                >
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      {getStatusIcon(notification.status)}
-                      <span className="font-medium">{notification.template_name}</span>
-                      <Badge className={getStatusColor(notification.status)}>
-                        {notification.status}
-                      </Badge>
-                    </div>
-                    <p className="text-sm text-gray-600 truncate">
-                      {notification.message_content}
-                    </p>
-                    <p className="text-xs text-gray-400">
-                      {notification.recipient_number} • {notification.recipient_type}
-                    </p>
-                  </div>
-                  <div className="text-xs text-gray-400">
-                    {new Date(notification.created_at).toLocaleDateString('fr-FR')}
-                  </div>
+          <div className="space-y-3">
+            {stats.topRestaurants.map((restaurant, index) => (
+              <div key={restaurant.name} className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <Badge variant="outline">{index + 1}</Badge>
+                  <span className="font-medium">{restaurant.name}</span>
                 </div>
-              ))}
-            </div>
-          )}
+                <div className="flex items-center space-x-2">
+                  <MessageCircle className="h-4 w-4 text-green-500" />
+                  <span className="text-sm font-medium">{restaurant.redirections}</span>
+                </div>
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
     </div>
