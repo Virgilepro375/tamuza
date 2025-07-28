@@ -24,7 +24,7 @@ import { WhatsAppRedirectionOption } from '@/components/WhatsAppRedirectionOptio
 import { useWhatsAppTemplates } from '@/hooks/useWhatsAppTemplates';
 import { useWhatsAppRedirection } from '@/hooks/useWhatsAppRedirection';
 import { useLanguage } from '@/hooks/useLanguage';
-import { PaymentMethodSelector } from '@/components/PaymentMethodSelector';
+import PaymentMethodSelector from '@/components/PaymentMethodSelector';
 import { Link } from 'react-router-dom';
 
 interface Restaurant {
