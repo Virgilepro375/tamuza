@@ -1,10 +1,8 @@
-
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { LanguageProvider } from '@/hooks/useLanguage';
-import { CartProvider } from '@/hooks/useCart';
 
 // Pages
 import Index from './pages/Index';
@@ -46,21 +44,19 @@ const AppRoutes = () => {
 
   return (
     <Routes>
+      {/* Toujours afficher la page de connexion en premier */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      
       {/* Si l'utilisateur n'est pas connecté, rediriger vers login */}
       {!user && (
-        <>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
-        </>
+        <Route path="*" element={<Navigate to="/login" replace />} />
       )}
       
       {/* Si l'utilisateur est connecté, routes normales */}
       {user && (
         <>
           <Route path="/" element={<Index />} />
-          <Route path="/login" element={<Navigate to="/" replace />} />
-          <Route path="/register" element={<Navigate to="/" replace />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/restaurants" element={<Restaurants />} />
           <Route path="/restaurant/:id" element={<RestaurantDetail />} />
@@ -91,14 +87,12 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <LanguageProvider>
-          <CartProvider>
-            <Router>
-              <div className="min-h-screen bg-gray-50">
-                <AppRoutes />
-                <Toaster />
-              </div>
-            </Router>
-          </CartProvider>
+          <Router>
+            <div className="min-h-screen bg-gray-50">
+              <AppRoutes />
+              <Toaster />
+            </div>
+          </Router>
         </LanguageProvider>
       </AuthProvider>
     </QueryClientProvider>
