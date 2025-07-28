@@ -10,17 +10,20 @@ import { MessageCircle, CheckCircle, XCircle, Clock, Eye } from 'lucide-react';
 
 interface WhatsAppNotification {
   id: string;
-  restaurant_id: string;
-  order_id: string;
-  customer_phone: string;
+  recipient_number: string;
+  recipient_type: string;
+  template_name: string;
   message_content: string;
   status: 'pending' | 'sent' | 'delivered' | 'read' | 'failed';
+  whatsapp_message_id: string | null;
   sent_at: string | null;
   delivered_at: string | null;
   read_at: string | null;
-  failed_at: string | null;
   error_message: string | null;
+  related_order_id: string | null;
+  related_deliverer_id: string | null;
   created_at: string;
+  updated_at: string;
 }
 
 interface WhatsAppStats {
@@ -53,28 +56,28 @@ const WhatsAppStats = () => {
 
   const fetchStats = async () => {
     try {
-      const todayStart = new Date();
-      todayStart.setHours(0, 0, 0, 0);
+      const currentDate = new Date();
+      currentDate.setHours(0, 0, 0, 0);
       
-      const weekStart = new Date();
-      weekStart.setDate(weekStart.getDate() - 7);
+      const weekStartDate = new Date();
+      weekStartDate.setDate(weekStartDate.getDate() - 7);
       
-      const monthStart = new Date();
-      monthStart.setMonth(monthStart.getMonth() - 1);
+      const monthStartDate = new Date();
+      monthStartDate.setMonth(monthStartDate.getMonth() - 1);
 
       let startDate: Date;
       switch (selectedPeriod) {
         case 'today':
-          startDate = todayStart;
+          startDate = currentDate;
           break;
         case 'week':
-          startDate = weekStart;
+          startDate = weekStartDate;
           break;
         case 'month':
-          startDate = monthStart;
+          startDate = monthStartDate;
           break;
         default:
-          startDate = todayStart;
+          startDate = currentDate;
       }
 
       const { data, error } = await supabase
@@ -86,7 +89,8 @@ const WhatsAppStats = () => {
 
       const statsData = data?.reduce((acc, notification) => {
         acc.total++;
-        acc[notification.status as keyof WhatsAppStats] = (acc[notification.status as keyof WhatsAppStats] as number) + 1;
+        const statusKey = notification.status as keyof WhatsAppStats;
+        acc[statusKey] = (acc[statusKey] as number) + 1;
         return acc;
       }, {
         total: 0,
@@ -261,7 +265,7 @@ const WhatsAppStats = () => {
                 <div className="flex items-center space-x-3">
                   {getStatusIcon(notification.status)}
                   <div>
-                    <div className="font-medium">{notification.customer_phone}</div>
+                    <div className="font-medium">{notification.recipient_number}</div>
                     <div className="text-sm text-gray-500">
                       {new Date(notification.created_at).toLocaleString()}
                     </div>

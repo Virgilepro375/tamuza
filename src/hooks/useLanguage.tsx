@@ -7,8 +7,10 @@ interface Translation {
 
 interface LanguageContextType {
   locale: string;
+  language: string; // Add alias for compatibility
   t: (key: string) => string;
   setLocale: (locale: string) => void;
+  setLanguage: (language: string) => void; // Add alias for compatibility
 }
 
 const translations: { [key: string]: Translation } = {
@@ -110,7 +112,38 @@ const translations: { [key: string]: Translation } = {
     "stats.totalOrders": "Total Orders",
     "stats.newClients": "New Clients",
     "stats.activeRestaurants": "Active Restaurants",
-    "stats.revenue": "Revenue"
+    "stats.revenue": "Revenue",
+    "admin.dashboard": "Dashboard",
+    "admin.restaurants": "Restaurants",
+    "admin.categories": "Categories",
+    "admin.ads": "Advertisements",
+    "admin.clients": "Clients",
+    "admin.delivery": "Delivery",
+    "admin.orders": "Orders",
+    "admin.support": "Support",
+    "admin.planning": "Planning",
+    "admin.settings": "Settings",
+    "settings.language": "Language",
+    "settings.general": "General",
+    "settings.siteName": "Site Name",
+    "settings.siteDescription": "Site Description",
+    "settings.adminEmail": "Admin Email",
+    "settings.supportPhone": "Support Phone",
+    "settings.delivery": "Delivery",
+    "settings.deliveryFee": "Delivery Fee",
+    "settings.minOrder": "Minimum Order",
+    "settings.maxDistance": "Max Distance",
+    "settings.notifications": "Notifications",
+    "settings.emailNotifications": "Email Notifications",
+    "settings.smsNotifications": "SMS Notifications",
+    "settings.maintenance": "Maintenance",
+    "settings.maintenanceMode": "Maintenance Mode",
+    "settings.autoAcceptOrders": "Auto Accept Orders",
+    "settings.defaultLanguage": "Default Language",
+    "nav.home": "Home",
+    "button.save": "Save",
+    "message.saved": "Saved successfully",
+    "message.error": "An error occurred"
   },
   es: {
     "home.title": "Bienvenido",
@@ -175,7 +208,38 @@ const translations: { [key: string]: Translation } = {
     "stats.totalOrders": "Total de Pedidos",
     "stats.newClients": "Nuevos Clientes",
     "stats.activeRestaurants": "Restaurantes Activos",
-    "stats.revenue": "Ingresos"
+    "stats.revenue": "Ingresos",
+    "admin.dashboard": "Panel de Control",
+    "admin.restaurants": "Restaurantes",
+    "admin.categories": "Categorías",
+    "admin.ads": "Anuncios",
+    "admin.clients": "Clientes",
+    "admin.delivery": "Entrega",
+    "admin.orders": "Pedidos",
+    "admin.support": "Soporte",
+    "admin.planning": "Planificación",
+    "admin.settings": "Configuración",
+    "settings.language": "Idioma",
+    "settings.general": "General",
+    "settings.siteName": "Nombre del Sitio",
+    "settings.siteDescription": "Descripción del Sitio",
+    "settings.adminEmail": "Email del Administrador",
+    "settings.supportPhone": "Teléfono de Soporte",
+    "settings.delivery": "Entrega",
+    "settings.deliveryFee": "Tarifa de Entrega",
+    "settings.minOrder": "Pedido Mínimo",
+    "settings.maxDistance": "Distancia Máxima",
+    "settings.notifications": "Notificaciones",
+    "settings.emailNotifications": "Notificaciones por Email",
+    "settings.smsNotifications": "Notificaciones SMS",
+    "settings.maintenance": "Mantenimiento",
+    "settings.maintenanceMode": "Modo Mantenimiento",
+    "settings.autoAcceptOrders": "Aceptar Pedidos Automáticamente",
+    "settings.defaultLanguage": "Idioma por Defecto",
+    "nav.home": "Inicio",
+    "button.save": "Guardar",
+    "message.saved": "Guardado exitosamente",
+    "message.error": "Ocurrió un error"
   },
   fr: {
     "home.title": "Bienvenue",
@@ -240,7 +304,38 @@ const translations: { [key: string]: Translation } = {
     "stats.totalOrders": "Total des Commandes",
     "stats.newClients": "Nouveaux Clients",
     "stats.activeRestaurants": "Restaurants Actifs",
-    "stats.revenue": "Revenus"
+    "stats.revenue": "Revenus",
+    "admin.dashboard": "Tableau de Bord",
+    "admin.restaurants": "Restaurants",
+    "admin.categories": "Catégories",
+    "admin.ads": "Publicités",
+    "admin.clients": "Clients",
+    "admin.delivery": "Livraison",
+    "admin.orders": "Commandes",
+    "admin.support": "Support",
+    "admin.planning": "Planification",
+    "admin.settings": "Paramètres",
+    "settings.language": "Langue",
+    "settings.general": "Général",
+    "settings.siteName": "Nom du Site",
+    "settings.siteDescription": "Description du Site",
+    "settings.adminEmail": "Email Administrateur",
+    "settings.supportPhone": "Téléphone Support",
+    "settings.delivery": "Livraison",
+    "settings.deliveryFee": "Frais de Livraison",
+    "settings.minOrder": "Commande Minimum",
+    "settings.maxDistance": "Distance Maximale",
+    "settings.notifications": "Notifications",
+    "settings.emailNotifications": "Notifications Email",
+    "settings.smsNotifications": "Notifications SMS",
+    "settings.maintenance": "Maintenance",
+    "settings.maintenanceMode": "Mode Maintenance",
+    "settings.autoAcceptOrders": "Accepter Commandes Automatiquement",
+    "settings.defaultLanguage": "Langue par Défaut",
+    "nav.home": "Accueil",
+    "button.save": "Enregistrer",
+    "message.saved": "Enregistré avec succès",
+    "message.error": "Une erreur s'est produite"
   }
 };
 
@@ -264,8 +359,10 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const value = {
     locale,
+    language: locale, // Alias for compatibility
     t,
     setLocale,
+    setLanguage: setLocale, // Alias for compatibility
   };
 
   return (

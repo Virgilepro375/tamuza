@@ -2,11 +2,11 @@
 import { useAuth } from './useAuth';
 
 export const useUser = () => {
-  const { user, session, isLoading } = useAuth();
+  const { user, session, loading } = useAuth();
   
   return {
     user,
     session,
-    isLoading
+    loading
   };
 };

@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AdminStats } from '@/components/dashboard/AdminStats';
 import { RecentActivity } from '@/components/dashboard/RecentActivity';
-import { WhatsAppStats } from '@/components/WhatsAppStats';
+import WhatsAppStats from '@/components/WhatsAppStats';
 import { usePlatformSettingsDisplay } from '@/hooks/usePlatformSettingsDisplay';
 
 const AdminDashboard = () => {
