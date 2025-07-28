@@ -1,15 +1,15 @@
-
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BarChart3, Utensils, ShoppingCart, Star, Settings } from 'lucide-react';
+import { BarChart3, Utensils, ShoppingCart, Star, Settings, FileText } from 'lucide-react';
 import { RestaurantOverview } from '@/components/restaurant/RestaurantOverview';
 import { RestaurantMenu } from '@/components/restaurant/RestaurantMenu';
 import { RestaurantOrders } from '@/components/restaurant/RestaurantOrders';
 import { RestaurantReviews } from '@/components/restaurant/RestaurantReviews';
 import { RestaurantProfile } from '@/components/restaurant/RestaurantProfile';
+import { RestaurantReports } from '@/components/restaurant/RestaurantReports';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -186,7 +186,7 @@ const RestaurantDashboard = () => {
       {/* Main Content */}
       <main className="p-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-5 mb-6">
+          <TabsList className="grid w-full grid-cols-6 mb-6">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               {t('restaurant.overview')}
@@ -202,6 +202,10 @@ const RestaurantDashboard = () => {
             <TabsTrigger value="reviews" className="flex items-center gap-2">
               <Star className="h-4 w-4" />
               {t('restaurant.reviews')}
+            </TabsTrigger>
+            <TabsTrigger value="reports" className="flex items-center gap-2">
+              <FileText className="h-4 w-4" />
+              Rapports
             </TabsTrigger>
             <TabsTrigger value="profile" className="flex items-center gap-2">
               <Settings className="h-4 w-4" />
@@ -223,6 +227,10 @@ const RestaurantDashboard = () => {
 
           <TabsContent value="reviews">
             <RestaurantReviews />
+          </TabsContent>
+
+          <TabsContent value="reports">
+            <RestaurantReports />
           </TabsContent>
 
           <TabsContent value="profile">

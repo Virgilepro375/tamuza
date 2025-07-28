@@ -1,3 +1,4 @@
+
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
@@ -65,6 +66,7 @@ const AppRoutes = () => {
           <Route path="/order-tracking/:orderId" element={<OrderTracking />} />
           <Route path="/create-restaurant" element={<CreateRestaurant />} />
           <Route path="/restaurant-dashboard" element={<RestaurantDashboard />} />
+          <Route path="/restaurant-dashboard/:id" element={<RestaurantDashboard />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/restaurants" element={<AdminRestaurants />} />
           <Route path="/admin/orders" element={<AdminOrders />} />
