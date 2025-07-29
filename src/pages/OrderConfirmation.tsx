@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle, Clock, MapPin, Phone, XCircle, MessageCircle, Smartphone } from 'lucide-react';
@@ -27,7 +26,7 @@ const OrderConfirmation = () => {
   const { getDefaultTemplate } = useWhatsAppTemplates(
     order?.restaurant_id || undefined
   );
-  const { platformName } = usePlatformSettingsDisplay();
+  const { siteName } = usePlatformSettingsDisplay();
 
   useEffect(() => {
     if (!user) {
@@ -118,7 +117,7 @@ const OrderConfirmation = () => {
       ).join('\n') || '';
 
       const messageData = {
-        platformName: platformName || 'Food Delivery',
+        platformName: siteName || 'Food Delivery',
         customerName: user?.user_metadata?.first_name || 'Cliente',
         customerPhone: user?.phone || '',
         itemsList,
