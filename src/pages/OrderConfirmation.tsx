@@ -1,16 +1,18 @@
 
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { CheckCircle, Clock, MapPin, Phone, XCircle, MessageCircle } from 'lucide-react';
+import { CheckCircle, Clock, MapPin, Phone, XCircle, MessageCircle, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useOrderCancellation } from '@/hooks/useOrderCancellation';
 import { useAuth } from '@/hooks/useAuth';
+import { useMobileDetection } from '@/hooks/useMobileDetection';
 import { supabase } from '@/integrations/supabase/client';
 import { Order } from '@/hooks/useOrders';
 import { useWhatsAppRedirection } from '@/hooks/useWhatsAppRedirection';
 import { useWhatsAppTemplates } from '@/hooks/useWhatsAppTemplates';
+import { usePlatformSettingsDisplay } from '@/hooks/usePlatformSettingsDisplay';
 import { toast } from 'sonner';
 
 const OrderConfirmation = () => {
@@ -18,12 +20,14 @@ const OrderConfirmation = () => {
   const { orderId } = useParams();
   const { user } = useAuth();
   const { cancelOrder, isLoading: isCancelling } = useOrderCancellation();
+  const { isMobile, isTablet, isTouchDevice, deviceType } = useMobileDetection();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
-  const { processTemplate, recordRedirection, redirectToWhatsApp } = useWhatsAppRedirection();
+  const { processTemplate, recordRedirection, redirectToWhatsApp, deviceInfo } = useWhatsAppRedirection();
   const { getDefaultTemplate } = useWhatsAppTemplates(
     order?.restaurant_id || undefined
   );
+  const { platformName } = usePlatformSettingsDisplay();
 
   useEffect(() => {
     if (!user) {
@@ -44,7 +48,7 @@ const OrderConfirmation = () => {
     
     try {
       setLoading(true);
-      console.log('Récupération de la commande:', orderId);
+      console.log('Fetching order:', orderId);
       
       const { data, error } = await supabase
         .from('orders')
@@ -65,15 +69,15 @@ const OrderConfirmation = () => {
         .single();
 
       if (error) {
-        console.error('Erreur lors de la récupération de la commande:', error);
+        console.error('Error fetching order:', error);
         navigate('/restaurants');
         return;
       }
 
-      console.log('Commande récupérée:', data);
+      console.log('Order fetched:', data);
       setOrder(data as Order);
     } catch (error) {
-      console.error('Erreur:', error);
+      console.error('Error:', error);
       navigate('/restaurants');
     } finally {
       setLoading(false);
@@ -85,9 +89,7 @@ const OrderConfirmation = () => {
     
     const success = await cancelOrder(order.id);
     if (success) {
-      // Recharger la commande pour mettre à jour le statut
       await fetchOrder();
-      // Rediriger vers la page d'accueil après annulation
       setTimeout(() => {
         navigate('/');
       }, 2000);
@@ -96,23 +98,27 @@ const OrderConfirmation = () => {
 
   const handleWhatsAppConfirmation = async () => {
     if (!order || !order.restaurant?.whatsapp_number) {
-      toast.error('Numéro WhatsApp du restaurant non disponible');
+      toast.error('Número WhatsApp del restaurant no disponible');
       return;
     }
 
     try {
+      console.log('=== WhatsApp Confirmation on Mobile ===');
+      console.log('Device info:', deviceInfo);
+      console.log('Order:', order.id);
+
       const template = getDefaultTemplate();
       if (!template) {
-        toast.error('Template WhatsApp non disponible');
+        toast.error('Template WhatsApp no disponible');
         return;
       }
 
       const itemsList = order.order_items?.map(item => 
-        `• ${item.menu_item?.name || 'Article'} x${item.quantity} - ${item.total_price.toFixed(0)} FCFA`
+        `• ${item.menu_item?.name || 'Artículo'} x${item.quantity} - ${item.total_price.toFixed(0)} FCFA`
       ).join('\n') || '';
 
       const messageData = {
-        platformName: 'Food Delivery',
+        platformName: platformName || 'Food Delivery',
         customerName: user?.user_metadata?.first_name || 'Cliente',
         customerPhone: user?.phone || '',
         itemsList,
@@ -120,13 +126,13 @@ const OrderConfirmation = () => {
         paymentMethod: 'Efectivo',
         deliveryInfo: order.delivery_type === 'delivery' ? 
           `Entrega a domicilio: ${order.delivery_address || ''}` : 
-          'Recoger en restaurante',
+          'Recoger en restaurant',
         notes: order.notes || null
       };
 
       const processedMessage = processTemplate(template.template_content, messageData);
 
-      // Enregistrer la redirection
+      // Record redirection
       await recordRedirection({
         orderId: order.id,
         restaurantId: order.restaurant_id,
@@ -136,7 +142,16 @@ const OrderConfirmation = () => {
         userChoice: true
       });
 
-      // Rediriger vers WhatsApp
+      // Show loading toast for better mobile UX
+      if (isMobile || isTouchDevice) {
+        toast.loading('Abriendo WhatsApp...', { id: 'whatsapp-loading' });
+        
+        setTimeout(() => {
+          toast.dismiss('whatsapp-loading');
+        }, 3000);
+      }
+
+      // Redirect to WhatsApp
       const success = await redirectToWhatsApp(
         order.restaurant.whatsapp_number,
         processedMessage,
@@ -147,12 +162,12 @@ const OrderConfirmation = () => {
         toast.success('Redirection vers WhatsApp réussie');
       }
     } catch (error) {
-      console.error('Erreur lors de la confirmation WhatsApp:', error);
-      toast.error('Erreur lors de la redirection vers WhatsApp');
+      console.error('Error during WhatsApp confirmation:', error);
+      toast.error('Error al redirigir a WhatsApp');
     }
   };
 
-  // Vérifier si la commande peut être annulée
+  // Check if order can be cancelled
   const canCancel = order && 
     ['pending', 'confirmed'].includes(order.status) &&
     order.created_at;
@@ -200,11 +215,14 @@ const OrderConfirmation = () => {
   
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-2xl mx-auto px-4 py-8">
+      <div className={`mx-auto px-4 py-8 ${isMobile ? 'max-w-full' : 'max-w-2xl'}`}>
         <div className="text-center mb-8">
           <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4 animate-order-success" />
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          <h1 className={`font-bold text-gray-900 mb-2 flex items-center justify-center ${isMobile ? 'text-2xl' : 'text-3xl'}`}>
             Commande confirmée !
+            {(isMobile || isTouchDevice) && (
+              <Smartphone className="h-5 w-5 ml-2 text-blue-500" />
+            )}
           </h1>
           <p className="text-gray-600">
             Votre commande a été envoyée au restaurant
@@ -214,12 +232,12 @@ const OrderConfirmation = () => {
         <Card className="mb-6">
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
-              <span>Commande {orderNumber}</span>
+              <span className={isMobile ? 'text-lg' : ''}>Commande {orderNumber}</span>
               <Badge className={`${
                 order.status === 'cancelled' ? 'bg-red-100 text-red-800' :
                 order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 
                 'bg-green-100 text-green-800'
-              }`}>
+              } ${isMobile ? 'text-sm px-2 py-1' : ''}`}>
                 {order.status === 'pending' ? 'En attente' : 
                  order.status === 'confirmed' ? 'Confirmée' :
                  order.status === 'preparing' ? 'En préparation' :
@@ -233,7 +251,7 @@ const OrderConfirmation = () => {
             <div className="flex items-center space-x-3">
               <Clock className="h-5 w-5 text-gray-400" />
               <div>
-                <p className="font-medium">Temps de livraison estimé</p>
+                <p className={`font-medium ${isMobile ? 'text-base' : ''}`}>Temps de livraison estimé</p>
                 <p className="text-sm text-gray-600">25-35 minutes</p>
               </div>
             </div>
@@ -242,7 +260,7 @@ const OrderConfirmation = () => {
               <div className="flex items-center space-x-3">
                 <MapPin className="h-5 w-5 text-gray-400" />
                 <div>
-                  <p className="font-medium">Adresse de livraison</p>
+                  <p className={`font-medium ${isMobile ? 'text-base' : ''}`}>Adresse de livraison</p>
                   <p className="text-sm text-gray-600">{order.delivery_address}</p>
                 </div>
               </div>
@@ -252,19 +270,26 @@ const OrderConfirmation = () => {
               <div className="flex items-center space-x-3">
                 <Phone className="h-5 w-5 text-gray-400" />
                 <div>
-                  <p className="font-medium">Contact restaurant</p>
+                  <p className={`font-medium ${isMobile ? 'text-base' : ''}`}>Contact restaurant</p>
                   <p className="text-sm text-gray-600">{order.restaurant.phone}</p>
                 </div>
               </div>
             )}
 
-            {/* Bouton WhatsApp */}
+            {/* WhatsApp button with mobile optimization */}
             {order.restaurant?.whatsapp_number && (
               <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
                 <div className="flex items-center space-x-3 mb-3">
                   <MessageCircle className="h-5 w-5 text-green-600" />
                   <div>
-                    <p className="font-medium text-green-800">Confirmer via WhatsApp</p>
+                    <p className={`font-medium text-green-800 ${isMobile ? 'text-base' : ''}`}>
+                      Confirmer via WhatsApp
+                      {(isMobile || isTouchDevice) && (
+                        <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full ml-2">
+                          Optimizé mobile
+                        </span>
+                      )}
+                    </p>
                     <p className="text-sm text-green-600">
                       Communiquez directement avec le restaurant
                     </p>
@@ -272,7 +297,7 @@ const OrderConfirmation = () => {
                 </div>
                 <Button 
                   onClick={handleWhatsAppConfirmation}
-                  className="w-full bg-green-600 hover:bg-green-700 text-white"
+                  className={`w-full bg-green-600 hover:bg-green-700 text-white ${isMobile ? 'py-4 text-lg' : ''}`}
                 >
                   <MessageCircle className="h-4 w-4 mr-2" />
                   Confirmer sur WhatsApp
@@ -280,18 +305,18 @@ const OrderConfirmation = () => {
               </div>
             )}
 
-            {/* Possibilité d'annulation */}
+            {/* Cancellation option */}
             {canCancel && canCancelBasedOnTime && order.status !== 'cancelled' && (
               <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <p className="text-sm text-yellow-800 mb-3">
+                <p className={`text-yellow-800 mb-3 ${isMobile ? 'text-base' : 'text-sm'}`}>
                   Vous pouvez encore annuler cette commande dans les {Math.ceil(5 - timeDifferenceMinutes)} minutes.
                 </p>
                 <Button
                   variant="outline"
-                  size="sm"
+                  size={isMobile ? 'default' : 'sm'}
                   onClick={handleCancelOrder}
                   disabled={isCancelling}
-                  className="text-red-600 border-red-300 hover:bg-red-50"
+                  className={`text-red-600 border-red-300 hover:bg-red-50 ${isMobile ? 'w-full' : ''}`}
                 >
                   <XCircle className="h-4 w-4 mr-2" />
                   {isCancelling ? 'Annulation...' : 'Annuler la commande'}
@@ -301,29 +326,30 @@ const OrderConfirmation = () => {
           </CardContent>
         </Card>
 
+        {/* Order details with mobile optimization */}
         <Card className="mb-6">
           <CardHeader>
-            <CardTitle>Détails de la commande</CardTitle>
+            <CardTitle className={isMobile ? 'text-lg' : ''}>Détails de la commande</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
               {order.restaurant && (
-                <div className="font-medium text-lg mb-2">
+                <div className={`font-medium mb-2 ${isMobile ? 'text-lg' : 'text-lg'}`}>
                   {order.restaurant.name}
                 </div>
               )}
               
               {order.order_items?.map((item) => (
-                <div key={item.id} className="flex justify-between">
+                <div key={item.id} className={`flex justify-between ${isMobile ? 'text-base' : ''}`}>
                   <span>{item.quantity}x {item.menu_item?.name}</span>
-                  <span>{item.total_price} FCFA</span>
+                  <span className="font-semibold">{item.total_price} FCFA</span>
                 </div>
               ))}
               
               <div className="border-t pt-3">
-                <div className="flex justify-between font-bold text-lg">
+                <div className={`flex justify-between font-bold text-delivery-orange ${isMobile ? 'text-xl' : 'text-lg'}`}>
                   <span>Total</span>
-                  <span className="text-delivery-orange">{order.total_amount} FCFA</span>
+                  <span>{order.total_amount} FCFA</span>
                 </div>
               </div>
             </div>
@@ -331,18 +357,18 @@ const OrderConfirmation = () => {
         </Card>
 
         <div className="text-center space-y-4">
-          <p className="text-gray-600">
+          <p className={`text-gray-600 ${isMobile ? 'text-base' : ''}`}>
             Vous recevrez une notification lorsque votre commande sera prête pour la livraison.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link to="/">
-              <Button variant="outline" className="w-full sm:w-auto">
+          <div className={`flex gap-3 justify-center ${isMobile ? 'flex-col' : 'flex-col sm:flex-row'}`}>
+            <Link to="/" className={isMobile ? 'w-full' : ''}>
+              <Button variant="outline" className={`${isMobile ? 'w-full py-3 text-base' : 'w-full sm:w-auto'}`}>
                 Retour à l'accueil
               </Button>
             </Link>
-            <Link to={`/order-tracking/${order.id}`}>
-              <Button className="w-full sm:w-auto bg-delivery-orange hover:bg-delivery-orange-hover">
+            <Link to={`/order-tracking/${order.id}`} className={isMobile ? 'w-full' : ''}>
+              <Button className={`bg-delivery-orange hover:bg-delivery-orange-hover ${isMobile ? 'w-full py-3 text-base' : 'w-full sm:w-auto'}`}>
                 Suivre ma commande
               </Button>
             </Link>
