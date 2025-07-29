@@ -2,15 +2,51 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useMobileDetection } from '@/hooks/useMobileDetection';
 
 export const useOrderCancellation = () => {
   const [isLoading, setIsLoading] = useState(false);
+  const { isMobile, isTablet, isTouchDevice } = useMobileDetection();
+
+  const canCancelOrder = (order: any) => {
+    if (!order) return { canCancel: false, reason: 'Commande non trouvée' };
+    
+    // Check order status
+    const validStatuses = ['pending', 'confirmed'];
+    if (!validStatuses.includes(order.status)) {
+      return { 
+        canCancel: false, 
+        reason: 'Cette commande ne peut plus être annulée car elle est déjà en préparation.' 
+      };
+    }
+
+    // Check time limit (5 minutes for all devices)
+    const orderTime = new Date(order.created_at);
+    const now = new Date();
+    const timeDifferenceMinutes = (now.getTime() - orderTime.getTime()) / (1000 * 60);
+    
+    if (timeDifferenceMinutes > 5) {
+      return { 
+        canCancel: false, 
+        reason: 'Cette commande ne peut plus être annulée (délai de 5 minutes dépassé).' 
+      };
+    }
+
+    const remainingMinutes = Math.ceil(5 - timeDifferenceMinutes);
+    return { 
+      canCancel: true, 
+      remainingMinutes,
+      reason: `Vous pouvez encore annuler cette commande dans les ${remainingMinutes} minutes.`
+    };
+  };
 
   const cancelOrder = async (orderId: string) => {
     try {
       setIsLoading(true);
       
-      // Vérifier si la commande peut être annulée (statut pending ou confirmed seulement)
+      console.log('Cancelling order:', orderId, 'Device:', { isMobile, isTablet, isTouchDevice });
+      
+      // Fetch order details
       const { data: order, error: fetchError } = await supabase
         .from('orders')
         .select('status, created_at')
@@ -18,6 +54,7 @@ export const useOrderCancellation = () => {
         .single();
 
       if (fetchError) {
+        console.error('Error fetching order:', fetchError);
         throw fetchError;
       }
 
@@ -25,21 +62,14 @@ export const useOrderCancellation = () => {
         throw new Error('Commande non trouvée');
       }
 
-      // Vérifier si la commande peut être annulée
-      const canCancel = ['pending', 'confirmed'].includes(order.status);
-      const orderTime = new Date(order.created_at);
-      const now = new Date();
-      const timeDifferenceMinutes = (now.getTime() - orderTime.getTime()) / (1000 * 60);
-
+      // Check if order can be cancelled
+      const { canCancel, reason } = canCancelOrder(order);
+      
       if (!canCancel) {
-        throw new Error('Cette commande ne peut plus être annulée car elle est déjà en préparation.');
+        throw new Error(reason);
       }
 
-      if (timeDifferenceMinutes > 5) {
-        throw new Error('Cette commande ne peut plus être annulée (délai de 5 minutes dépassé).');
-      }
-
-      // Annuler la commande
+      // Cancel the order
       const { error: updateError } = await supabase
         .from('orders')
         .update({ 
@@ -49,14 +79,36 @@ export const useOrderCancellation = () => {
         .eq('id', orderId);
 
       if (updateError) {
+        console.error('Error updating order:', updateError);
         throw updateError;
       }
 
-      toast.success('Commande annulée avec succès');
+      // Show success message with device-appropriate styling
+      if (isMobile || isTablet || isTouchDevice) {
+        toast.success('Commande annulée avec succès', {
+          duration: 4000,
+          position: 'top-center'
+        });
+      } else {
+        toast.success('Commande annulée avec succès');
+      }
+      
       return true;
     } catch (error) {
       console.error('Erreur lors de l\'annulation:', error);
-      toast.error(error.message || 'Erreur lors de l\'annulation de la commande');
+      
+      const errorMessage = error instanceof Error ? error.message : 'Erreur lors de l\'annulation de la commande';
+      
+      // Show error message with device-appropriate styling
+      if (isMobile || isTablet || isTouchDevice) {
+        toast.error(errorMessage, {
+          duration: 5000,
+          position: 'top-center'
+        });
+      } else {
+        toast.error(errorMessage);
+      }
+      
       return false;
     } finally {
       setIsLoading(false);
@@ -65,6 +117,7 @@ export const useOrderCancellation = () => {
 
   return {
     cancelOrder,
+    canCancelOrder,
     isLoading
   };
 };

@@ -72,81 +72,106 @@ export const useWhatsAppRedirection = () => {
     console.log('Device info:', { isMobile, isTablet, isIOS, isAndroid, isTouchDevice });
     console.log('Opening WhatsApp URL:', whatsappUrl);
 
-    try {
-      if (isMobile || isTouchDevice) {
-        // On mobile devices, use window.location.href for better compatibility
-        if (isIOS) {
-          // iOS specific handling
-          const timeout = setTimeout(() => {
-            // Fallback if WhatsApp is not installed
-            window.open('https://apps.apple.com/app/whatsapp-messenger/id310633997', '_blank');
-          }, 2500);
+    return new Promise((resolve) => {
+      try {
+        // For mobile devices and tablets, use specific strategies
+        if (isMobile || isTablet || isTouchDevice) {
+          console.log('Opening WhatsApp on mobile/tablet device');
           
-          window.location.href = whatsappUrl;
-          
-          // Clear timeout if page doesn't change (WhatsApp opened successfully)
-          const handleVisibilityChange = () => {
-            if (document.visibilityState === 'hidden') {
-              clearTimeout(timeout);
-            }
-          };
-          
-          document.addEventListener('visibilitychange', handleVisibilityChange);
-          setTimeout(() => {
-            document.removeEventListener('visibilitychange', handleVisibilityChange);
-          }, 3000);
-        } else if (isAndroid) {
-          // Android specific handling
-          const intent = whatsappUrl.replace('https://wa.me/', 'whatsapp://send?phone=');
-          
-          const timeout = setTimeout(() => {
-            // Fallback to web version or Play Store
+          if (isIOS) {
+            // iOS specific handling with better fallbacks
+            const timeout = setTimeout(() => {
+              console.log('iOS timeout reached, opening App Store');
+              window.open('https://apps.apple.com/app/whatsapp-messenger/id310633997', '_blank');
+              resolve(false);
+            }, 3000);
+            
+            // Try to open WhatsApp directly
             window.location.href = whatsappUrl;
-          }, 1500);
+            
+            // Listen for visibility change to detect successful opening
+            const handleVisibilityChange = () => {
+              if (document.visibilityState === 'hidden') {
+                clearTimeout(timeout);
+                document.removeEventListener('visibilitychange', handleVisibilityChange);
+                resolve(true);
+              }
+            };
+            
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+            
+            // Cleanup after timeout
+            setTimeout(() => {
+              document.removeEventListener('visibilitychange', handleVisibilityChange);
+            }, 4000);
+            
+          } else if (isAndroid) {
+            // Android specific handling with intent URL
+            const intentUrl = whatsappUrl.replace('https://wa.me/', 'intent://send?phone=')
+              .replace('?text=', '&text=') + '#Intent;scheme=whatsapp;package=com.whatsapp;end';
+            
+            console.log('Trying Android intent:', intentUrl);
+            
+            const timeout = setTimeout(() => {
+              console.log('Android timeout, trying web version');
+              window.location.href = whatsappUrl;
+              resolve(true);
+            }, 2000);
+            
+            try {
+              window.location.href = intentUrl;
+              
+              // Check if we successfully opened WhatsApp
+              const handleVisibilityChange = () => {
+                if (document.visibilityState === 'hidden') {
+                  clearTimeout(timeout);
+                  document.removeEventListener('visibilitychange', handleVisibilityChange);
+                  resolve(true);
+                }
+              };
+              
+              document.addEventListener('visibilitychange', handleVisibilityChange);
+              
+              setTimeout(() => {
+                document.removeEventListener('visibilitychange', handleVisibilityChange);
+              }, 3000);
+              
+            } catch (e) {
+              console.log('Intent failed, using web version');
+              clearTimeout(timeout);
+              window.location.href = whatsappUrl;
+              resolve(true);
+            }
+            
+          } else {
+            // Other mobile browsers - use direct navigation
+            console.log('Using direct navigation for mobile browser');
+            window.location.href = whatsappUrl;
+            resolve(true);
+          }
+        } else {
+          // Desktop: use window.open with fallbacks
+          console.log('Opening WhatsApp on desktop');
+          const newWindow = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
           
-          try {
-            window.location.href = intent;
-          } catch (e) {
-            clearTimeout(timeout);
+          if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
+            console.log('Popup blocked, using direct navigation');
             window.location.href = whatsappUrl;
           }
-          
-          // Clear timeout if app opened successfully
-          const handleVisibilityChange = () => {
-            if (document.visibilityState === 'hidden') {
-              clearTimeout(timeout);
-            }
-          };
-          
-          document.addEventListener('visibilitychange', handleVisibilityChange);
-          setTimeout(() => {
-            document.removeEventListener('visibilitychange', handleVisibilityChange);
-          }, 2000);
-        } else {
-          // Other mobile browsers
-          window.location.href = whatsappUrl;
+          resolve(true);
         }
-      } else {
-        // Desktop: use window.open
-        const newWindow = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-        if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
-          // Popup blocked, try direct navigation
+      } catch (error) {
+        console.error('Error opening WhatsApp:', error);
+        // Final fallback - always try direct navigation
+        try {
           window.location.href = whatsappUrl;
+          resolve(true);
+        } catch (fallbackError) {
+          console.error('All methods failed:', fallbackError);
+          resolve(false);
         }
       }
-      
-      return true;
-    } catch (error) {
-      console.error('Error opening WhatsApp:', error);
-      // Final fallback
-      try {
-        window.open(whatsappUrl, '_blank');
-        return true;
-      } catch (fallbackError) {
-        console.error('Fallback failed:', fallbackError);
-        return false;
-      }
-    }
+    });
   };
 
   const redirectToWhatsApp = async (
@@ -157,7 +182,14 @@ export const useWhatsAppRedirection = () => {
     setLoading(true);
     
     try {
-      console.log('Redirecting to WhatsApp:', { restaurantWhatsApp, userChoice, deviceType: isMobile ? 'mobile' : isTablet ? 'tablet' : 'desktop' });
+      console.log('Redirecting to WhatsApp:', { 
+        restaurantWhatsApp, 
+        userChoice, 
+        deviceType: isMobile ? 'mobile' : isTablet ? 'tablet' : 'desktop',
+        isIOS,
+        isAndroid,
+        isTouchDevice
+      });
       
       if (!userChoice) {
         console.log('User chose not to redirect to WhatsApp');
@@ -179,17 +211,29 @@ export const useWhatsAppRedirection = () => {
       // Create WhatsApp URL
       const whatsappUrl = `https://wa.me/${formattedNumber}?text=${encodedMessage}`;
       
+      // Show loading toast for better UX on mobile/tablet
+      if (isMobile || isTablet || isTouchDevice) {
+        toast.loading('Ouverture de WhatsApp...', { id: 'whatsapp-loading' });
+      }
+      
       // Open WhatsApp with device-specific method
-      const success = openWhatsAppOnDevice(whatsappUrl);
+      const success = await openWhatsAppOnDevice(whatsappUrl);
+      
+      // Dismiss loading toast
+      if (isMobile || isTablet || isTouchDevice) {
+        toast.dismiss('whatsapp-loading');
+      }
       
       if (success) {
-        toast.success('Redirecting to WhatsApp...');
+        toast.success('Redirection vers WhatsApp réussie');
+      } else {
+        toast.error('Impossible d\'ouvrir WhatsApp');
       }
       
       return success;
     } catch (error) {
       console.error('Error redirecting to WhatsApp:', error);
-      toast.error('Error al redirigir a WhatsApp: ' + (error as Error).message);
+      toast.error('Erreur lors de la redirection vers WhatsApp: ' + (error as Error).message);
       return false;
     } finally {
       setLoading(false);
