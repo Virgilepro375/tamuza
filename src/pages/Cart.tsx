@@ -78,52 +78,12 @@ const Cart = () => {
   };
 
   const handleQuantityChange = (itemId: string, quantity: number) => {
-    if (quantity < 1) {
-      removeFromCart(itemId);
-      return;
-    }
     updateQuantity(itemId, quantity);
   };
 
   const handleClearCart = () => {
     clearCart();
     navigate('/');
-  };
-
-  // Validation améliorée pour mobile
-  const validateForm = (): string | null => {
-    if (!session || !user) {
-      return t('cart.loginRequired');
-    }
-
-    if (cartItems.length === 0) {
-      return t('cart.empty');
-    }
-
-    if (!phoneNumber.trim()) {
-      return t('cart.phoneRequired');
-    }
-
-    // Validation du numéro de téléphone pour Guinée équatoriale
-    const cleanPhone = phoneNumber.replace(/\D/g, '');
-    if (cleanPhone.length < 6) {
-      return 'Por favor, ingrese un número de teléfono válido';
-    }
-
-    if (deliveryType === 'delivery' && !deliveryAddress.trim()) {
-      return t('cart.addressRequired');
-    }
-
-    if (!restaurant) {
-      return 'Error: No se encontró información del restaurante';
-    }
-
-    const totalAmount = getCartTotal() + (restaurant?.delivery_fee || 0);
-    if (totalAmount <= 0) {
-      return 'El monto total debe ser mayor a 0';
-    }
-
-    return null;
   };
 
   const handleOrderSubmit = async (e: React.FormEvent) => {
@@ -134,15 +94,34 @@ const Cart = () => {
     console.log('Articles du panier:', cartItems);
     console.log('Numéro de téléphone:', phoneNumber);
     
-    // Validation améliorée
-    const validationError = validateForm();
-    if (validationError) {
-      console.error('Validation error:', validationError);
-      toast.error(validationError);
-      
-      if (validationError === t('cart.loginRequired')) {
-        navigate('/login');
-      }
+    if (!session || !user) {
+      console.error('Aucune session trouvée');
+      toast.error(t('cart.loginRequired'));
+      navigate('/login');
+      return;
+    }
+
+    if (cartItems.length === 0) {
+      console.error('Le panier est vide');
+      toast.error(t('cart.empty'));
+      return;
+    }
+
+    if (!deliveryAddress && deliveryType === 'delivery') {
+      console.error('Adresse de livraison requise');
+      toast.error(t('cart.addressRequired'));
+      return;
+    }
+
+    if (!phoneNumber.trim()) {
+      console.error('Numéro de téléphone requis');
+      toast.error(t('cart.phoneRequired'));
+      return;
+    }
+    
+    if (!restaurant) {
+      console.error('Aucun restaurant trouvé');
+      toast.error('Error: No se encontró información del restaurante');
       return;
     }
     
@@ -151,35 +130,29 @@ const Cart = () => {
     try {
       // Calculer les montants
       const subtotal = getCartTotal();
-      const deliveryFee = deliveryType === 'delivery' ? (restaurant?.delivery_fee || 0) : 0;
+      const deliveryFee = restaurant?.delivery_fee || 0;
       const totalAmount = subtotal + deliveryFee;
       
       console.log('Montants de la commande:', { subtotal, deliveryFee, totalAmount });
       
-      // Créer la commande avec timeout pour mobile
-      const orderPromise = supabase
+      if (totalAmount <= 0) {
+        throw new Error('Le montant total doit être supérieur à 0');
+      }
+      
+      // Créer la commande
+      const { data: orderData, error: orderError } = await supabase
         .from('orders')
         .insert({
-          user_id: user!.id,
+          user_id: user.id,
           restaurant_id: cartItems[0].restaurantId,
           total_amount: totalAmount,
-          delivery_address: deliveryType === 'delivery' ? deliveryAddress : null,
+          delivery_address: deliveryAddress,
           delivery_type: deliveryType,
           notes: notes || null,
           status: 'pending'
         })
         .select()
         .single();
-
-      // Timeout pour éviter les blocages sur mobile
-      const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('Timeout: La operación tardó demasiado')), 30000);
-      });
-
-      const { data: orderData, error: orderError } = await Promise.race([
-        orderPromise,
-        timeoutPromise
-      ]) as any;
 
       if (orderError) {
         console.error('Erreur lors de la création de la commande:', orderError);
@@ -188,9 +161,9 @@ const Cart = () => {
 
       console.log('Commande créée avec succès:', orderData);
       
-      // Insérer les éléments de commande avec gestion d'erreur améliorée
-      const orderItemsPromises = cartItems.map(item => 
-        supabase
+      // Insérer les éléments de commande
+      for (const item of cartItems) {
+        const { error: orderItemError } = await supabase
           .from('order_items')
           .insert({
             order_id: orderData.id,
@@ -198,10 +171,13 @@ const Cart = () => {
             quantity: item.quantity,
             unit_price: item.price,
             total_price: item.price * item.quantity
-          })
-      );
+          });
 
-      await Promise.all(orderItemsPromises);
+        if (orderItemError) {
+          console.error('Erreur lors de l\'insertion de l\'élément de commande:', orderItemError);
+          throw new Error(`Erreur lors de l'ajout de l'article: ${orderItemError.message}`);
+        }
+      }
       
       console.log('Tous les éléments de commande insérés avec succès');
       
@@ -211,10 +187,8 @@ const Cart = () => {
       // Message de succès
       toast.success('Pedido creado exitosamente');
       
-      // Rediriger vers la confirmation avec un petit délai pour les mobiles
-      setTimeout(() => {
-        navigate(`/order-confirmation/${orderData.id}`);
-      }, 500);
+      // Rediriger vers la confirmation
+      navigate(`/order-confirmation/${orderData.id}`);
       
     } catch (error: any) {
       console.error('=== Erreur lors de la soumission de commande ===');
@@ -228,16 +202,10 @@ const Cart = () => {
   };
 
   if (userLoading) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center min-h-[50vh]">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-delivery-orange"></div>
-        </div>
-      </div>
-    );
+    return <div className="container mx-auto px-4 py-8">Cargando...</div>;
   }
 
-  if (!restaurant && cartItems.length === 0) {
+  if (!restaurant) {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center mb-6">
@@ -249,31 +217,24 @@ const Cart = () => {
           </Link>
           <h1 className="text-2xl font-bold">{t('cart.title')}</h1>
         </div>
-        <div className="text-center py-12">
-          <p className="text-lg mb-4">{t('cart.empty')}</p>
-          <Link to="/restaurants">
-            <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
-              Ver Restaurantes
-            </Button>
-          </Link>
-        </div>
+        <p>{t('cart.empty')}</p>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-4 md:py-8">
-      <div className="flex items-center mb-6 md:mb-8">
+    <div className="container mx-auto px-4 py-8">
+      <div className="flex items-center mb-8">
         <Link to="/restaurants">
           <Button variant="outline" className="mr-4">
             <ArrowLeft className="h-4 w-4 mr-2" />
             {t('cart.back')}
           </Button>
         </Link>
-        <h1 className="text-xl md:text-2xl font-bold">{t('cart.title')}</h1>
+        <h1 className="text-2xl font-bold">{t('cart.title')}</h1>
       </div>
       
-      <div className="grid lg:grid-cols-3 gap-4 md:gap-8">
+      <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
           {cartItems.length === 0 ? (
             <p>{t('cart.empty')}</p>
@@ -281,112 +242,69 @@ const Cart = () => {
             <div className="space-y-4">
               {cartItems.map(item => (
                 <Card key={item.id}>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg">{item.name}</CardTitle>
+                  <CardHeader>
+                    <CardTitle>{item.name}</CardTitle>
                     <CardDescription>{item.restaurant}</CardDescription>
                   </CardHeader>
-                  <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <CardContent className="grid grid-cols-2 gap-4">
                     <div>
-                      <img 
-                        src={item.image} 
-                        alt={item.name} 
-                        className="w-full h-32 object-cover rounded-md" 
-                      />
+                      <img src={item.image} alt={item.name} className="w-full h-32 object-cover rounded-md" />
                     </div>
-                    <div className="space-y-3">
-                      <p className="text-sm md:text-base">
-                        {t('cart.price')}: {item.price.toFixed(0)} {t('unit.fcfa')}
-                      </p>
-                      <div className="flex items-center space-x-2">
-                        <Label htmlFor={`quantity-${item.id}`} className="text-sm">
-                          {t('cart.quantity')}:
-                        </Label>
+                    <div>
+                      <p>{t('cart.price')}: {item.price.toFixed(0)} {t('unit.fcfa')}</p>
+                      <div className="flex items-center space-x-2 mt-2">
+                        <Label htmlFor={`quantity-${item.id}`}>{t('cart.quantity')}:</Label>
                         <Input
                           type="number"
                           id={`quantity-${item.id}`}
                           value={item.quantity}
-                          onChange={(e) => handleQuantityChange(item.id, parseInt(e.target.value) || 1)}
+                          onChange={(e) => handleQuantityChange(item.id, parseInt(e.target.value))}
                           className="w-20"
                           min="1"
                         />
                       </div>
                     </div>
                   </CardContent>
-                  <CardFooter className="justify-between pt-3">
-                    <Button 
-                      variant="destructive" 
-                      size="sm" 
-                      onClick={() => handleRemoveFromCart(item.id)}
-                    >
+                  <CardFooter className="justify-between">
+                    <Button variant="destructive" onClick={() => handleRemoveFromCart(item.id)}>
                       {t('cart.remove')}
                     </Button>
-                    <div className="text-sm md:text-base font-medium">
-                      {t('cart.total')}: {(item.price * item.quantity).toFixed(0)} {t('unit.fcfa')}
-                    </div>
+                    <div>{t('cart.total')}: {(item.price * item.quantity).toFixed(0)} {t('unit.fcfa')}</div>
                   </CardFooter>
                 </Card>
               ))}
-              <Button 
-                onClick={handleClearCart} 
-                variant="secondary" 
-                className="w-full md:w-auto"
-              >
-                {t('cart.clear')}
-              </Button>
+              <Button onClick={handleClearCart} variant="secondary">{t('cart.clear')}</Button>
             </div>
           )}
         </div>
         
-        <div className="space-y-4 md:space-y-6">
+        <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">{t('cart.orderSummary')}</CardTitle>
+              <CardTitle>{t('cart.orderSummary')}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
-              <div className="flex justify-between">
-                <span>{t('cart.subtotal')}:</span>
-                <span>{getCartTotal().toFixed(0)} {t('unit.fcfa')}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>{t('cart.deliveryFee')}:</span>
-                <span>
-                  {deliveryType === 'delivery' 
-                    ? (restaurant?.delivery_fee || 0).toFixed(0) + ' ' + t('unit.fcfa')
-                    : '0 ' + t('unit.fcfa')
-                  }
-                </span>
-              </div>
-              <div className="flex justify-between font-bold text-lg border-t pt-2">
-                <span>{t('cart.total')}:</span>
-                <span>
-                  {(getCartTotal() + (deliveryType === 'delivery' ? (restaurant?.delivery_fee || 0) : 0)).toFixed(0)} {t('unit.fcfa')}
-                </span>
-              </div>
+            <CardContent>
+              <p>{t('cart.subtotal')}: {getCartTotal().toFixed(0)} {t('unit.fcfa')}</p>
+              <p>{t('cart.deliveryFee')}: {(restaurant?.delivery_fee || 0).toFixed(0)} {t('unit.fcfa')}</p>
+              <p className="font-bold">{t('cart.total')}: {(getCartTotal() + (restaurant?.delivery_fee || 0)).toFixed(0)} {t('unit.fcfa')}</p>
             </CardContent>
           </Card>
           
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">{t('cart.deliveryDetails')}</CardTitle>
+              <CardTitle>{t('cart.deliveryDetails')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-2">
                 <Label htmlFor="deliveryType">{t('cart.deliveryType')}</Label>
-                <RadioGroup 
-                  value={deliveryType} 
-                  onValueChange={(value) => setDeliveryType(value as 'delivery' | 'pickup')}
-                >
+                <RadioGroup defaultValue={deliveryType} onValueChange={(value) => setDeliveryType(value as 'delivery' | 'pickup')}>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="delivery" id="r1" />
-                    <Label htmlFor="r1" className="cursor-pointer">
-                      {t('cart.delivery')}
-                    </Label>
+                    <Label htmlFor="r1">{t('cart.delivery')}</Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="pickup" id="r2" />
-                    <Label htmlFor="r2" className="cursor-pointer">
-                      {t('cart.pickup')}
-                    </Label>
+                    <Label htmlFor="r2">{t('cart.pickup')}</Label>
                   </div>
                 </RadioGroup>
               </div>
@@ -400,7 +318,6 @@ const Cart = () => {
                     value={deliveryAddress}
                     onChange={(e) => setDeliveryAddress(e.target.value)}
                     placeholder={t('cart.addressPlaceholder')}
-                    className="text-base" // Améliorer la lisibilité sur mobile
                   />
                 </div>
               )}
@@ -415,9 +332,8 @@ const Cart = () => {
                   id="phone"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="Ej: 222123456 o +240222123456"
+                  placeholder="Ingrese su número de teléfono"
                   required
-                  className="text-base"
                 />
               </div>
 
@@ -436,16 +352,11 @@ const Cart = () => {
                   placeholder={t('cart.notesPlaceholder')}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="text-base min-h-[80px]"
                 />
               </div>
             </CardContent>
             <CardFooter>
-              <Button 
-                onClick={handleOrderSubmit} 
-                disabled={loading || cartItems.length === 0} 
-                className="w-full bg-delivery-orange hover:bg-delivery-orange-hover text-base py-3"
-              >
+              <Button onClick={handleOrderSubmit} disabled={loading} className="w-full">
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t('cart.submitOrder')}
               </Button>

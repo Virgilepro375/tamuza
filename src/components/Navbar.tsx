@@ -6,13 +6,11 @@ import { ShoppingCart, User, LogOut, Settings } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
-import { usePlatformSettingsDisplay } from '@/hooks/usePlatformSettingsDisplay';
 
 export function Navbar() {
   const { cartItems } = useCart();
   const { user, profile, signOut } = useAuth();
   const { t } = useLanguage();
-  const { siteName, isLoading } = usePlatformSettingsDisplay();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -28,7 +26,7 @@ export function Navbar() {
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
             <Link to="/" className="text-2xl font-bold text-delivery-orange">
-              {isLoading ? 'Food Delivery' : siteName}
+              Food Delivery
             </Link>
           </div>
 
