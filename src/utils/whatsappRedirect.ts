@@ -31,7 +31,7 @@ export const generateWhatsAppMessage = (orderData: WhatsAppOrderData): string =>
     `${item.quantity}x ${item.name} (${item.price * item.quantity} FCFA)`
   ).join('\n');
 
-  // Construir el mensaje
+  // Construir el mensaje usando el nombre de plataforma dinámico
   let message = `¡Hola! He realizado un pedido en ${platformName}.\n\n`;
   message += `👤 Cliente: ${customerName}\n`;
   message += `🛒 Pedido:\n${itemsList}\n\n`;
@@ -59,6 +59,13 @@ export const generateWhatsAppMessage = (orderData: WhatsAppOrderData): string =>
   return message;
 };
 
+// Détection mobile améliorée
+const isMobileDevice = () => {
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+         ('ontouchstart' in window) ||
+         (navigator.maxTouchPoints > 0);
+};
+
 export const redirectToWhatsApp = (whatsappNumber: string, message: string): void => {
   // Limpiar el número de teléfono (eliminar espacios, guiones, etc.)
   const cleanNumber = whatsappNumber.replace(/[\s\-\(\)]/g, '');
@@ -69,6 +76,15 @@ export const redirectToWhatsApp = (whatsappNumber: string, message: string): voi
   // Construir la URL de WhatsApp
   const whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodedMessage}`;
   
-  // Redirigir a WhatsApp
-  window.open(whatsappUrl, '_blank');
+  console.log('WhatsApp URL:', whatsappUrl);
+  console.log('Is mobile device:', isMobileDevice());
+  
+  // Optimisation pour mobile
+  if (isMobileDevice()) {
+    // Sur mobile, utiliser location.href pour une meilleure compatibilité
+    window.location.href = whatsappUrl;
+  } else {
+    // Sur desktop, utiliser window.open
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+  }
 };

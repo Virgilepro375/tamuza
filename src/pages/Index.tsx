@@ -1,301 +1,272 @@
 
-import React, { useEffect, useState } from 'react';
-import { Navbar } from '@/components/Navbar';
-import Footer from '@/components/Footer';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { MapPin, Clock, Star, ChefHat, Truck, Shield } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { MapPin, Clock, Star, Phone, Utensils, ShoppingCart, Truck, Users } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { useCategories } from '@/hooks/useCategories';
-import { useAdvertisements } from '@/hooks/useAdvertisements';
 import { useLanguage } from '@/hooks/useLanguage';
+import { usePlatformSettingsDisplay } from '@/hooks/usePlatformSettingsDisplay';
+import { useCart } from '@/hooks/useCart';
+
+interface Restaurant {
+  id: string;
+  name: string;
+  description: string;
+  image_url: string;
+  address: string;
+  phone: string;
+  rating: number;
+  delivery_time: string;
+  delivery_fee: number;
+  is_open: boolean;
+  category?: string;
+}
 
 const Index = () => {
-  const [restaurants, setRestaurants] = useState<any[]>([]);
-  const [isLoadingRestaurants, setIsLoadingRestaurants] = useState(true);
-  const { categories, isLoading: isLoadingCategories } = useCategories();
-  const { advertisements, isLoading: isLoadingAds } = useAdvertisements();
+  const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({
+    totalRestaurants: 0,
+    totalOrders: 0,
+    avgDeliveryTime: '30 min'
+  });
   const { t } = useLanguage();
-  const navigate = useNavigate();
-
-  // Filtrer les publicités actives
-  const activeAds = advertisements.filter(ad => ad.status === 'active');
-
-  const fetchRestaurants = async (retryCount = 0) => {
-    try {
-      console.log('Fetching restaurants, retry count:', retryCount);
-      
-      const { data, error } = await supabase
-        .from('restaurants')
-        .select(`
-          *,
-          categories (
-            name
-          )
-        `)
-        .eq('is_open', true)
-        .limit(6);
-
-      if (error) {
-        console.error('Error fetching restaurants:', error);
-        
-        // Si c'est une erreur de JWT expiré et qu'on n'a pas encore fait de retry
-        if (error.code === 'PGRST301' && retryCount === 0) {
-          console.log('JWT expired, attempting to refresh session for restaurants...');
-          const { data: { session }, error: refreshError } = await supabase.auth.getSession();
-          
-          if (!refreshError && session) {
-            console.log('Session refreshed, retrying restaurants fetch...');
-            return fetchRestaurants(retryCount + 1);
-          }
-        }
-        
-        throw error;
-      }
-      
-      console.log('Restaurants fetched successfully:', data?.length || 0, 'restaurants');
-      setRestaurants(data || []);
-    } catch (error) {
-      console.error('Erreur lors du chargement des restaurants:', error);
-    } finally {
-      setIsLoadingRestaurants(false);
-    }
-  };
+  const { siteName, siteDescription, isLoading: settingsLoading } = usePlatformSettingsDisplay();
+  const { cartItems } = useCart();
 
   useEffect(() => {
     fetchRestaurants();
+    fetchStats();
   }, []);
 
-  const handleOrderNow = () => {
-    navigate('/restaurants');
+  const fetchRestaurants = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('restaurants')
+        .select('*')
+        .eq('is_approved', true)
+        .limit(6);
+
+      if (error) throw error;
+
+      setRestaurants(data || []);
+    } catch (error) {
+      console.error('Error fetching restaurants:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
+  const fetchStats = async () => {
+    try {
+      const { count: restaurantCount } = await supabase
+        .from('restaurants')
+        .select('*', { count: 'exact', head: true })
+        .eq('is_approved', true);
+
+      const { count: orderCount } = await supabase
+        .from('orders')
+        .select('*', { count: 'exact', head: true });
+
+      setStats({
+        totalRestaurants: restaurantCount || 0,
+        totalOrders: orderCount || 0,
+        avgDeliveryTime: '30 min'
+      });
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+    }
+  };
+
+  const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  if (loading || settingsLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-delivery-orange"></div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      
-      {/* Hero Section avec publicités */}
-      <section className="bg-gradient-to-r from-delivery-green to-delivery-orange text-white py-20">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h1 className="text-5xl font-bold mb-6">
-              {t('home.title')}
-            </h1>
-            <p className="text-xl mb-8 opacity-90">
-              {t('home.subtitle')}
-            </p>
-            <Button size="lg" className="bg-white text-delivery-orange hover:bg-gray-100" onClick={handleOrderNow}>
-              <MapPin className="mr-2 h-5 w-5" />
-              {t('home.orderNow')}
-            </Button>
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-red-50">
+      {/* Hero Section */}
+      <section className="relative py-20 px-4 text-center">
+        <div className="max-w-4xl mx-auto">
+          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+            {t('home.welcome')} {siteName}
+          </h1>
+          <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+            {siteDescription}
+          </p>
+          
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
+            <Link to="/restaurants">
+              <Button size="lg" className="bg-delivery-orange hover:bg-delivery-orange-hover text-white px-8 py-3 text-lg">
+                <Utensils className="mr-2 h-5 w-5" />
+                {t('home.browseRestaurants')}
+              </Button>
+            </Link>
+            
+            {itemCount > 0 && (
+              <Link to="/cart">
+                <Button size="lg" variant="outline" className="px-8 py-3 text-lg relative">
+                  <ShoppingCart className="mr-2 h-5 w-5" />
+                  {t('home.viewCart')}
+                  <span className="absolute -top-2 -right-2 bg-delivery-orange text-white text-xs rounded-full h-6 w-6 flex items-center justify-center">
+                    {itemCount}
+                  </span>
+                </Button>
+              </Link>
+            )}
           </div>
 
-          {/* Affichage des publicités actives */}
-          {!isLoadingAds && activeAds.length > 0 && (
-            <div className="mt-12">
-              <h2 className="text-2xl font-bold mb-6 text-center">{t('home.promotions')}</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {activeAds.slice(0, 3).map((ad) => (
-                  <Card key={ad.id} className="bg-white/10 backdrop-blur-sm border-white/20">
-                    <CardContent className="p-6">
-                      {ad.image_url && (
-                        <img
-                          src={ad.image_url}
-                          alt={ad.title}
-                          className="w-full h-32 object-cover rounded-lg mb-4"
-                        />
-                      )}
-                      <h3 className="text-lg font-semibold mb-2">{ad.title}</h3>
-                      <p className="text-sm opacity-90 mb-2">{ad.restaurant_name}</p>
-                      {ad.description && (
-                        <p className="text-sm opacity-80">{ad.description}</p>
-                      )}
-                    </CardContent>
-                  </Card>
-                ))}
+          {/* Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
+            <div className="bg-white rounded-lg p-6 shadow-md">
+              <div className="flex items-center justify-center mb-2">
+                <Utensils className="h-8 w-8 text-delivery-orange" />
               </div>
+              <div className="text-3xl font-bold text-gray-900">{stats.totalRestaurants}+</div>
+              <div className="text-gray-600">{t('home.restaurants')}</div>
             </div>
-          )}
-        </div>
-      </section>
-
-      {/* Categories Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12">{t('home.browseCategories')}</h2>
-          
-          {isLoadingCategories ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
-              {[...Array(6)].map((_, i) => (
-                <Card key={i} className="text-center p-6 hover:shadow-lg transition-shadow animate-pulse">
-                  <div className="w-16 h-16 bg-gray-200 rounded-full mx-auto mb-4"></div>
-                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                </Card>
-              ))}
+            
+            <div className="bg-white rounded-lg p-6 shadow-md">
+              <div className="flex items-center justify-center mb-2">
+                <Truck className="h-8 w-8 text-delivery-orange" />
+              </div>
+              <div className="text-3xl font-bold text-gray-900">{stats.totalOrders}+</div>
+              <div className="text-gray-600">{t('home.orders')}</div>
             </div>
-          ) : categories.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
-              {categories.slice(0, 6).map((category) => (
-                <Link key={category.id} to={`/restaurants?category=${category.id}`} className="group">
-                  <Card className="text-center p-6 hover:shadow-lg transition-all group-hover:scale-105">
-                    <CardContent className="p-0">
-                      <div className="w-16 h-16 mx-auto mb-4 rounded-full overflow-hidden bg-gray-100">
-                        {category.image_url ? (
-                          <img
-                            src={category.image_url}
-                            alt={category.name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <ChefHat className="h-8 w-8 text-gray-400" />
-                          </div>
-                        )}
-                      </div>
-                      <h3 className="font-semibold text-gray-800">{category.name}</h3>
-                      {category.description && (
-                        <p className="text-sm text-gray-600 mt-1">{category.description}</p>
-                      )}
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
+            
+            <div className="bg-white rounded-lg p-6 shadow-md">
+              <div className="flex items-center justify-center mb-2">
+                <Clock className="h-8 w-8 text-delivery-orange" />
+              </div>
+              <div className="text-3xl font-bold text-gray-900">{stats.avgDeliveryTime}</div>
+              <div className="text-gray-600">{t('home.avgDelivery')}</div>
             </div>
-          ) : (
-            <div className="text-center py-8">
-              <ChefHat className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-600">{t('home.noCategory')}</p>
-            </div>
-          )}
+          </div>
         </div>
       </section>
 
       {/* Featured Restaurants */}
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12">{t('home.popularRestaurants')}</h2>
-          
-          {isLoadingRestaurants ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[...Array(6)].map((_, i) => (
-                <Card key={i} className="overflow-hidden hover:shadow-lg transition-shadow animate-pulse">
-                  <div className="h-48 bg-gray-200"></div>
-                  <CardContent className="p-6">
-                    <div className="h-6 bg-gray-200 rounded mb-2"></div>
-                    <div className="h-4 bg-gray-200 rounded mb-4"></div>
-                    <div className="flex justify-between items-center">
-                      <div className="h-4 bg-gray-200 rounded w-16"></div>
-                      <div className="h-4 bg-gray-200 rounded w-20"></div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : restaurants.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {restaurants.map((restaurant) => (
-                <Link key={restaurant.id} to={`/restaurant/${restaurant.id}`} className="group">
-                  <Card className="overflow-hidden hover:shadow-lg transition-all group-hover:scale-105">
-                    <div className="h-48 bg-gradient-to-r from-delivery-orange to-orange-400 relative">
-                      {restaurant.image_url ? (
-                        <img
-                          src={restaurant.image_url}
-                          alt={restaurant.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <ChefHat className="h-16 w-16 text-white" />
-                        </div>
-                      )}
-                      <Badge className="absolute top-4 left-4 bg-white text-delivery-orange">
-                        {restaurant.categories?.name || 'Restaurant'}
-                      </Badge>
-                    </div>
-                    <CardContent className="p-6">
-                      <h3 className="text-xl font-semibold mb-2">{restaurant.name}</h3>
-                      <p className="text-gray-600 mb-4 line-clamp-2">{restaurant.description}</p>
-                      <div className="flex justify-between items-center text-sm text-gray-600">
-                        <div className="flex items-center">
-                          <Clock className="h-4 w-4 mr-1" />
-                          {restaurant.delivery_time || 30} {t('time.minutes')}
-                        </div>
-                        <div className="flex items-center">
-                          <Star className="h-4 w-4 mr-1 fill-yellow-400 text-yellow-400" />
-                          4.5
-                        </div>
-                        <div className="text-delivery-orange font-semibold">
-                          {restaurant.delivery_fee || 0} {t('unit.fcfa')}
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <ChefHat className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-600 mb-4">{t('home.noRestaurant')}</p>
-              <Link to="/restaurants">
-                <Button variant="outline">
-                  {t('home.discoverOthers')}
-                </Button>
-              </Link>
-            </div>
-          )}
+      <section className="py-16 px-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+              {t('home.featuredRestaurants')}
+            </h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              {t('home.featuredDesc')}
+            </p>
+          </div>
 
-          {restaurants.length > 0 && (
-            <div className="text-center mt-12">
-              <Link to="/restaurants">
-                <Button size="lg" variant="outline">
-                  {t('home.seeAllRestaurants')}
-                </Button>
-              </Link>
-            </div>
-          )}
-        </div>
-      </section>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            {restaurants.map((restaurant) => (
+              <Card key={restaurant.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                <div className="relative">
+                  <img 
+                    src={restaurant.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'} 
+                    alt={restaurant.name}
+                    className="w-full h-48 object-cover"
+                  />
+                  {restaurant.is_open ? (
+                    <Badge className="absolute top-2 right-2 bg-green-500 text-white">
+                      {t('restaurant.open')}
+                    </Badge>
+                  ) : (
+                    <Badge className="absolute top-2 right-2 bg-red-500 text-white">
+                      {t('restaurant.closed')}
+                    </Badge>
+                  )}
+                </div>
+                
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span>{restaurant.name}</span>
+                    <div className="flex items-center">
+                      <Star className="h-4 w-4 text-yellow-400 mr-1" />
+                      <span className="text-sm text-gray-600">{restaurant.rating}</span>
+                    </div>
+                  </CardTitle>
+                  <CardDescription>{restaurant.description}</CardDescription>
+                </CardHeader>
+                
+                <CardContent>
+                  <div className="space-y-2 text-sm text-gray-600">
+                    <div className="flex items-center">
+                      <MapPin className="h-4 w-4 mr-2" />
+                      <span>{restaurant.address}</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Clock className="h-4 w-4 mr-2" />
+                      <span>{restaurant.delivery_time}</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Phone className="h-4 w-4 mr-2" />
+                      <span>{restaurant.phone}</span>
+                    </div>
+                  </div>
+                </CardContent>
+                
+                <CardFooter>
+                  <Link to={`/restaurant/${restaurant.id}`} className="w-full">
+                    <Button className="w-full bg-delivery-orange hover:bg-delivery-orange-hover">
+                      {t('restaurant.viewMenu')}
+                    </Button>
+                  </Link>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
 
-      {/* Features Section */}
-      <section className="py-16 bg-gray-100">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12">{t('home.whyChooseUs')}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-delivery-orange rounded-full flex items-center justify-center mx-auto mb-4">
-                <Truck className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="text-xl font-semibold mb-4">{t('home.fastDelivery')}</h3>
-              <p className="text-gray-600">
-                {t('home.fastDeliveryDesc')}
-              </p>
-            </div>
-            <div className="text-center">
-              <div className="w-16 h-16 bg-delivery-orange rounded-full flex items-center justify-center mx-auto mb-4">
-                <ChefHat className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="text-xl font-semibold mb-4">{t('home.qualityGuaranteed')}</h3>
-              <p className="text-gray-600">
-                {t('home.qualityGuaranteedDesc')}
-              </p>
-            </div>
-            <div className="text-center">
-              <div className="w-16 h-16 bg-delivery-orange rounded-full flex items-center justify-center mx-auto mb-4">
-                <Shield className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="text-xl font-semibold mb-4">{t('home.securePayment')}</h3>
-              <p className="text-gray-600">
-                {t('home.securePaymentDesc')}
-              </p>
-            </div>
+          <div className="text-center">
+            <Link to="/restaurants">
+              <Button size="lg" variant="outline" className="px-8 py-3 text-lg">
+                {t('home.viewAllRestaurants')}
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
 
-      <Footer />
+      {/* How it works */}
+      <section className="py-16 px-4 bg-white">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-12">
+            {t('home.howItWorks')}
+          </h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="flex flex-col items-center">
+              <div className="bg-delivery-orange rounded-full p-4 mb-4">
+                <Utensils className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">{t('home.step1Title')}</h3>
+              <p className="text-gray-600">{t('home.step1Desc')}</p>
+            </div>
+            
+            <div className="flex flex-col items-center">
+              <div className="bg-delivery-orange rounded-full p-4 mb-4">
+                <ShoppingCart className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">{t('home.step2Title')}</h3>
+              <p className="text-gray-600">{t('home.step2Desc')}</p>
+            </div>
+            
+            <div className="flex flex-col items-center">
+              <div className="bg-delivery-orange rounded-full p-4 mb-4">
+                <Truck className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">{t('home.step3Title')}</h3>
+              <p className="text-gray-600">{t('home.step3Desc')}</p>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

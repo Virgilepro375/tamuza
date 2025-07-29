@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { formatWhatsAppNumber } from '@/utils/whatsappUtils';
+import { usePlatformSettingsDisplay } from '@/hooks/usePlatformSettingsDisplay';
 
 interface WhatsAppRedirectionData {
   orderId: string;
@@ -13,14 +14,22 @@ interface WhatsAppRedirectionData {
   userChoice: boolean;
 }
 
+// Détection mobile pour optimiser l'ouverture WhatsApp
+const isMobileDevice = () => {
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+         ('ontouchstart' in window) ||
+         (navigator.maxTouchPoints > 0);
+};
+
 export const useWhatsAppRedirection = () => {
   const [loading, setLoading] = useState(false);
+  const { siteName } = usePlatformSettingsDisplay();
 
   const processTemplate = (template: string, data: any) => {
     let processed = template;
     
-    // Replace template variables
-    processed = processed.replace(/{{platformName}}/g, data.platformName || 'Food Delivery');
+    // Replace template variables - utiliser le nom de plateforme dynamique
+    processed = processed.replace(/{{platformName}}/g, data.platformName || siteName || 'Food Delivery');
     processed = processed.replace(/{{customerName}}/g, data.customerName || 'Cliente');
     processed = processed.replace(/{{customerPhone}}/g, data.customerPhone || '');
     processed = processed.replace(/{{itemsList}}/g, data.itemsList || '');
@@ -75,7 +84,7 @@ export const useWhatsAppRedirection = () => {
     setLoading(true);
     
     try {
-      console.log('Redirecting to WhatsApp:', { restaurantWhatsApp, userChoice });
+      console.log('Redirecting to WhatsApp:', { restaurantWhatsApp, userChoice, isMobile: isMobileDevice() });
       
       if (!userChoice) {
         console.log('User chose not to redirect to WhatsApp');
@@ -93,8 +102,31 @@ export const useWhatsAppRedirection = () => {
       const whatsappUrl = `https://wa.me/${formattedNumber}?text=${encodedMessage}`;
       console.log('WhatsApp URL:', whatsappUrl);
       
-      // Open WhatsApp
-      window.open(whatsappUrl, '_blank');
+      // Optimisation pour mobile : utiliser location.href au lieu de window.open
+      if (isMobileDevice()) {
+        console.log('Opening WhatsApp on mobile device...');
+        // Sur mobile, utiliser window.location.href pour une meilleure compatibilité
+        window.location.href = whatsappUrl;
+        
+        // Fallback après un petit délai pour revenir à l'app si WhatsApp n'est pas installé
+        setTimeout(() => {
+          // Si l'utilisateur est encore sur la page après 3 secondes, 
+          // c'est que WhatsApp ne s'est pas ouvert correctement
+          if (document.hasFocus()) {
+            toast.error('WhatsApp no se pudo abrir. ¿Tienes WhatsApp instalado?');
+          }
+        }, 3000);
+      } else {
+        // Sur desktop, utiliser window.open
+        console.log('Opening WhatsApp on desktop...');
+        const newWindow = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        
+        // Vérifier si la fenêtre s'est ouverte correctement
+        if (!newWindow || newWindow.closed) {
+          toast.error('El popup fue bloqueado. Por favor, permite ventanas emergentes e intenta de nuevo.');
+          return false;
+        }
+      }
       
       return true;
     } catch (error) {
