@@ -43,6 +43,20 @@ export const DeviceOptimizedForm: React.FC<DeviceOptimizedFormProps> = ({
     return 'min-h-[40px]';
   };
 
+  // Helper function to check if an element accepts className prop
+  const canHaveClassName = (child: React.ReactElement): boolean => {
+    const elementType = child.type;
+    if (typeof elementType === 'string') {
+      // HTML elements can have className
+      return true;
+    }
+    // Check if it's an input or textarea element
+    return child.props?.type === 'input' || 
+           child.props?.type === 'textarea' || 
+           elementType === 'input' || 
+           elementType === 'textarea';
+  };
+
   return (
     <div className={`${getFormClasses()} ${className}`}>
       <Card className={getCardClasses()}>
@@ -64,17 +78,15 @@ export const DeviceOptimizedForm: React.FC<DeviceOptimizedFormProps> = ({
           >
             {React.Children.map(children, (child) => {
               if (React.isValidElement(child)) {
-                // Add mobile-optimized classes to input elements
-                if (child.type === 'input' || child.props?.type === 'input') {
-                  return React.cloneElement(child, {
-                    className: `${child.props.className || ''} ${getInputClasses()}`,
-                  });
-                }
-                // Add mobile-optimized classes to textarea elements
-                if (child.type === 'textarea' || child.props?.type === 'textarea') {
-                  return React.cloneElement(child, {
-                    className: `${child.props.className || ''} ${getInputClasses()}`,
-                  });
+                // Only clone if the element can accept className
+                if (canHaveClassName(child)) {
+                  // Add mobile-optimized classes to input/textarea elements
+                  if (child.type === 'input' || child.props?.type === 'input' ||
+                      child.type === 'textarea' || child.props?.type === 'textarea') {
+                    return React.cloneElement(child as React.ReactElement<any>, {
+                      className: `${child.props.className || ''} ${getInputClasses()}`,
+                    });
+                  }
                 }
               }
               return child;
