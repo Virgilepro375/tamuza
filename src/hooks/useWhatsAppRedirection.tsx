@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -74,83 +75,21 @@ export const useWhatsAppRedirection = () => {
 
     return new Promise((resolve) => {
       try {
-        // For mobile devices and tablets, use specific strategies
+        // Simplified approach for mobile devices
         if (isMobile || isTablet || isTouchDevice) {
           console.log('Opening WhatsApp on mobile/tablet device');
           
-          if (isIOS) {
-            // iOS specific handling with better fallbacks
-            const timeout = setTimeout(() => {
-              console.log('iOS timeout reached, opening App Store');
-              window.open('https://apps.apple.com/app/whatsapp-messenger/id310633997', '_blank');
-              resolve(false);
-            }, 3000);
-            
-            // Try to open WhatsApp directly
-            window.location.href = whatsappUrl;
-            
-            // Listen for visibility change to detect successful opening
-            const handleVisibilityChange = () => {
-              if (document.visibilityState === 'hidden') {
-                clearTimeout(timeout);
-                document.removeEventListener('visibilitychange', handleVisibilityChange);
-                resolve(true);
-              }
-            };
-            
-            document.addEventListener('visibilitychange', handleVisibilityChange);
-            
-            // Cleanup after timeout
-            setTimeout(() => {
-              document.removeEventListener('visibilitychange', handleVisibilityChange);
-            }, 4000);
-            
-          } else if (isAndroid) {
-            // Android specific handling with intent URL
-            const intentUrl = whatsappUrl.replace('https://wa.me/', 'intent://send?phone=')
-              .replace('?text=', '&text=') + '#Intent;scheme=whatsapp;package=com.whatsapp;end';
-            
-            console.log('Trying Android intent:', intentUrl);
-            
-            const timeout = setTimeout(() => {
-              console.log('Android timeout, trying web version');
-              window.location.href = whatsappUrl;
-              resolve(true);
-            }, 2000);
-            
-            try {
-              window.location.href = intentUrl;
-              
-              // Check if we successfully opened WhatsApp
-              const handleVisibilityChange = () => {
-                if (document.visibilityState === 'hidden') {
-                  clearTimeout(timeout);
-                  document.removeEventListener('visibilitychange', handleVisibilityChange);
-                  resolve(true);
-                }
-              };
-              
-              document.addEventListener('visibilitychange', handleVisibilityChange);
-              
-              setTimeout(() => {
-                document.removeEventListener('visibilitychange', handleVisibilityChange);
-              }, 3000);
-              
-            } catch (e) {
-              console.log('Intent failed, using web version');
-              clearTimeout(timeout);
-              window.location.href = whatsappUrl;
-              resolve(true);
-            }
-            
-          } else {
-            // Other mobile browsers - use direct navigation
-            console.log('Using direct navigation for mobile browser');
-            window.location.href = whatsappUrl;
+          // Use direct window.location.href for immediate redirection
+          // This is the most reliable method across all mobile browsers
+          window.location.href = whatsappUrl;
+          
+          // Always resolve as success since we can't reliably detect if WhatsApp opened
+          setTimeout(() => {
             resolve(true);
-          }
+          }, 1000);
+          
         } else {
-          // Desktop: use window.open with fallbacks
+          // Desktop: use window.open
           console.log('Opening WhatsApp on desktop');
           const newWindow = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
           
@@ -211,23 +150,20 @@ export const useWhatsAppRedirection = () => {
       // Create WhatsApp URL
       const whatsappUrl = `https://wa.me/${formattedNumber}?text=${encodedMessage}`;
       
-      // Show loading toast for better UX on mobile/tablet
+      // Show success toast immediately on mobile for better UX
       if (isMobile || isTablet || isTouchDevice) {
-        toast.loading('Ouverture de WhatsApp...', { id: 'whatsapp-loading' });
+        toast.success('Redirection vers WhatsApp...');
       }
       
       // Open WhatsApp with device-specific method
       const success = await openWhatsAppOnDevice(whatsappUrl);
       
-      // Dismiss loading toast
-      if (isMobile || isTablet || isTouchDevice) {
-        toast.dismiss('whatsapp-loading');
-      }
-      
-      if (success) {
-        toast.success('Redirection vers WhatsApp réussie');
-      } else {
-        toast.error('Impossible d\'ouvrir WhatsApp');
+      if (!isMobile && !isTablet && !isTouchDevice) {
+        if (success) {
+          toast.success('Redirection vers WhatsApp réussie');
+        } else {
+          toast.error('Impossible d\'ouvrir WhatsApp');
+        }
       }
       
       return success;
