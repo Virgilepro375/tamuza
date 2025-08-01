@@ -50,11 +50,18 @@ export const DeviceOptimizedForm: React.FC<DeviceOptimizedFormProps> = ({
       // HTML elements can have className
       return true;
     }
-    // Check if it's an input or textarea element
+    // Check if it's an input or textarea element by checking props
     return child.props?.type === 'input' || 
-           child.props?.type === 'textarea' || 
-           elementType === 'input' || 
-           elementType === 'textarea';
+           child.props?.type === 'textarea';
+  };
+
+  // Helper function to check if element should get input classes
+  const isInputElement = (child: React.ReactElement): boolean => {
+    const elementType = child.type;
+    if (typeof elementType === 'string') {
+      return elementType === 'input' || elementType === 'textarea';
+    }
+    return child.props?.type === 'input' || child.props?.type === 'textarea';
   };
 
   return (
@@ -78,15 +85,11 @@ export const DeviceOptimizedForm: React.FC<DeviceOptimizedFormProps> = ({
           >
             {React.Children.map(children, (child) => {
               if (React.isValidElement(child)) {
-                // Only clone if the element can accept className
-                if (canHaveClassName(child)) {
-                  // Add mobile-optimized classes to input/textarea elements
-                  if (child.type === 'input' || child.props?.type === 'input' ||
-                      child.type === 'textarea' || child.props?.type === 'textarea') {
-                    return React.cloneElement(child as React.ReactElement<any>, {
-                      className: `${child.props.className || ''} ${getInputClasses()}`,
-                    });
-                  }
+                // Only clone if the element can accept className and is an input element
+                if (canHaveClassName(child) && isInputElement(child)) {
+                  return React.cloneElement(child as React.ReactElement<any>, {
+                    className: `${child.props.className || ''} ${getInputClasses()}`,
+                  });
                 }
               }
               return child;
