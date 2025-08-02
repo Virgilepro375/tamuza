@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { MenuItem } from '@/types';
 import { toast } from 'sonner';
@@ -10,7 +9,6 @@ interface CartItem {
   quantity: number;
   restaurant: string;
   restaurantId: string;
-  restaurantName: string;
   image: string;
 }
 
@@ -60,7 +58,6 @@ export const useCart = () => {
           quantity: 1,
           restaurant: restaurantName,
           restaurantId: restaurantId,
-          restaurantName: restaurantName,
           image: item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'
         };
         return [...prevItems, newCartItem];
@@ -110,16 +107,6 @@ export const useCart = () => {
     return cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
   };
 
-  const getTotalPrice = () => {
-    const subtotal = getSubtotalPrice();
-    const deliveryFee = 1000; // Fixed delivery fee
-    return subtotal + deliveryFee;
-  };
-
-  const getSubtotalPrice = () => {
-    return cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
-  };
-
   const getCartItemsCount = () => {
     return cartItems.reduce((total, item) => total + item.quantity, 0);
   };
@@ -137,8 +124,6 @@ export const useCart = () => {
     removeItem,
     clearCart,
     getCartTotal,
-    getTotalPrice,
-    getSubtotalPrice,
     getCartItemsCount,
     getItemQuantity
   };

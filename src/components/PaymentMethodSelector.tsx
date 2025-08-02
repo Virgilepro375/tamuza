@@ -7,8 +7,8 @@ import { Label } from '@/components/ui/label';
 import { useLanguage } from '@/hooks/useLanguage';
 
 interface PaymentMethodSelectorProps {
-  selectedMethod: string;
-  onMethodChange: (method: string) => void;
+  selectedMethod: 'cash' | 'mobile_money' | 'card';
+  onMethodChange: (method: 'cash' | 'mobile_money' | 'card') => void;
 }
 
 const PaymentMethodSelector = ({ selectedMethod, onMethodChange }: PaymentMethodSelectorProps) => {
@@ -16,19 +16,19 @@ const PaymentMethodSelector = ({ selectedMethod, onMethodChange }: PaymentMethod
 
   const paymentMethods = [
     {
-      id: 'cash',
+      id: 'cash' as const,
       name: t('payment.cash'),
       description: t('payment.cashDesc'),
       icon: <Banknote className="h-5 w-5" />
     },
     {
-      id: 'mobile_money',
+      id: 'mobile_money' as const,
       name: t('payment.mobileMoney'),
       description: t('payment.mobileMoneyDesc'),
       icon: <Smartphone className="h-5 w-5" />
     },
     {
-      id: 'card',
+      id: 'card' as const,
       name: t('payment.card'),
       description: t('payment.cardDesc'),
       icon: <CreditCard className="h-5 w-5" />
