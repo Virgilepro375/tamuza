@@ -17,15 +17,23 @@ export function AdminStats({ className }: AdminStatsProps) {
   const { data: stats, isLoading } = useQuery({
     queryKey: ['admin-stats'],
     queryFn: async () => {
-      // Récupérer toutes les commandes
+      console.log('Fetching admin stats...');
+
+      // Récupérer toutes les commandes avec plus de détails
       const { data: orders, error: ordersError } = await supabase
         .from('orders')
-        .select('*');
+        .select(`
+          *,
+          restaurant:restaurants(name),
+          profiles:user_id(first_name, last_name)
+        `);
 
       if (ordersError) {
         console.error('Error fetching orders:', ordersError);
         throw ordersError;
       }
+
+      console.log('Raw orders data:', orders);
 
       // Récupérer tous les utilisateurs clients
       const { data: clients, error: clientsError } = await supabase
@@ -38,33 +46,44 @@ export function AdminStats({ className }: AdminStatsProps) {
         throw clientsError;
       }
 
-      // Récupérer tous les restaurants actifs
+      console.log('Clients data:', clients);
+
+      // Récupérer tous les restaurants (ouverts et fermés)
       const { data: restaurants, error: restaurantsError } = await supabase
         .from('restaurants')
-        .select('*')
-        .eq('is_open', true);
+        .select('*');
 
       if (restaurantsError) {
         console.error('Error fetching restaurants:', restaurantsError);
         throw restaurantsError;
       }
 
-      // Calculer le chiffre d'affaires (commandes livrées uniquement)
-      const deliveredOrders = orders?.filter(order => order.status === 'delivered') || [];
-      const totalRevenue = deliveredOrders.reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
+      console.log('Restaurants data:', restaurants);
 
-      console.log('Admin Stats:', {
-        totalOrders: orders?.length || 0,
-        newClients: clients?.length || 0,
-        activeRestaurants: restaurants?.length || 0,
+      // Calculer les statistiques
+      const totalOrders = orders?.length || 0;
+      const activeRestaurants = restaurants?.filter(r => r.is_open).length || 0;
+      const totalClients = clients?.length || 0;
+      
+      // Calculer le chiffre d'affaires total (toutes les commandes sauf annulées)
+      const validOrders = orders?.filter(order => order.status !== 'cancelled') || [];
+      const totalRevenue = validOrders.reduce((sum, order) => {
+        const amount = Number(order.total_amount) || 0;
+        return sum + amount;
+      }, 0);
+
+      console.log('Calculated stats:', {
+        totalOrders,
+        totalClients,
+        activeRestaurants,
         totalRevenue,
-        deliveredOrdersCount: deliveredOrders.length
+        validOrdersCount: validOrders.length
       });
 
       return {
-        totalOrders: orders?.length || 0,
-        newClients: clients?.length || 0,
-        activeRestaurants: restaurants?.length || 0,
+        totalOrders,
+        newClients: totalClients,
+        activeRestaurants,
         totalRevenue
       };
     },
@@ -74,7 +93,7 @@ export function AdminStats({ className }: AdminStatsProps) {
   // Écouter les changements en temps réel
   useEffect(() => {
     const ordersChannel = supabase
-      .channel('orders-changes')
+      .channel('admin-orders-changes')
       .on(
         'postgres_changes',
         {
@@ -90,7 +109,7 @@ export function AdminStats({ className }: AdminStatsProps) {
       .subscribe();
 
     const profilesChannel = supabase
-      .channel('profiles-changes')
+      .channel('admin-profiles-changes')
       .on(
         'postgres_changes',
         {
@@ -106,7 +125,7 @@ export function AdminStats({ className }: AdminStatsProps) {
       .subscribe();
 
     const restaurantsChannel = supabase
-      .channel('restaurants-changes')
+      .channel('admin-restaurants-changes')
       .on(
         'postgres_changes',
         {
@@ -155,7 +174,7 @@ export function AdminStats({ className }: AdminStatsProps) {
     },
     {
       title: t('stats.revenue'),
-      value: isLoading ? '...' : `${stats?.totalRevenue?.toLocaleString() || '0'} FCFA`,
+      value: isLoading ? '...' : `${Math.round(stats?.totalRevenue || 0).toLocaleString()} FCFA`,
       subtitle: 'Total de ventas',
       icon: TrendingUp,
       color: 'text-purple-600',

@@ -14,11 +14,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { RestaurantForm } from '@/components/RestaurantForm';
 import { SimpleRestaurantForm } from '@/components/SimpleRestaurantForm';
+import { RestaurantStatsModal } from '@/components/RestaurantStatsModal';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useCategories } from '@/hooks/useCategories';
 import { useNavigate } from 'react-router-dom';
-import { Category } from '@/types';
 
 interface Restaurant {
   id: string;
@@ -44,6 +44,8 @@ const AdminRestaurants = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingRestaurant, setEditingRestaurant] = useState<Restaurant | null>(null);
+  const [showStatsModal, setShowStatsModal] = useState(false);
+  const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   const { categories } = useCategories();
   const navigate = useNavigate();
 
@@ -80,7 +82,8 @@ const AdminRestaurants = () => {
   };
 
   const handleView = (restaurant: Restaurant) => {
-    navigate(`/restaurant/${restaurant.id}`);
+    setSelectedRestaurant(restaurant);
+    setShowStatsModal(true);
   };
 
   const handleEdit = (restaurant: Restaurant) => {
@@ -284,7 +287,7 @@ const AdminRestaurants = () => {
                               <DropdownMenuContent align="end">
                                 <DropdownMenuItem onClick={() => handleView(restaurant)}>
                                   <Eye className="h-4 w-4 mr-2" />
-                                  Voir
+                                  Voir statistiques
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleEdit(restaurant)}>
                                   <Edit className="h-4 w-4 mr-2" />
@@ -333,6 +336,18 @@ const AdminRestaurants = () => {
           onSubmit={handleFormSuccess}
           restaurant={editingRestaurant}
           isEditing={true}
+        />
+      )}
+
+      {selectedRestaurant && (
+        <RestaurantStatsModal
+          open={showStatsModal}
+          onClose={() => {
+            setShowStatsModal(false);
+            setSelectedRestaurant(null);
+          }}
+          restaurantId={selectedRestaurant.id}
+          restaurantName={selectedRestaurant.name}
         />
       )}
     </div>
