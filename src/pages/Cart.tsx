@@ -17,7 +17,7 @@ import { toast } from 'sonner';
 
 const Cart = () => {
   const navigate = useNavigate();
-  const { cartItems, removeFromCart, updateQuantity, clearCart, getTotalPrice, getSubtotalPrice } = useCart();
+  const { cartItems, removeFromCart, updateQuantity, clearCart, getCartTotal } = useCart();
   const { user } = useAuth();
   const { t } = useLanguage();
   const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>('delivery');
@@ -30,8 +30,18 @@ const Cart = () => {
   
   // Obtenir les détails du restaurant du premier article du panier
   const restaurantId = cartItems.length > 0 ? cartItems[0].restaurantId : null;
-  const restaurantName = cartItems.length > 0 ? cartItems[0].restaurantName : '';
+  const restaurantName = cartItems.length > 0 ? cartItems[0].restaurant : '';
   const deliveryFee = deliveryType === 'delivery' ? 1000 : 0;
+
+  // Calculer le sous-total
+  const getSubtotalPrice = () => {
+    return cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
+  };
+
+  // Calculer le total avec les frais de livraison
+  const getTotalPrice = () => {
+    return getSubtotalPrice() + deliveryFee;
+  };
 
   const handleSubmitOrder = async (skipWhatsApp: boolean = false) => {
     if (!user) {
@@ -167,7 +177,7 @@ const Cart = () => {
                          className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                       <div className="flex-1">
                         <h3 className="font-semibold">{item.name}</h3>
-                        <p className="text-gray-600">{item.restaurantName}</p>
+                        <p className="text-gray-600">{item.restaurant}</p>
                         <p className="text-delivery-orange font-bold">
                           {item.price} FCFA
                         </p>
