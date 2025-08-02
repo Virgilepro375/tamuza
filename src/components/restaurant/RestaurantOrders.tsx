@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,6 +9,7 @@ import { Clock, Phone, CheckCircle, XCircle, MapPin, User } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { OrderSearch } from './OrderSearch';
 
 interface RestaurantOrder {
   id: string;
@@ -47,12 +49,12 @@ const getStatusColor = (status: string) => {
 
 const getStatusText = (status: string) => {
   switch (status) {
-    case 'pending': return 'En attente';
-    case 'confirmed': return 'Confirmée';
-    case 'preparing': return 'En préparation';
-    case 'ready': return 'Prête';
-    case 'delivered': return 'Livrée';
-    case 'cancelled': return 'Annulée';
+    case 'pending': return 'Pendiente';
+    case 'confirmed': return 'Confirmado';
+    case 'preparing': return 'Preparando';
+    case 'ready': return 'Listo';
+    case 'delivered': return 'Entregado';
+    case 'cancelled': return 'Cancelado';
     default: return status;
   }
 };
@@ -62,6 +64,7 @@ export function RestaurantOrders() {
   const [selectedOrder, setSelectedOrder] = useState<RestaurantOrder | null>(null);
   const [orders, setOrders] = useState<RestaurantOrder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const fetchOrders = async () => {
     if (!id) return;
@@ -95,7 +98,7 @@ export function RestaurantOrders() {
       setOrders((data || []) as RestaurantOrder[]);
     } catch (error) {
       console.error('Erreur:', error);
-      toast.error('Erreur lors du chargement des commandes');
+      toast.error('Error al cargar los pedidos');
     } finally {
       setLoading(false);
     }
@@ -118,13 +121,45 @@ export function RestaurantOrders() {
         throw error;
       }
 
-      toast.success('Statut de la commande mis à jour');
-      setSelectedOrder(null); // Fermer la modal
-      // Ne pas recharger manuellement, laisser le temps réel faire le travail
+      toast.success('Estado del pedido actualizado');
+      setSelectedOrder(null);
+      fetchOrders();
     } catch (error) {
       console.error('Erreur:', error);
-      toast.error('Erreur lors de la mise à jour du statut');
+      toast.error('Error al actualizar el estado');
     }
+  };
+
+  // Fonction de filtrage des commandes
+  const filterOrders = (ordersList: RestaurantOrder[]) => {
+    if (!searchTerm.trim()) return ordersList;
+
+    const searchLower = searchTerm.toLowerCase().trim();
+    return ordersList.filter(order => {
+      // Recherche par numéro de commande
+      const orderNumber = order.id.slice(-6).toUpperCase();
+      if (orderNumber.includes(searchLower.toUpperCase())) return true;
+
+      // Recherche par nom du client
+      const customerName = `${order.profiles?.first_name || ''} ${order.profiles?.last_name || ''}`.trim().toLowerCase();
+      if (customerName.includes(searchLower)) return true;
+
+      // Recherche par adresse de livraison
+      const address = (order.delivery_address || '').toLowerCase();
+      if (address.includes(searchLower)) return true;
+
+      // Recherche par téléphone
+      const phone = (order.profiles?.phone || '').toLowerCase();
+      if (phone.includes(searchLower)) return true;
+
+      // Recherche par articles commandés
+      const hasItemMatch = order.order_items?.some(item => 
+        (item.menu_item?.name || '').toLowerCase().includes(searchLower)
+      );
+      if (hasItemMatch) return true;
+
+      return false;
+    });
   };
 
   useEffect(() => {
@@ -162,48 +197,58 @@ export function RestaurantOrders() {
       <div className="flex items-center justify-center py-8">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-delivery-orange mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement des commandes...</p>
+          <p className="mt-4 text-gray-600">Cargando pedidos...</p>
         </div>
       </div>
     );
   }
 
-  const pendingOrders = orders.filter(order => order.status === 'pending');
-  const preparingOrders = orders.filter(order => order.status === 'preparing' || order.status === 'confirmed');
-  const readyOrders = orders.filter(order => order.status === 'ready');
+  // Appliquer le filtrage à toutes les listes
+  const filteredOrders = filterOrders(orders);
+  const pendingOrders = filterOrders(orders.filter(order => order.status === 'pending'));
+  const preparingOrders = filterOrders(orders.filter(order => order.status === 'preparing' || order.status === 'confirmed'));
+  const readyOrders = filterOrders(orders.filter(order => order.status === 'ready'));
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold">Gestion des Commandes</h2>
-          <p className="text-gray-600">Gérez vos commandes en temps réel</p>
+          <h2 className="text-2xl font-bold">Gestión de Pedidos</h2>
+          <p className="text-gray-600">Gestiona tus pedidos en tiempo real</p>
         </div>
         <div className="flex gap-2">
           <Badge variant="outline" className="text-orange-600">
-            {pendingOrders.length} en attente
+            {pendingOrders.length} pendientes
           </Badge>
           <Badge variant="outline" className="text-blue-600">
-            {preparingOrders.length} en préparation
+            {preparingOrders.length} en preparación
           </Badge>
           <Badge variant="outline" className="text-green-600">
-            {readyOrders.length} prêtes
+            {readyOrders.length} listos
           </Badge>
         </div>
       </div>
 
+      {/* Search Bar */}
+      <OrderSearch 
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+      />
+
       <Tabs defaultValue="pending" className="w-full">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="pending">En attente ({pendingOrders.length})</TabsTrigger>
-          <TabsTrigger value="preparing">En préparation ({preparingOrders.length})</TabsTrigger>
-          <TabsTrigger value="ready">Prêtes ({readyOrders.length})</TabsTrigger>
-          <TabsTrigger value="all">Toutes ({orders.length})</TabsTrigger>
+          <TabsTrigger value="pending">Pendientes ({pendingOrders.length})</TabsTrigger>
+          <TabsTrigger value="preparing">Preparando ({preparingOrders.length})</TabsTrigger>
+          <TabsTrigger value="ready">Listos ({readyOrders.length})</TabsTrigger>
+          <TabsTrigger value="all">Todos ({filteredOrders.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="pending" className="space-y-4">
           {pendingOrders.length === 0 ? (
-            <p className="text-gray-500 text-center py-8">Aucune commande en attente</p>
+            <p className="text-gray-500 text-center py-8">
+              {searchTerm ? 'No se encontraron pedidos pendientes' : 'No hay pedidos pendientes'}
+            </p>
           ) : (
             pendingOrders.map((order) => (
               <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
@@ -213,7 +258,9 @@ export function RestaurantOrders() {
 
         <TabsContent value="preparing" className="space-y-4">
           {preparingOrders.length === 0 ? (
-            <p className="text-gray-500 text-center py-8">Aucune commande en préparation</p>
+            <p className="text-gray-500 text-center py-8">
+              {searchTerm ? 'No se encontraron pedidos en preparación' : 'No hay pedidos en preparación'}
+            </p>
           ) : (
             preparingOrders.map((order) => (
               <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
@@ -223,7 +270,9 @@ export function RestaurantOrders() {
 
         <TabsContent value="ready" className="space-y-4">
           {readyOrders.length === 0 ? (
-            <p className="text-gray-500 text-center py-8">Aucune commande prête</p>
+            <p className="text-gray-500 text-center py-8">
+              {searchTerm ? 'No se encontraron pedidos listos' : 'No hay pedidos listos'}
+            </p>
           ) : (
             readyOrders.map((order) => (
               <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
@@ -232,10 +281,12 @@ export function RestaurantOrders() {
         </TabsContent>
 
         <TabsContent value="all" className="space-y-4">
-          {orders.length === 0 ? (
-            <p className="text-gray-500 text-center py-8">Aucune commande</p>
+          {filteredOrders.length === 0 ? (
+            <p className="text-gray-500 text-center py-8">
+              {searchTerm ? 'No se encontraron pedidos' : 'No hay pedidos'}
+            </p>
           ) : (
-            orders.map((order) => (
+            filteredOrders.map((order) => (
               <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
             ))
           )}
@@ -246,17 +297,17 @@ export function RestaurantOrders() {
       <Dialog open={!!selectedOrder} onOpenChange={() => setSelectedOrder(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Commande #{selectedOrder?.id.slice(-6).toUpperCase()}</DialogTitle>
+            <DialogTitle>Pedido #{selectedOrder?.id.slice(-6).toUpperCase()}</DialogTitle>
           </DialogHeader>
           {selectedOrder && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <h4 className="font-semibold mb-2">Informations client</h4>
+                  <h4 className="font-semibold mb-2">Información del cliente</h4>
                   <div className="flex items-center gap-2 mb-1">
                     <User className="h-4 w-4 text-gray-400" />
                     <span className="text-sm">
-                      {selectedOrder.profiles?.first_name || 'Prénom'} {selectedOrder.profiles?.last_name || 'Nom'}
+                      {selectedOrder.profiles?.first_name || 'Nombre'} {selectedOrder.profiles?.last_name || 'Apellido'}
                     </span>
                   </div>
                   {selectedOrder.profiles?.phone && (
@@ -273,9 +324,9 @@ export function RestaurantOrders() {
                   )}
                 </div>
                 <div>
-                  <h4 className="font-semibold mb-2">Détails commande</h4>
-                  <p className="text-sm">Commandé le: {new Date(selectedOrder.created_at).toLocaleString('fr-FR')}</p>
-                  <p className="text-sm">Type: {selectedOrder.delivery_type === 'delivery' ? 'Livraison' : 'À emporter'}</p>
+                  <h4 className="font-semibold mb-2">Detalles del pedido</h4>
+                  <p className="text-sm">Pedido el: {new Date(selectedOrder.created_at).toLocaleString('es-ES')}</p>
+                  <p className="text-sm">Tipo: {selectedOrder.delivery_type === 'delivery' ? 'Entrega' : 'Recoger'}</p>
                   <Badge className={getStatusColor(selectedOrder.status)}>
                     {getStatusText(selectedOrder.status)}
                   </Badge>
@@ -283,11 +334,11 @@ export function RestaurantOrders() {
               </div>
 
               <div>
-                <h4 className="font-semibold mb-2">Articles commandés</h4>
+                <h4 className="font-semibold mb-2">Artículos pedidos</h4>
                 <div className="space-y-2">
                   {selectedOrder.order_items?.map((item, index) => (
                     <div key={index} className="flex justify-between items-center p-2 bg-gray-50 rounded">
-                      <span className="text-sm">{item.quantity}x {item.menu_item?.name}</span>
+                      <span className="text-sm">{item.quantity}x {item.menu_item?.name || 'Artículo desconocido'}</span>
                       <span className="text-sm font-medium">{item.total_price} FCFA</span>
                     </div>
                   ))}
@@ -300,7 +351,7 @@ export function RestaurantOrders() {
 
               {selectedOrder.notes && (
                 <div>
-                  <h4 className="font-semibold mb-2">Notes</h4>
+                  <h4 className="font-semibold mb-2">Notas</h4>
                   <p className="text-sm text-gray-600">{selectedOrder.notes}</p>
                 </div>
               )}
@@ -309,7 +360,7 @@ export function RestaurantOrders() {
                 {selectedOrder.profiles?.phone && (
                   <Button variant="outline" className="flex-1">
                     <Phone className="h-4 w-4 mr-2" />
-                    Appeler client
+                    Llamar cliente
                   </Button>
                 )}
                 
@@ -321,30 +372,30 @@ export function RestaurantOrders() {
                       onClick={() => updateOrderStatus(selectedOrder.id, 'cancelled')}
                     >
                       <XCircle className="h-4 w-4 mr-2" />
-                      Refuser
+                      Rechazar
                     </Button>
                     <Button onClick={() => updateOrderStatus(selectedOrder.id, 'confirmed')}>
                       <CheckCircle className="h-4 w-4 mr-2" />
-                      Accepter
+                      Aceptar
                     </Button>
                   </>
                 )}
                 
                 {selectedOrder.status === 'confirmed' && (
                   <Button onClick={() => updateOrderStatus(selectedOrder.id, 'preparing')}>
-                    Commencer la préparation
+                    Comenzar preparación
                   </Button>
                 )}
                 
                 {selectedOrder.status === 'preparing' && (
                   <Button onClick={() => updateOrderStatus(selectedOrder.id, 'ready')}>
-                    Marquer comme prête
+                    Marcar como listo
                   </Button>
                 )}
                 
                 {selectedOrder.status === 'ready' && selectedOrder.delivery_type === 'delivery' && (
                   <Button onClick={() => updateOrderStatus(selectedOrder.id, 'delivered')}>
-                    Marquer comme livrée
+                    Marcar como entregado
                   </Button>
                 )}
               </div>
@@ -367,14 +418,14 @@ function OrderCard({
 }) {
   const customerName = order.profiles?.first_name || order.profiles?.last_name 
     ? `${order.profiles.first_name || ''} ${order.profiles.last_name || ''}`.trim()
-    : 'Client';
+    : 'Cliente';
 
   return (
     <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => onSelect(order)}>
       <CardContent className="p-4">
         <div className="flex justify-between items-start mb-3">
           <div>
-            <h3 className="font-semibold">Commande #{order.id.slice(-6).toUpperCase()}</h3>
+            <h3 className="font-semibold">Pedido #{order.id.slice(-6).toUpperCase()}</h3>
             <p className="text-sm text-gray-600">{customerName}</p>
           </div>
           <div className="text-right">
@@ -388,21 +439,21 @@ function OrderCard({
         <div className="flex items-center gap-4 text-sm text-gray-600 mb-3">
           <div className="flex items-center gap-1">
             <Clock className="h-4 w-4" />
-            {new Date(order.created_at).toLocaleTimeString('fr-FR', { 
+            {new Date(order.created_at).toLocaleTimeString('es-ES', { 
               hour: '2-digit', 
               minute: '2-digit' 
             })}
           </div>
           <div className="flex items-center gap-1">
             <MapPin className="h-4 w-4" />
-            {order.delivery_type === 'delivery' ? 'Livraison' : 'À emporter'}
+            {order.delivery_type === 'delivery' ? 'Entrega' : 'Recoger'}
           </div>
         </div>
 
         <div className="text-sm">
-          <p className="font-medium mb-1">Articles:</p>
+          <p className="font-medium mb-1">Artículos:</p>
           <p className="text-gray-600">
-            {order.order_items?.slice(0, 2).map(item => `${item.quantity}x ${item.menu_item?.name}`).join(', ')}
+            {order.order_items?.slice(0, 2).map(item => `${item.quantity}x ${item.menu_item?.name || 'Artículo'}`).join(', ')}
             {order.order_items && order.order_items.length > 2 && '...'}
           </p>
         </div>
@@ -415,13 +466,13 @@ function OrderCard({
               className="text-red-600"
               onClick={() => updateStatus(order.id, 'cancelled')}
             >
-              Refuser
+              Rechazar
             </Button>
             <Button 
               size="sm"
               onClick={() => updateStatus(order.id, 'confirmed')}
             >
-              Accepter
+              Aceptar
             </Button>
           </div>
         )}
