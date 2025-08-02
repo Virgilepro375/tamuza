@@ -13,12 +13,14 @@ import { Order } from '@/hooks/useOrders';
 import { useWhatsAppRedirection } from '@/hooks/useWhatsAppRedirection';
 import { useWhatsAppTemplates } from '@/hooks/useWhatsAppTemplates';
 import { usePlatformSettingsDisplay } from '@/hooks/usePlatformSettingsDisplay';
+import { useLanguage } from '@/hooks/useLanguage';
 import { toast } from 'sonner';
 
 const OrderConfirmation = () => {
   const navigate = useNavigate();
   const { orderId } = useParams();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const { cancelOrder, canCancelOrder, isLoading: isCancelling } = useOrderCancellation();
   const { isMobile, isTablet, isTouchDevice, deviceType, isIOS, isAndroid } = useMobileDetection();
   const [order, setOrder] = useState<Order | null>(null);
@@ -133,7 +135,7 @@ const OrderConfirmation = () => {
 
   const handleWhatsAppConfirmation = async () => {
     if (!order || !order.restaurant?.whatsapp_number) {
-      toast.error('Número WhatsApp del restaurant no disponible');
+      toast.error(t('whatsapp.notAvailable'));
       return;
     }
 
@@ -149,19 +151,19 @@ const OrderConfirmation = () => {
       }
 
       const itemsList = order.order_items?.map(item => 
-        `• ${item.menu_item?.name || 'Artículo'} x${item.quantity} - ${item.total_price.toFixed(0)} FCFA`
+        `• ${item.menu_item?.name || t('cart.item')} x${item.quantity} - ${item.total_price.toFixed(0)} FCFA`
       ).join('\n') || '';
 
       const messageData = {
         platformName: siteName || 'Food Delivery',
-        customerName: user?.user_metadata?.first_name || 'Cliente',
+        customerName: user?.user_metadata?.first_name || t('reviews.anonymousClient'),
         customerPhone: user?.phone || '',
         itemsList,
         totalAmount: order.total_amount.toFixed(0),
-        paymentMethod: 'Efectivo',
+        paymentMethod: t('payment.cash'),
         deliveryInfo: order.delivery_type === 'delivery' ? 
-          `Entrega a domicilio: ${order.delivery_address || ''}` : 
-          'Recoger en restaurant',
+          `${t('cart.delivery')}: ${order.delivery_address || ''}` : 
+          t('cart.pickup'),
         notes: order.notes || null
       };
 
@@ -207,7 +209,7 @@ const OrderConfirmation = () => {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-delivery-orange mx-auto"></div>
-          <p className={`mt-4 text-gray-600 ${classes.text}`}>Chargement de votre commande...</p>
+          <p className={`mt-4 text-gray-600 ${classes.text}`}>{t('cart.loading')}</p>
         </div>
       </div>
     );
@@ -222,12 +224,12 @@ const OrderConfirmation = () => {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
           </div>
-          <h2 className={`font-semibold mb-4 text-gray-700 ${classes.title}`}>Commande introuvable</h2>
-          <p className={`text-gray-600 mb-8 ${classes.text}`}>Nous n'avons pas pu trouver cette commande.</p>
+          <h2 className={`font-semibold mb-4 text-gray-700 ${classes.title}`}>{t('cart.orderNotFound')}</h2>
+          <p className={`text-gray-600 mb-8 ${classes.text}`}>{t('cart.notFoundMessage')}</p>
           <div className="space-y-4">
             <Link to="/restaurants">
               <Button className={`bg-delivery-orange hover:bg-delivery-orange-hover ${classes.button}`}>
-                Découvrir les restaurants
+                {t('cart.discoverRestaurants')}
               </Button>
             </Link>
           </div>
@@ -237,6 +239,18 @@ const OrderConfirmation = () => {
   }
 
   const orderNumber = '#' + order.id.slice(-6).toUpperCase();
+
+  const getStatusText = (status: string) => {
+    switch (status) {
+      case 'pending': return t('order.statusPending');
+      case 'confirmed': return t('order.statusConfirmed');
+      case 'preparing': return t('order.statusPreparing');
+      case 'ready': return t('order.statusReady');
+      case 'delivered': return t('order.statusDelivered');
+      case 'cancelled': return t('order.statusCancelled');
+      default: return t('order.statusUnknown');
+    }
+  };
   
   return (
     <div className="min-h-screen bg-gray-50">
@@ -244,29 +258,24 @@ const OrderConfirmation = () => {
         <div className="text-center mb-8">
           <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4 animate-order-success" />
           <h1 className={`font-bold text-gray-900 mb-2 flex items-center justify-center ${classes.title}`}>
-            Commande confirmée !
+            {t('cart.orderConfirmed')}
             {getDeviceIcon()}
           </h1>
           <p className={`text-gray-600 ${classes.text}`}>
-            Votre commande a été envoyée au restaurant
+            {t('cart.orderSent')}
           </p>
         </div>
 
         <Card className={classes.card}>
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
-              <span className={isMobile ? 'text-lg' : ''}>Commande {orderNumber}</span>
+              <span className={isMobile ? 'text-lg' : ''}>{t('cart.orderNumber')} {orderNumber}</span>
               <Badge className={`${
                 order.status === 'cancelled' ? 'bg-red-100 text-red-800' :
                 order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 
                 'bg-green-100 text-green-800'
               } ${classes.badge}`}>
-                {order.status === 'pending' ? 'En attente' : 
-                 order.status === 'confirmed' ? 'Confirmée' :
-                 order.status === 'preparing' ? 'En préparation' :
-                 order.status === 'ready' ? 'Prête' :
-                 order.status === 'delivered' ? 'Livrée' : 
-                 order.status === 'cancelled' ? 'Annulée' : 'Statut inconnu'}
+                {getStatusText(order.status)}
               </Badge>
             </CardTitle>
           </CardHeader>
@@ -274,8 +283,8 @@ const OrderConfirmation = () => {
             <div className="flex items-center space-x-3">
               <Clock className="h-5 w-5 text-gray-400" />
               <div>
-                <p className={`font-medium ${classes.text}`}>Temps de livraison estimé</p>
-                <p className="text-sm text-gray-600">25-35 minutes</p>
+                <p className={`font-medium ${classes.text}`}>{t('cart.estimatedDelivery')}</p>
+                <p className="text-sm text-gray-600">25-35 {t('time.minutes')}</p>
               </div>
             </div>
             
@@ -283,7 +292,7 @@ const OrderConfirmation = () => {
               <div className="flex items-center space-x-3">
                 <MapPin className="h-5 w-5 text-gray-400" />
                 <div>
-                  <p className={`font-medium ${classes.text}`}>Adresse de livraison</p>
+                  <p className={`font-medium ${classes.text}`}>{t('cart.deliveryAddress')}</p>
                   <p className="text-sm text-gray-600">{order.delivery_address}</p>
                 </div>
               </div>
@@ -293,7 +302,7 @@ const OrderConfirmation = () => {
               <div className="flex items-center space-x-3">
                 <Phone className="h-5 w-5 text-gray-400" />
                 <div>
-                  <p className={`font-medium ${classes.text}`}>Contact restaurant</p>
+                  <p className={`font-medium ${classes.text}`}>{t('cart.restaurantContact')}</p>
                   <p className="text-sm text-gray-600">{order.restaurant.phone}</p>
                 </div>
               </div>
@@ -306,15 +315,15 @@ const OrderConfirmation = () => {
                   <MessageCircle className="h-5 w-5 text-green-600" />
                   <div>
                     <p className={`font-medium text-green-800 ${classes.text}`}>
-                      Confirmer via WhatsApp
+                      {t('cart.confirmWhatsApp')}
                       {(isMobile || isTablet) && (
                         <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full ml-2">
-                          Optimisé {deviceType}
+                          {t('cart.optimizedFor')} {deviceType}
                         </span>
                       )}
                     </p>
                     <p className="text-sm text-green-600">
-                      Communiquez directement avec le restaurant
+                      {t('cart.communicateDirectly')}
                     </p>
                   </div>
                 </div>
@@ -323,7 +332,7 @@ const OrderConfirmation = () => {
                   className={`bg-green-600 hover:bg-green-700 text-white ${classes.button}`}
                 >
                   <MessageCircle className="h-4 w-4 mr-2" />
-                  Confirmer sur WhatsApp
+                  {t('cart.continueWhatsApp')}
                 </Button>
               </div>
             )}
@@ -341,7 +350,7 @@ const OrderConfirmation = () => {
                   className={`text-red-600 border-red-300 hover:bg-red-50 ${classes.button}`}
                 >
                   <XCircle className="h-4 w-4 mr-2" />
-                  {isCancelling ? 'Annulation...' : 'Annuler la commande'}
+                  {isCancelling ? t('cart.cancelling') : t('cart.cancelOrder')}
                 </Button>
               </div>
             )}
@@ -351,7 +360,7 @@ const OrderConfirmation = () => {
         {/* Order details optimized for all devices */}
         <Card className={classes.card}>
           <CardHeader>
-            <CardTitle className={isMobile ? 'text-lg' : ''}>Détails de la commande</CardTitle>
+            <CardTitle className={isMobile ? 'text-lg' : ''}>{t('cart.orderDetails')}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
@@ -370,7 +379,7 @@ const OrderConfirmation = () => {
               
               <div className="border-t pt-3">
                 <div className={`flex justify-between font-bold text-delivery-orange ${isMobile ? 'text-xl' : 'text-lg'}`}>
-                  <span>Total</span>
+                  <span>{t('cart.total')}</span>
                   <span>{order.total_amount} FCFA</span>
                 </div>
               </div>
@@ -380,18 +389,18 @@ const OrderConfirmation = () => {
 
         <div className="text-center space-y-4">
           <p className={`text-gray-600 ${classes.text}`}>
-            Vous recevrez une notification lorsque votre commande sera prête pour la livraison.
+            {t('cart.orderReceived')}
           </p>
           
           <div className={`flex gap-3 justify-center ${(isMobile || isTablet) ? 'flex-col' : 'flex-col sm:flex-row'}`}>
             <Link to="/" className={(isMobile || isTablet) ? 'w-full' : ''}>
               <Button variant="outline" className={classes.button}>
-                Retour à l'accueil
+                {t('order.backToHome')}
               </Button>
             </Link>
             <Link to={`/order-tracking/${order.id}`} className={(isMobile || isTablet) ? 'w-full' : ''}>
               <Button className={`bg-delivery-orange hover:bg-delivery-orange-hover ${classes.button}`}>
-                Suivre ma commande
+                {t('order.tracking')}
               </Button>
             </Link>
           </div>
