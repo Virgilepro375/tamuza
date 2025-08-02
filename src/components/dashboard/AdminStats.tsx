@@ -17,48 +17,58 @@ export function AdminStats({ className }: AdminStatsProps) {
   const { data: stats, isLoading } = useQuery({
     queryKey: ['admin-stats'],
     queryFn: async () => {
-      const [ordersRes, usersRes, restaurantsRes] = await Promise.all([
-        supabase.from('orders').select('*', { count: 'exact' }),
-        supabase.from('profiles').select('*', { count: 'exact' }).eq('user_type', 'client'),
-        supabase.from('restaurants').select('*', { count: 'exact' }).eq('is_open', true)
-      ]);
-
-      // Calculer le chiffre d'affaires
-      const { data: revenueData } = await supabase
+      // Récupérer toutes les commandes
+      const { data: orders, error: ordersError } = await supabase
         .from('orders')
-        .select('total_amount')
-        .eq('status', 'delivered');
+        .select('*');
 
-      const totalRevenue = revenueData?.reduce((sum, order) => sum + Number(order.total_amount || 0), 0) || 0;
+      if (ordersError) {
+        console.error('Error fetching orders:', ordersError);
+        throw ordersError;
+      }
+
+      // Récupérer tous les utilisateurs clients
+      const { data: clients, error: clientsError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_type', 'client');
+
+      if (clientsError) {
+        console.error('Error fetching clients:', clientsError);
+        throw clientsError;
+      }
+
+      // Récupérer tous les restaurants actifs
+      const { data: restaurants, error: restaurantsError } = await supabase
+        .from('restaurants')
+        .select('*')
+        .eq('is_open', true);
+
+      if (restaurantsError) {
+        console.error('Error fetching restaurants:', restaurantsError);
+        throw restaurantsError;
+      }
+
+      // Calculer le chiffre d'affaires (commandes livrées uniquement)
+      const deliveredOrders = orders?.filter(order => order.status === 'delivered') || [];
+      const totalRevenue = deliveredOrders.reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
+
+      console.log('Admin Stats:', {
+        totalOrders: orders?.length || 0,
+        newClients: clients?.length || 0,
+        activeRestaurants: restaurants?.length || 0,
+        totalRevenue,
+        deliveredOrdersCount: deliveredOrders.length
+      });
 
       return {
-        totalOrders: ordersRes.count || 0,
-        newClients: usersRes.count || 0,
-        activeRestaurants: restaurantsRes.count || 0,
+        totalOrders: orders?.length || 0,
+        newClients: clients?.length || 0,
+        activeRestaurants: restaurants?.length || 0,
         totalRevenue
       };
     },
-    refetchInterval: 5000 // Actualiser toutes les 5 secondes
-  });
-
-  const { data: whatsappStats } = useQuery({
-    queryKey: ['whatsapp-stats'],
-    queryFn: async () => {
-      const [sentRes, deliveredRes, readRes, failedRes] = await Promise.all([
-        supabase.from('whatsapp_notifications').select('*', { count: 'exact' }).neq('status', 'pending'),
-        supabase.from('whatsapp_notifications').select('*', { count: 'exact' }).eq('status', 'delivered'),
-        supabase.from('whatsapp_notifications').select('*', { count: 'exact' }).not('read_at', 'is', null),
-        supabase.from('whatsapp_notifications').select('*', { count: 'exact' }).eq('status', 'failed')
-      ]);
-
-      return {
-        sent: sentRes.count || 0,
-        delivered: deliveredRes.count || 0,
-        read: readRes.count || 0,
-        failed: failedRes.count || 0
-      };
-    },
-    refetchInterval: 5000 // Actualiser toutes les 5 secondes
+    refetchInterval: 30000 // Actualiser toutes les 30 secondes
   });
 
   // Écouter les changements en temps réel
@@ -73,6 +83,7 @@ export function AdminStats({ className }: AdminStatsProps) {
           table: 'orders'
         },
         () => {
+          console.log('Orders changed, invalidating admin stats');
           queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
         }
       )
@@ -88,6 +99,7 @@ export function AdminStats({ className }: AdminStatsProps) {
           table: 'profiles'
         },
         () => {
+          console.log('Profiles changed, invalidating admin stats');
           queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
         }
       )
@@ -103,22 +115,8 @@ export function AdminStats({ className }: AdminStatsProps) {
           table: 'restaurants'
         },
         () => {
+          console.log('Restaurants changed, invalidating admin stats');
           queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
-        }
-      )
-      .subscribe();
-
-    const whatsappChannel = supabase
-      .channel('whatsapp-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'whatsapp_notifications'
-        },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['whatsapp-stats'] });
         }
       )
       .subscribe();
@@ -127,7 +125,6 @@ export function AdminStats({ className }: AdminStatsProps) {
       supabase.removeChannel(ordersChannel);
       supabase.removeChannel(profilesChannel);
       supabase.removeChannel(restaurantsChannel);
-      supabase.removeChannel(whatsappChannel);
     };
   }, [queryClient]);
 
@@ -166,37 +163,6 @@ export function AdminStats({ className }: AdminStatsProps) {
     }
   ];
 
-  const whatsappStatsData = [
-    {
-      title: 'Total enviados',
-      value: whatsappStats?.sent?.toString() || '0',
-      subtitle: 'Mensajes enviados',
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-100'
-    },
-    {
-      title: 'Entregados',
-      value: whatsappStats?.delivered?.toString() || '0',
-      subtitle: 'Mensajes entregados',
-      color: 'text-green-600',
-      bgColor: 'bg-green-100'
-    },
-    {
-      title: 'Leídos',
-      value: whatsappStats?.read?.toString() || '0',
-      subtitle: 'Mensajes leídos',
-      color: 'text-purple-600',
-      bgColor: 'bg-purple-100'
-    },
-    {
-      title: 'Fallos',
-      value: whatsappStats?.failed?.toString() || '0',
-      subtitle: 'Mensajes fallidos',
-      color: 'text-red-600',
-      bgColor: 'bg-red-100'
-    }
-  ];
-
   return (
     <div className={`space-y-6 ${className}`}>
       {/* Estadísticas principales */}
@@ -217,29 +183,6 @@ export function AdminStats({ className }: AdminStatsProps) {
             </CardContent>
           </Card>
         ))}
-      </div>
-
-      {/* Estadísticas de WhatsApp */}
-      <div>
-        <h3 className="text-lg font-semibold mb-4">Estadísticas de WhatsApp</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {whatsappStatsData.map((stat, index) => (
-            <Card key={index} className="stats-card">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-600 mb-1">{stat.title}</p>
-                    <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
-                    <p className="text-xs text-gray-500 mt-1">{stat.subtitle}</p>
-                  </div>
-                  <div className={`w-12 h-12 ${stat.bgColor} rounded-lg flex items-center justify-center`}>
-                    <div className={`h-6 w-6 ${stat.color} rounded-full`} />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
       </div>
     </div>
   );

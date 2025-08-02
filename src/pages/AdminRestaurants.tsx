@@ -17,6 +17,7 @@ import { SimpleRestaurantForm } from '@/components/SimpleRestaurantForm';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useCategories } from '@/hooks/useCategories';
+import { useNavigate } from 'react-router-dom';
 import { Category } from '@/types';
 
 interface Restaurant {
@@ -44,6 +45,7 @@ const AdminRestaurants = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingRestaurant, setEditingRestaurant] = useState<Restaurant | null>(null);
   const { categories } = useCategories();
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchRestaurants();
@@ -75,6 +77,10 @@ const AdminRestaurants = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleView = (restaurant: Restaurant) => {
+    navigate(`/restaurant/${restaurant.id}`);
   };
 
   const handleEdit = (restaurant: Restaurant) => {
@@ -276,7 +282,7 @@ const AdminRestaurants = () => {
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => console.log('View', restaurant.id)}>
+                                <DropdownMenuItem onClick={() => handleView(restaurant)}>
                                   <Eye className="h-4 w-4 mr-2" />
                                   Voir
                                 </DropdownMenuItem>
