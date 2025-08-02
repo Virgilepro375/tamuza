@@ -10,14 +10,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
-import { PaymentMethodSelector } from '@/components/PaymentMethodSelector';
+import PaymentMethodSelector from '@/components/PaymentMethodSelector';
 import { WhatsAppRedirectionOption } from '@/components/WhatsAppRedirectionOption';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
 const Cart = () => {
   const navigate = useNavigate();
-  const { items, updateQuantity, removeItem, clearCart, getTotal, getSubtotal } = useCart();
+  const { cartItems, removeFromCart, updateQuantity, clearCart, getTotalPrice, getSubtotalPrice } = useCart();
   const { user } = useAuth();
   const { t } = useLanguage();
   const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>('delivery');
@@ -29,8 +29,8 @@ const Cart = () => {
   const [showWhatsApp, setShowWhatsApp] = useState(false);
   
   // Obtenir les détails du restaurant du premier article du panier
-  const restaurantId = items.length > 0 ? items[0].menu_item.restaurant_id : null;
-  const restaurantName = items.length > 0 ? items[0].menu_item.restaurant?.name : '';
+  const restaurantId = cartItems.length > 0 ? cartItems[0].restaurantId : null;
+  const restaurantName = cartItems.length > 0 ? cartItems[0].restaurantName : '';
   const deliveryFee = deliveryType === 'delivery' ? 1000 : 0;
 
   const handleSubmitOrder = async (skipWhatsApp: boolean = false) => {
@@ -59,7 +59,7 @@ const Cart = () => {
         .insert({
           user_id: user.id,
           restaurant_id: restaurantId,
-          total_amount: getTotal(),
+          total_amount: getTotalPrice(),
           delivery_type: deliveryType,
           delivery_address: deliveryType === 'delivery' ? deliveryAddress : null,
           phone,
@@ -77,12 +77,12 @@ const Cart = () => {
       }
 
       // Créer les articles de commande
-      const orderItems = items.map(item => ({
+      const orderItems = cartItems.map(item => ({
         order_id: order.id,
-        menu_item_id: item.menu_item.id,
+        menu_item_id: item.id,
         quantity: item.quantity,
-        unit_price: item.menu_item.price,
-        total_price: item.menu_item.price * item.quantity
+        unit_price: item.price,
+        total_price: item.price * item.quantity
       }));
 
       const { error: itemsError } = await supabase
@@ -111,7 +111,7 @@ const Cart = () => {
     }
   };
 
-  if (items.length === 0) {
+  if (cartItems.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50">
         <div className="max-w-2xl mx-auto px-4 py-8">
@@ -158,18 +158,18 @@ const Cart = () => {
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>
-                <CardTitle>{t('cart.item')}s ({items.length})</CardTitle>
+                <CardTitle>{t('cart.item')}s ({cartItems.length})</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {items.map((item) => (
-                    <div key={`${item.menu_item.id}-${item.selectedOptions?.join(',') || 'default'}`} 
+                  {cartItems.map((item) => (
+                    <div key={item.id} 
                          className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                       <div className="flex-1">
-                        <h3 className="font-semibold">{item.menu_item.name}</h3>
-                        <p className="text-gray-600">{restaurantName}</p>
+                        <h3 className="font-semibold">{item.name}</h3>
+                        <p className="text-gray-600">{item.restaurantName}</p>
                         <p className="text-delivery-orange font-bold">
-                          {item.menu_item.price} FCFA
+                          {item.price} FCFA
                         </p>
                       </div>
                       
@@ -178,7 +178,7 @@ const Cart = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => updateQuantity(item.menu_item.id, item.quantity - 1, item.selectedOptions)}
+                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
                             disabled={item.quantity <= 1}
                           >
                             <Minus className="h-4 w-4" />
@@ -187,7 +187,7 @@ const Cart = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => updateQuantity(item.menu_item.id, item.quantity + 1, item.selectedOptions)}
+                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
                           >
                             <Plus className="h-4 w-4" />
                           </Button>
@@ -196,7 +196,7 @@ const Cart = () => {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => removeItem(item.menu_item.id, item.selectedOptions)}
+                          onClick={() => removeFromCart(item.id)}
                           className="text-red-600 hover:text-red-700"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -229,7 +229,7 @@ const Cart = () => {
               <CardContent className="space-y-4">
                 <div className="flex justify-between">
                   <span>{t('cart.subtotal')}</span>
-                  <span>{getSubtotal()} FCFA</span>
+                  <span>{getSubtotalPrice()} FCFA</span>
                 </div>
                 
                 <div className="flex justify-between">
@@ -240,7 +240,7 @@ const Cart = () => {
                 <div className="border-t pt-4">
                   <div className="flex justify-between font-bold text-lg">
                     <span>{t('cart.total')}</span>
-                    <span className="text-delivery-orange">{getTotal()} FCFA</span>
+                    <span className="text-delivery-orange">{getTotalPrice()} FCFA</span>
                   </div>
                 </div>
               </CardContent>
@@ -306,8 +306,8 @@ const Cart = () => {
                 </div>
 
                 <PaymentMethodSelector
-                  value={paymentMethod}
-                  onChange={setPaymentMethod}
+                  selectedMethod={paymentMethod}
+                  onMethodChange={setPaymentMethod}
                 />
 
                 <div className="space-y-3">
@@ -321,18 +321,11 @@ const Cart = () => {
 
                   {restaurantId && (
                     <WhatsAppRedirectionOption
-                      restaurantId={restaurantId}
-                      orderData={{
-                        items,
-                        total: getTotal(),
-                        deliveryType,
-                        deliveryAddress,
-                        phone,
-                        notes,
-                        paymentMethod
-                      }}
-                      onOrderSubmit={() => handleSubmitOrder(false)}
-                      isSubmitting={isSubmitting}
+                      enabled={showWhatsApp}
+                      onToggle={setShowWhatsApp}
+                      restaurantName={restaurantName}
+                      restaurantWhatsApp="+240123456789"
+                      messagePreview="Test message preview"
                     />
                   )}
                 </div>
