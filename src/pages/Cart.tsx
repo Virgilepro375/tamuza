@@ -10,14 +10,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
-import PaymentMethodSelector from '@/components/PaymentMethodSelector';
+import { PaymentMethodSelector } from '@/components/PaymentMethodSelector';
 import { WhatsAppRedirectionOption } from '@/components/WhatsAppRedirectionOption';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
 const Cart = () => {
   const navigate = useNavigate();
-  const { cartItems, updateQuantity, removeItem, clearCart, getCartTotal, getCartItemsCount } = useCart();
+  const { items, updateQuantity, removeItem, clearCart, getTotal, getSubtotal } = useCart();
   const { user } = useAuth();
   const { t } = useLanguage();
   const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>('delivery');
@@ -29,12 +29,9 @@ const Cart = () => {
   const [showWhatsApp, setShowWhatsApp] = useState(false);
   
   // Obtenir les détails du restaurant du premier article du panier
-  const restaurantId = cartItems.length > 0 ? cartItems[0].restaurantId : null;
-  const restaurantName = cartItems.length > 0 ? cartItems[0].restaurant : '';
+  const restaurantId = items.length > 0 ? items[0].menu_item.restaurant_id : null;
+  const restaurantName = items.length > 0 ? items[0].menu_item.restaurant?.name : '';
   const deliveryFee = deliveryType === 'delivery' ? 1000 : 0;
-
-  const getSubtotal = () => getCartTotal();
-  const getTotal = () => getCartTotal() + deliveryFee;
 
   const handleSubmitOrder = async (skipWhatsApp: boolean = false) => {
     if (!user) {
@@ -80,12 +77,12 @@ const Cart = () => {
       }
 
       // Créer les articles de commande
-      const orderItems = cartItems.map(item => ({
+      const orderItems = items.map(item => ({
         order_id: order.id,
-        menu_item_id: item.id,
+        menu_item_id: item.menu_item.id,
         quantity: item.quantity,
-        unit_price: item.price,
-        total_price: item.price * item.quantity
+        unit_price: item.menu_item.price,
+        total_price: item.menu_item.price * item.quantity
       }));
 
       const { error: itemsError } = await supabase
@@ -114,7 +111,7 @@ const Cart = () => {
     }
   };
 
-  if (cartItems.length === 0) {
+  if (items.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50">
         <div className="max-w-2xl mx-auto px-4 py-8">
@@ -161,17 +158,18 @@ const Cart = () => {
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>
-                <CardTitle>{t('cart.item')}s ({cartItems.length})</CardTitle>
+                <CardTitle>{t('cart.item')}s ({items.length})</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {cartItems.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                  {items.map((item) => (
+                    <div key={`${item.menu_item.id}-${item.selectedOptions?.join(',') || 'default'}`} 
+                         className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                       <div className="flex-1">
-                        <h3 className="font-semibold">{item.name}</h3>
+                        <h3 className="font-semibold">{item.menu_item.name}</h3>
                         <p className="text-gray-600">{restaurantName}</p>
                         <p className="text-delivery-orange font-bold">
-                          {item.price} FCFA
+                          {item.menu_item.price} FCFA
                         </p>
                       </div>
                       
@@ -180,7 +178,7 @@ const Cart = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                            onClick={() => updateQuantity(item.menu_item.id, item.quantity - 1, item.selectedOptions)}
                             disabled={item.quantity <= 1}
                           >
                             <Minus className="h-4 w-4" />
@@ -189,7 +187,7 @@ const Cart = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                            onClick={() => updateQuantity(item.menu_item.id, item.quantity + 1, item.selectedOptions)}
                           >
                             <Plus className="h-4 w-4" />
                           </Button>
@@ -198,7 +196,7 @@ const Cart = () => {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => removeItem(item.id)}
+                          onClick={() => removeItem(item.menu_item.id, item.selectedOptions)}
                           className="text-red-600 hover:text-red-700"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -308,8 +306,8 @@ const Cart = () => {
                 </div>
 
                 <PaymentMethodSelector
-                  selectedMethod={paymentMethod as 'cash' | 'mobile_money' | 'card'}
-                  onMethodChange={setPaymentMethod}
+                  value={paymentMethod}
+                  onChange={setPaymentMethod}
                 />
 
                 <div className="space-y-3">
@@ -323,8 +321,9 @@ const Cart = () => {
 
                   {restaurantId && (
                     <WhatsAppRedirectionOption
+                      restaurantId={restaurantId}
                       orderData={{
-                        items: cartItems,
+                        items,
                         total: getTotal(),
                         deliveryType,
                         deliveryAddress,
