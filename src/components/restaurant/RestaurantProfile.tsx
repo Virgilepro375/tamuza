@@ -11,6 +11,7 @@ import { Save, Upload, MapPin, Phone, Mail, Clock } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useParams } from 'react-router-dom';
+import { useLanguage } from '@/hooks/useLanguage';
 import { toast } from 'sonner';
 
 interface Restaurant {
@@ -39,6 +40,7 @@ interface Schedule {
 export function RestaurantProfile() {
   const { id: restaurantId } = useParams();
   const { user, profile } = useAuth();
+  const { t } = useLanguage();
   const [isLoading, setIsLoading] = useState(false);
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const [ownerData, setOwnerData] = useState({
@@ -49,7 +51,9 @@ export function RestaurantProfile() {
   });
   const [schedules, setSchedules] = useState<Schedule[]>([]);
 
-  const dayNames = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  const dayNames = [
+    'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'
+  ];
 
   // Charger les données du restaurant
   const fetchRestaurantData = async () => {
@@ -97,7 +101,7 @@ export function RestaurantProfile() {
 
     } catch (error) {
       console.error('Erreur lors du chargement:', error);
-      toast.error('Erreur lors du chargement des données');
+      toast.error(t('common.error'));
     }
   };
 
@@ -128,10 +132,10 @@ export function RestaurantProfile() {
 
       if (error) throw error;
 
-      toast.success('Informations du restaurant sauvegardées');
+      toast.success(t('restaurant.infoSaved'));
     } catch (error) {
       console.error('Erreur:', error);
-      toast.error('Erreur lors de la sauvegarde');
+      toast.error(t('restaurant.saveError'));
     } finally {
       setIsLoading(false);
     }
@@ -154,10 +158,10 @@ export function RestaurantProfile() {
 
       if (error) throw error;
 
-      toast.success('Informations du propriétaire sauvegardées');
+      toast.success(t('restaurant.ownerSaved'));
     } catch (error) {
       console.error('Erreur:', error);
-      toast.error('Erreur lors de la sauvegarde');
+      toast.error(t('restaurant.saveError'));
     } finally {
       setIsLoading(false);
     }
@@ -182,10 +186,10 @@ export function RestaurantProfile() {
         if (error) throw error;
       }
 
-      toast.success('Horaires sauvegardés');
+      toast.success(t('restaurant.hoursSaved'));
     } catch (error) {
       console.error('Erreur:', error);
-      toast.error('Erreur lors de la sauvegarde des horaires');
+      toast.error(t('restaurant.hoursError'));
     } finally {
       setIsLoading(false);
     }
@@ -218,31 +222,31 @@ export function RestaurantProfile() {
       if (updateError) throw updateError;
 
       setRestaurant(prev => prev ? { ...prev, image_url: publicUrl } : null);
-      toast.success('Image mise à jour');
+      toast.success(t('restaurant.imageSaved'));
     } catch (error) {
       console.error('Erreur:', error);
-      toast.error('Erreur lors du téléchargement de l\'image');
+      toast.error(t('restaurant.imageError'));
     } finally {
       setIsLoading(false);
     }
   };
 
   if (!restaurant) {
-    return <div>Chargement...</div>;
+    return <div>{t('common.loading')}</div>;
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold">Configuration du Restaurant</h2>
-        <p className="text-gray-600">Gérez les informations de votre restaurant</p>
+        <h2 className="text-2xl font-bold">{t('restaurant.configuration')}</h2>
+        <p className="text-gray-600">{t('restaurant.configurationDesc')}</p>
       </div>
 
       <Tabs defaultValue="restaurant" className="w-full">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="restaurant">Restaurant</TabsTrigger>
-          <TabsTrigger value="owner">Propriétaire</TabsTrigger>
-          <TabsTrigger value="hours">Horaires</TabsTrigger>
+          <TabsTrigger value="restaurant">{t('navigation.restaurants')}</TabsTrigger>
+          <TabsTrigger value="owner">{t('restaurant.owner')}</TabsTrigger>
+          <TabsTrigger value="hours">{t('restaurant.hours')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="restaurant" className="space-y-6">
@@ -250,13 +254,13 @@ export function RestaurantProfile() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <MapPin className="h-5 w-5" />
-                Informations Restaurant
+                {t('restaurant.information')}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="restaurantName">Nom du restaurant</Label>
+                  <Label htmlFor="restaurantName">{t('restaurant.restaurantName')}</Label>
                   <Input
                     id="restaurantName"
                     value={restaurant.name}
@@ -264,7 +268,7 @@ export function RestaurantProfile() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="restaurantPhone">Téléphone</Label>
+                  <Label htmlFor="restaurantPhone">{t('restaurant.phone')}</Label>
                   <Input
                     id="restaurantPhone"
                     value={restaurant.phone || ''}
@@ -274,7 +278,7 @@ export function RestaurantProfile() {
               </div>
 
               <div>
-                <Label htmlFor="restaurantDescription">Description</Label>
+                <Label htmlFor="restaurantDescription">{t('restaurant.description')}</Label>
                 <Textarea
                   id="restaurantDescription"
                   value={restaurant.description || ''}
@@ -284,7 +288,7 @@ export function RestaurantProfile() {
               </div>
 
               <div>
-                <Label htmlFor="restaurantAddress">Adresse complète</Label>
+                <Label htmlFor="restaurantAddress">{t('restaurant.fullAddress')}</Label>
                 <Input
                   id="restaurantAddress"
                   value={restaurant.address}
@@ -293,7 +297,7 @@ export function RestaurantProfile() {
               </div>
 
               <div>
-                <Label htmlFor="restaurantEmail">Email</Label>
+                <Label htmlFor="restaurantEmail">{t('restaurant.email')}</Label>
                 <Input
                   id="restaurantEmail"
                   type="email"
@@ -304,7 +308,7 @@ export function RestaurantProfile() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <Label htmlFor="deliveryFee">Frais de livraison (FCFA)</Label>
+                  <Label htmlFor="deliveryFee">{t('restaurant.deliveryFee')} (FCFA)</Label>
                   <Input
                     id="deliveryFee"
                     type="number"
@@ -314,7 +318,7 @@ export function RestaurantProfile() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="minimumOrder">Commande minimum (FCFA)</Label>
+                  <Label htmlFor="minimumOrder">{t('restaurant.minimumOrder')} (FCFA)</Label>
                   <Input
                     id="minimumOrder"
                     type="number"
@@ -324,7 +328,7 @@ export function RestaurantProfile() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="deliveryTime">Temps de livraison (min)</Label>
+                  <Label htmlFor="deliveryTime">{t('restaurant.deliveryTime')} (min)</Label>
                   <Input
                     id="deliveryTime"
                     type="number"
@@ -336,8 +340,8 @@ export function RestaurantProfile() {
 
               <div className="flex items-center justify-between">
                 <div>
-                  <Label htmlFor="restaurantOpen">Restaurant ouvert</Label>
-                  <p className="text-sm text-gray-600">Activez pour accepter les commandes</p>
+                  <Label htmlFor="restaurantOpen">{t('restaurant.restaurantOpen')}</Label>
+                  <p className="text-sm text-gray-600">{t('restaurant.openDesc')}</p>
                 </div>
                 <Switch
                   id="restaurantOpen"
@@ -347,7 +351,7 @@ export function RestaurantProfile() {
               </div>
 
               <div>
-                <Label>Image du restaurant</Label>
+                <Label>{t('menu.dishImage')}</Label>
                 <div className="mt-2 flex items-center gap-4">
                   <div className="w-32 h-24 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden">
                     {restaurant.image_url ? (
@@ -367,7 +371,7 @@ export function RestaurantProfile() {
                     <Button variant="outline" asChild>
                       <label htmlFor="image-upload" className="cursor-pointer">
                         <Upload className="h-4 w-4 mr-2" />
-                        Changer l'image
+                        {t('restaurant.changeImage')}
                       </label>
                     </Button>
                   </div>
@@ -376,7 +380,7 @@ export function RestaurantProfile() {
 
               <Button onClick={handleSaveRestaurant} disabled={isLoading}>
                 <Save className="h-4 w-4 mr-2" />
-                {isLoading ? 'Sauvegarde...' : 'Sauvegarder'}
+                {isLoading ? t('restaurant.saving') : t('common.save')}
               </Button>
             </CardContent>
           </Card>
@@ -387,13 +391,13 @@ export function RestaurantProfile() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Phone className="h-5 w-5" />
-                Informations Propriétaire
+                {t('restaurant.ownerInfo')}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="firstName">Prénom</Label>
+                  <Label htmlFor="firstName">{t('restaurant.firstName')}</Label>
                   <Input
                     id="firstName"
                     value={ownerData.first_name}
@@ -401,7 +405,7 @@ export function RestaurantProfile() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="lastName">Nom</Label>
+                  <Label htmlFor="lastName">{t('restaurant.lastName')}</Label>
                   <Input
                     id="lastName"
                     value={ownerData.last_name}
@@ -411,7 +415,7 @@ export function RestaurantProfile() {
               </div>
 
               <div>
-                <Label htmlFor="ownerPhone">Téléphone</Label>
+                <Label htmlFor="ownerPhone">{t('restaurant.phone')}</Label>
                 <Input
                   id="ownerPhone"
                   value={ownerData.phone}
@@ -421,7 +425,7 @@ export function RestaurantProfile() {
 
               <Button onClick={handleSaveOwner} disabled={isLoading}>
                 <Save className="h-4 w-4 mr-2" />
-                {isLoading ? 'Sauvegarde...' : 'Sauvegarder'}
+                {isLoading ? t('restaurant.saving') : t('common.save')}
               </Button>
             </CardContent>
           </Card>
@@ -432,7 +436,7 @@ export function RestaurantProfile() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Clock className="h-5 w-5" />
-                Horaires d'ouverture
+                {t('restaurant.openingHours')}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -461,7 +465,7 @@ export function RestaurantProfile() {
                         }}
                         className="w-32"
                       />
-                      <span className="text-sm text-gray-600">à</span>
+                      <span className="text-sm text-gray-600">a</span>
                       <Input
                         type="time"
                         value={schedule.close_time}
@@ -475,14 +479,14 @@ export function RestaurantProfile() {
                     </>
                   )}
                   {!schedule.is_open && (
-                    <span className="text-sm text-gray-500">Fermé</span>
+                    <span className="text-sm text-gray-500">{t('restaurant.closed')}</span>
                   )}
                 </div>
               ))}
 
               <Button onClick={handleSaveSchedules} disabled={isLoading}>
                 <Save className="h-4 w-4 mr-2" />
-                {isLoading ? 'Sauvegarde...' : 'Sauvegarder'}
+                {isLoading ? t('restaurant.saving') : t('common.save')}
               </Button>
             </CardContent>
           </Card>

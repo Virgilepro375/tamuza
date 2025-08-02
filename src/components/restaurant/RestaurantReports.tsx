@@ -54,24 +54,24 @@ export const RestaurantReports = () => {
 
   const generatePDF = () => {
     const content = `
-      RAPPORT RESTAURANT - ${new Date().toLocaleDateString()}
+      ${t('restaurant.reports').toUpperCase()} - ${new Date().toLocaleDateString()}
       
-      PÉRIODE: ${reportPeriod.startDate} - ${reportPeriod.endDate}
+      ${t('reports.detailedReport').toUpperCase()}: ${reportPeriod.startDate} - ${reportPeriod.endDate}
       
-      STATISTIQUES:
-      - Revenus totaux: ${stats.totalRevenue.toLocaleString()} FCFA
-      - Revenus du jour: ${stats.todayRevenue.toLocaleString()} FCFA
-      - Commandes totales: ${stats.totalOrders}
-      - Commandes en attente: ${stats.pendingOrders}
-      - Panier moyen: ${Math.round(stats.averageBasket).toLocaleString()} FCFA
-      - Clients actifs: ${stats.activeClients}
+      ${t('stats.revenue').toUpperCase()}:
+      - ${t('restaurant.totalRevenue')}: ${stats.totalRevenue.toLocaleString()} FCFA
+      - ${t('restaurant.todayRevenue')}: ${stats.todayRevenue.toLocaleString()} FCFA
+      - ${t('restaurant.totalOrders')}: ${stats.totalOrders}
+      - ${t('restaurant.pendingOrders')}: ${stats.pendingOrders}
+      - ${t('restaurant.averageBasket')}: ${Math.round(stats.averageBasket).toLocaleString()} FCFA
+      - ${t('restaurant.activeClients')}: ${stats.activeClients}
     `;
     
     const blob = new Blob([content], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `rapport-restaurant-${reportPeriod.startDate}-${reportPeriod.endDate}.txt`;
+    a.download = `reporte-restaurante-${reportPeriod.startDate}-${reportPeriod.endDate}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -82,7 +82,7 @@ export const RestaurantReports = () => {
       printWindow.document.write(`
         <html>
           <head>
-            <title>Rapport Restaurant</title>
+            <title>${t('restaurant.reports')}</title>
             <style>
               body { font-family: Arial, sans-serif; margin: 20px; }
               .header { text-align: center; margin-bottom: 30px; }
@@ -92,18 +92,18 @@ export const RestaurantReports = () => {
           </head>
           <body>
             <div class="header">
-              <h1>RAPPORT RESTAURANT</h1>
+              <h1>${t('restaurant.reports').toUpperCase()}</h1>
               <p>${new Date().toLocaleDateString()}</p>
             </div>
             <div class="period">
-              <h3>Période: ${reportPeriod.startDate} - ${reportPeriod.endDate}</h3>
+              <h3>${t('reports.detailedReport')}: ${reportPeriod.startDate} - ${reportPeriod.endDate}</h3>
             </div>
-            <div class="stat">Revenus totaux: ${stats.totalRevenue.toLocaleString()} FCFA</div>
-            <div class="stat">Revenus du jour: ${stats.todayRevenue.toLocaleString()} FCFA</div>
-            <div class="stat">Commandes totales: ${stats.totalOrders}</div>
-            <div class="stat">Commandes en attente: ${stats.pendingOrders}</div>
-            <div class="stat">Panier moyen: ${Math.round(stats.averageBasket).toLocaleString()} FCFA</div>
-            <div class="stat">Clients actifs: ${stats.activeClients}</div>
+            <div class="stat">${t('restaurant.totalRevenue')}: ${stats.totalRevenue.toLocaleString()} FCFA</div>
+            <div class="stat">${t('restaurant.todayRevenue')}: ${stats.todayRevenue.toLocaleString()} FCFA</div>
+            <div class="stat">${t('restaurant.totalOrders')}: ${stats.totalOrders}</div>
+            <div class="stat">${t('restaurant.pendingOrders')}: ${stats.pendingOrders}</div>
+            <div class="stat">${t('restaurant.averageBasket')}: ${Math.round(stats.averageBasket).toLocaleString()} FCFA</div>
+            <div class="stat">${t('restaurant.activeClients')}: ${stats.activeClients}</div>
           </body>
         </html>
       `);
@@ -117,7 +117,7 @@ export const RestaurantReports = () => {
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-delivery-orange mx-auto"></div>
-          <p className="mt-2 text-gray-600">Chargement des rapports...</p>
+          <p className="mt-2 text-gray-600">{t('reports.loadingReports')}</p>
         </div>
       </div>
     );
@@ -130,7 +130,7 @@ export const RestaurantReports = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Calendar className="h-5 w-5" />
-            Filtres de période
+            {t('reports.periodFilters')}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -140,10 +140,10 @@ export const RestaurantReports = () => {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="day">Aujourd'hui</SelectItem>
-                <SelectItem value="week">Cette semaine</SelectItem>
-                <SelectItem value="month">Ce mois</SelectItem>
-                <SelectItem value="custom">Période personnalisée</SelectItem>
+                <SelectItem value="day">{t('reports.today')}</SelectItem>
+                <SelectItem value="week">{t('reports.thisWeek')}</SelectItem>
+                <SelectItem value="month">{t('reports.thisMonth')}</SelectItem>
+                <SelectItem value="custom">{t('reports.customPeriod')}</SelectItem>
               </SelectContent>
             </Select>
             
@@ -164,11 +164,11 @@ export const RestaurantReports = () => {
             <div className="flex gap-2">
               <Button onClick={generatePDF} className="flex-1">
                 <Download className="h-4 w-4 mr-2" />
-                PDF
+                {t('reports.generatePDF')}
               </Button>
               <Button onClick={printReport} variant="outline" className="flex-1">
                 <Printer className="h-4 w-4 mr-2" />
-                Imprimer
+                {t('reports.print')}
               </Button>
             </div>
           </div>
@@ -181,7 +181,7 @@ export const RestaurantReports = () => {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Revenus totaux</p>
+                <p className="text-sm font-medium text-gray-600">{t('restaurant.totalRevenue')}</p>
                 <p className="text-2xl font-bold">{stats.totalRevenue.toLocaleString()} FCFA</p>
               </div>
               <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
@@ -195,7 +195,7 @@ export const RestaurantReports = () => {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Revenus du jour</p>
+                <p className="text-sm font-medium text-gray-600">{t('restaurant.todayRevenue')}</p>
                 <p className="text-2xl font-bold">{stats.todayRevenue.toLocaleString()} FCFA</p>
               </div>
               <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -209,9 +209,9 @@ export const RestaurantReports = () => {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Commandes totales</p>
+                <p className="text-sm font-medium text-gray-600">{t('restaurant.totalOrders')}</p>
                 <p className="text-2xl font-bold">{stats.totalOrders}</p>
-                <p className="text-xs text-gray-500">{stats.pendingOrders} en attente</p>
+                <p className="text-xs text-gray-500">{stats.pendingOrders} {t('restaurant.pendingOrders').toLowerCase()}</p>
               </div>
               <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
                 <ShoppingCart className="h-6 w-6 text-orange-600" />
@@ -224,9 +224,9 @@ export const RestaurantReports = () => {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Clients actifs</p>
+                <p className="text-sm font-medium text-gray-600">{t('restaurant.activeClients')}</p>
                 <p className="text-2xl font-bold">{stats.activeClients}</p>
-                <p className="text-xs text-gray-500">Panier moyen: {Math.round(stats.averageBasket)} FCFA</p>
+                <p className="text-xs text-gray-500">{t('restaurant.averageBasket')}: {Math.round(stats.averageBasket)} FCFA</p>
               </div>
               <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
                 <Users className="h-6 w-6 text-purple-600" />
@@ -239,48 +239,48 @@ export const RestaurantReports = () => {
       {/* Rapport détaillé */}
       <Card>
         <CardHeader>
-          <CardTitle>Rapport détaillé - {reportPeriod.startDate} au {reportPeriod.endDate}</CardTitle>
+          <CardTitle>{t('reports.detailedReport')} - {reportPeriod.startDate} al {reportPeriod.endDate}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="border-l-4 border-green-500 pl-4">
-                <p className="font-medium">Performance des ventes</p>
+                <p className="font-medium">{t('reports.salesPerformance')}</p>
                 <p className="text-sm text-gray-600">
-                  Revenus totaux: {stats.totalRevenue.toLocaleString()} FCFA
+                  {t('restaurant.totalRevenue')}: {stats.totalRevenue.toLocaleString()} FCFA
                 </p>
                 <p className="text-sm text-gray-600">
-                  Revenus journaliers: {stats.todayRevenue.toLocaleString()} FCFA
+                  {t('restaurant.todayRevenue')}: {stats.todayRevenue.toLocaleString()} FCFA
                 </p>
               </div>
               <div className="border-l-4 border-blue-500 pl-4">
-                <p className="font-medium">Activité des commandes</p>
+                <p className="font-medium">{t('reports.orderActivity')}</p>
                 <p className="text-sm text-gray-600">
-                  Total des commandes: {stats.totalOrders}
+                  {t('restaurant.totalOrders')}: {stats.totalOrders}
                 </p>
                 <p className="text-sm text-gray-600">
-                  Commandes en attente: {stats.pendingOrders}
+                  {t('restaurant.pendingOrders')}: {stats.pendingOrders}
                 </p>
               </div>
             </div>
             
             <div className="grid grid-cols-2 gap-4">
               <div className="border-l-4 border-purple-500 pl-4">
-                <p className="font-medium">Analyse clientèle</p>
+                <p className="font-medium">{t('reports.clientAnalysis')}</p>
                 <p className="text-sm text-gray-600">
-                  Clients actifs: {stats.activeClients}
+                  {t('restaurant.activeClients')}: {stats.activeClients}
                 </p>
                 <p className="text-sm text-gray-600">
-                  Panier moyen: {Math.round(stats.averageBasket).toLocaleString()} FCFA
+                  {t('restaurant.averageBasket')}: {Math.round(stats.averageBasket).toLocaleString()} FCFA
                 </p>
               </div>
               <div className="border-l-4 border-orange-500 pl-4">
-                <p className="font-medium">Efficacité opérationnelle</p>
+                <p className="font-medium">{t('reports.operationalEfficiency')}</p>
                 <p className="text-sm text-gray-600">
-                  Taux de commandes en attente: {stats.totalOrders > 0 ? Math.round((stats.pendingOrders / stats.totalOrders) * 100) : 0}%
+                  {t('reports.pendingRate')}: {stats.totalOrders > 0 ? Math.round((stats.pendingOrders / stats.totalOrders) * 100) : 0}%
                 </p>
                 <p className="text-sm text-gray-600">
-                  Revenus par client: {stats.activeClients > 0 ? Math.round(stats.totalRevenue / stats.activeClients).toLocaleString() : 0} FCFA
+                  {t('reports.revenuePerClient')}: {stats.activeClients > 0 ? Math.round(stats.totalRevenue / stats.activeClients).toLocaleString() : 0} FCFA
                 </p>
               </div>
             </div>

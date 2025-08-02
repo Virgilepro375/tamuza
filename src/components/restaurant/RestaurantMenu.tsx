@@ -1,5 +1,4 @@
 
-
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,10 +16,12 @@ import { useRestaurantCategories } from '@/hooks/useRestaurantCategories';
 import { ImageUpload } from '@/components/ImageUpload';
 import { RestaurantMenuCategories } from '@/components/restaurant/RestaurantMenuCategories';
 import { RestaurantStatusToggle } from '@/components/restaurant/RestaurantStatusToggle';
+import { useLanguage } from '@/hooks/useLanguage';
 import { toast } from 'sonner';
 
 export function RestaurantMenu() {
   const { id } = useParams();
+  const { t } = useLanguage();
   const { menuItems, loading, error, addMenuItem, updateMenuItem, deleteMenuItem } = useMenuItems(id || '');
   const { categories } = useRestaurantCategories();
   
@@ -39,7 +40,7 @@ export function RestaurantMenu() {
 
   // Grouper les éléments par catégorie
   const groupedItems = menuItems.reduce((acc, item) => {
-    const categoryName = item.category || 'Autres';
+    const categoryName = item.category || t('menu.others');
     if (!acc[categoryName]) {
       acc[categoryName] = [];
     }
@@ -50,12 +51,12 @@ export function RestaurantMenu() {
   const handleAddItem = async () => {
     try {
       if (!newItem.name || !newItem.price) {
-        toast.error('Veuillez remplir tous les champs obligatoires');
+        toast.error(t('menu.fillRequired'));
         return;
       }
 
       if (!id) {
-        toast.error('ID du restaurant manquant');
+        toast.error(t('menu.restaurantIdMissing'));
         return;
       }
 
@@ -69,34 +70,34 @@ export function RestaurantMenu() {
         restaurant_id: id
       });
 
-      toast.success('Plat ajouté avec succès');
+      toast.success(t('menu.dishAdded'));
       setIsAddingItem(false);
       setNewItem({ name: '', description: '', price: '', category: '', image_url: '' });
     } catch (error) {
       console.error('Error adding item:', error);
-      toast.error('Erreur lors de l\'ajout du plat');
+      toast.error(t('menu.addError'));
     }
   };
 
   const handleUpdateItem = async (id: string, updates: any) => {
     try {
       await updateMenuItem(id, updates);
-      toast.success('Plat mis à jour avec succès');
+      toast.success(t('menu.dishUpdated'));
       setEditingItem(null);
     } catch (error) {
       console.error('Error updating item:', error);
-      toast.error('Erreur lors de la mise à jour du plat');
+      toast.error(t('menu.updateError'));
     }
   };
 
   const handleDeleteItem = async (id: string) => {
-    if (window.confirm('Êtes-vous sûr de vouloir supprimer ce plat ?')) {
+    if (window.confirm(t('menu.deleteConfirm'))) {
       try {
         await deleteMenuItem(id);
-        toast.success('Plat supprimé avec succès');
+        toast.success(t('menu.dishDeleted'));
       } catch (error) {
         console.error('Error deleting item:', error);
-        toast.error('Erreur lors de la suppression du plat');
+        toast.error(t('menu.deleteError'));
       }
     }
   };
@@ -104,10 +105,10 @@ export function RestaurantMenu() {
   const toggleAvailability = async (item: any) => {
     try {
       await updateMenuItem(item.id, { is_available: !item.is_available });
-      toast.success(`Plat ${item.is_available ? 'désactivé' : 'activé'} avec succès`);
+      toast.success(item.is_available ? t('menu.dishDeactivated') : t('menu.dishActivated'));
     } catch (error) {
       console.error('Error toggling availability:', error);
-      toast.error('Erreur lors de la mise à jour de la disponibilité');
+      toast.error(t('menu.availabilityError'));
     }
   };
 
@@ -125,7 +126,7 @@ export function RestaurantMenu() {
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-delivery-orange mx-auto"></div>
-          <p className="mt-2 text-gray-600">Chargement du menu...</p>
+          <p className="mt-2 text-gray-600">{t('menu.loading')}</p>
         </div>
       </div>
     );
@@ -135,7 +136,7 @@ export function RestaurantMenu() {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center text-red-600">
-          <p>Erreur lors du chargement du menu</p>
+          <p>{t('common.error')}</p>
           <p className="text-sm">{error}</p>
         </div>
       </div>
@@ -146,9 +147,9 @@ export function RestaurantMenu() {
     <div className="space-y-6">
       <Tabs defaultValue="menu" className="w-full">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="status">Statut</TabsTrigger>
-          <TabsTrigger value="menu">Menu</TabsTrigger>
-          <TabsTrigger value="categories">Catégories</TabsTrigger>
+          <TabsTrigger value="status">{t('restaurant.status')}</TabsTrigger>
+          <TabsTrigger value="menu">{t('restaurant.menu')}</TabsTrigger>
+          <TabsTrigger value="categories">{t('admin.categories')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="status">
@@ -165,23 +166,23 @@ export function RestaurantMenu() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-              <h2 className="text-2xl font-bold">Gestion du Menu</h2>
-              <p className="text-gray-600">Gérez vos plats et leur disponibilité</p>
+              <h2 className="text-2xl font-bold">{t('menu.manage')}</h2>
+              <p className="text-gray-600">{t('menu.manageDesc')}</p>
             </div>
             <Dialog open={isAddingItem} onOpenChange={setIsAddingItem}>
               <DialogTrigger asChild>
                 <Button>
                   <Plus className="h-4 w-4 mr-2" />
-                  Ajouter un plat
+                  {t('menu.addDish')}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
-                  <DialogTitle>Ajouter un plat</DialogTitle>
+                  <DialogTitle>{t('menu.addDish')}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4">
                   <div>
-                    <Label htmlFor="itemName">Nom du plat *</Label>
+                    <Label htmlFor="itemName">{t('menu.dishName')} *</Label>
                     <Input 
                       id="itemName" 
                       placeholder="Ex: Pizza Margherita"
@@ -190,16 +191,16 @@ export function RestaurantMenu() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="itemDescription">Description</Label>
+                    <Label htmlFor="itemDescription">{t('menu.dishDescription')}</Label>
                     <Textarea 
                       id="itemDescription" 
-                      placeholder="Description du plat..."
+                      placeholder={t('menu.description') + '...'}
                       value={newItem.description}
                       onChange={(e) => setNewItem({...newItem, description: e.target.value})}
                     />
                   </div>
                   <div>
-                    <Label htmlFor="itemPrice">Prix (FCFA) *</Label>
+                    <Label htmlFor="itemPrice">{t('menu.dishPrice')} (FCFA) *</Label>
                     <Input 
                       id="itemPrice" 
                       type="number" 
@@ -210,16 +211,16 @@ export function RestaurantMenu() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="itemCategory">Catégorie</Label>
+                    <Label htmlFor="itemCategory">{t('menu.dishCategory')}</Label>
                     <Input 
                       id="itemCategory" 
-                      placeholder="Ex: Plats principaux"
+                      placeholder="Ex: Platos principales"
                       value={newItem.category}
                       onChange={(e) => setNewItem({...newItem, category: e.target.value})}
                     />
                   </div>
                   <div>
-                    <Label>Image du plat</Label>
+                    <Label>{t('menu.dishImage')}</Label>
                     <ImageUpload
                       value={newItem.image_url}
                       onChange={(url) => setNewItem({...newItem, image_url: url})}
@@ -228,10 +229,10 @@ export function RestaurantMenu() {
                   </div>
                   <div className="flex justify-end gap-2">
                     <Button variant="outline" onClick={() => setIsAddingItem(false)}>
-                      Annuler
+                      {t('common.cancel')}
                     </Button>
                     <Button onClick={handleAddItem}>
-                      Ajouter
+                      {t('menu.addDish')}
                     </Button>
                   </div>
                 </div>
@@ -244,7 +245,7 @@ export function RestaurantMenu() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
-                placeholder="Rechercher un plat..."
+                placeholder={t('menu.searchDish')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -255,7 +256,7 @@ export function RestaurantMenu() {
                 variant={selectedCategory === 'all' ? 'default' : 'outline'}
                 onClick={() => setSelectedCategory('all')}
               >
-                Tous
+                {t('restaurants.all')}
               </Button>
               {menuCategories.map((category) => (
                 <Button
@@ -292,7 +293,7 @@ export function RestaurantMenu() {
                               <div className="flex items-start justify-between">
                                 <div>
                                   <h3 className="font-semibold text-lg">{item.name}</h3>
-                                  <p className="text-gray-600 text-sm mb-2">{item.description || 'Aucune description'}</p>
+                                  <p className="text-gray-600 text-sm mb-2">{item.description || t('menu.description')}</p>
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-lg">{item.price.toLocaleString()} FCFA</span>
                                     <Badge 
@@ -300,7 +301,7 @@ export function RestaurantMenu() {
                                       className="cursor-pointer"
                                       onClick={() => toggleAvailability(item)}
                                     >
-                                      {item.is_available ? 'Disponible' : 'Indisponible'}
+                                      {item.is_available ? t('menu.available') : t('menu.unavailable')}
                                     </Badge>
                                   </div>
                                 </div>
@@ -338,7 +339,7 @@ export function RestaurantMenu() {
               
               return (
                 <div>
-                  <h3 className="text-xl font-semibold mb-4">Autres</h3>
+                  <h3 className="text-xl font-semibold mb-4">{t('menu.others')}</h3>
                   <div className="space-y-4">
                     {uncategorizedItems.map((item) => (
                       <Card key={item.id}>
@@ -353,7 +354,7 @@ export function RestaurantMenu() {
                               <div className="flex items-start justify-between">
                                 <div>
                                   <h3 className="font-semibold text-lg">{item.name}</h3>
-                                  <p className="text-gray-600 text-sm mb-2">{item.description || 'Aucune description'}</p>
+                                  <p className="text-gray-600 text-sm mb-2">{item.description || t('menu.description')}</p>
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-lg">{item.price.toLocaleString()} FCFA</span>
                                     <Badge 
@@ -361,7 +362,7 @@ export function RestaurantMenu() {
                                       className="cursor-pointer"
                                       onClick={() => toggleAvailability(item)}
                                     >
-                                      {item.is_available ? 'Disponible' : 'Indisponible'}
+                                      {item.is_available ? t('menu.available') : t('menu.unavailable')}
                                     </Badge>
                                   </div>
                                 </div>
@@ -396,10 +397,10 @@ export function RestaurantMenu() {
           {filteredItems.length === 0 && (
             <Card>
               <CardContent className="p-12 text-center">
-                <p className="text-gray-500 mb-4">Aucun plat trouvé</p>
+                <p className="text-gray-500 mb-4">{t('menu.noDishes')}</p>
                 <Button onClick={() => setIsAddingItem(true)}>
                   <Plus className="h-4 w-4 mr-2" />
-                  Ajouter votre premier plat
+                  {t('menu.addFirstDish')}
                 </Button>
               </CardContent>
             </Card>
@@ -409,4 +410,3 @@ export function RestaurantMenu() {
     </div>
   );
 }
-
