@@ -73,44 +73,34 @@ export const useWhatsAppRedirection = () => {
     console.log('Device info:', { isMobile, isTablet, isIOS, isAndroid, isTouchDevice });
     console.log('Opening WhatsApp URL:', whatsappUrl);
 
-    return new Promise((resolve) => {
-      try {
-        // Simplified approach for mobile devices
-        if (isMobile || isTablet || isTouchDevice) {
-          console.log('Opening WhatsApp on mobile/tablet device');
-          
-          // Use direct window.location.href for immediate redirection
-          // This is the most reliable method across all mobile browsers
-          window.location.href = whatsappUrl;
-          
-          // Always resolve as success since we can't reliably detect if WhatsApp opened
-          setTimeout(() => {
-            resolve(true);
-          }, 1000);
-          
-        } else {
-          // Desktop: use window.open
-          console.log('Opening WhatsApp on desktop');
-          const newWindow = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-          
-          if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
-            console.log('Popup blocked, using direct navigation');
-            window.location.href = whatsappUrl;
-          }
-          resolve(true);
-        }
-      } catch (error) {
-        console.error('Error opening WhatsApp:', error);
-        // Final fallback - always try direct navigation
-        try {
-          window.location.href = whatsappUrl;
-          resolve(true);
-        } catch (fallbackError) {
-          console.error('All methods failed:', fallbackError);
-          resolve(false);
-        }
+    try {
+      // Utilisation universelle de window.open avec target="_blank"
+      // Cela fonctionne sur tous les appareils :
+      // - Desktop : Ouvre WhatsApp Web dans un nouvel onglet
+      // - Mobile/Tablet : Ouvre l'app WhatsApp native si installée, sinon WhatsApp Web
+      const newWindow = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      
+      // Vérifier si la fenêtre a été ouverte avec succès
+      if (newWindow) {
+        console.log('WhatsApp window opened successfully');
+        return true;
+      } else {
+        // Si window.open est bloqué, essayer une redirection directe
+        console.log('Window.open blocked, trying direct navigation');
+        window.location.href = whatsappUrl;
+        return true;
       }
-    });
+    } catch (error) {
+      console.error('Error opening WhatsApp:', error);
+      // Dernier recours : redirection directe
+      try {
+        window.location.href = whatsappUrl;
+        return true;
+      } catch (fallbackError) {
+        console.error('All methods failed:', fallbackError);
+        return false;
+      }
+    }
   };
 
   const redirectToWhatsApp = async (
@@ -147,28 +137,30 @@ export const useWhatsAppRedirection = () => {
       // Encode message for URL
       const encodedMessage = encodeURIComponent(message);
       
-      // Create WhatsApp URL
+      // Create WhatsApp URL using official wa.me format
       const whatsappUrl = `https://wa.me/${formattedNumber}?text=${encodedMessage}`;
       
-      // Show success toast immediately on mobile for better UX
-      if (isMobile || isTablet || isTouchDevice) {
-        toast.success('Redirection vers WhatsApp...');
-      }
+      // Show loading toast
+      toast.loading('Ouverture de WhatsApp...');
       
-      // Open WhatsApp with device-specific method
-      const success = await openWhatsAppOnDevice(whatsappUrl);
+      // Open WhatsApp with universal method
+      const success = openWhatsAppOnDevice(whatsappUrl);
       
-      if (!isMobile && !isTablet && !isTouchDevice) {
+      // Clear loading toast and show result
+      setTimeout(() => {
         if (success) {
+          toast.dismiss();
           toast.success('Redirection vers WhatsApp réussie');
         } else {
+          toast.dismiss();
           toast.error('Impossible d\'ouvrir WhatsApp');
         }
-      }
+      }, 1000);
       
       return success;
     } catch (error) {
       console.error('Error redirecting to WhatsApp:', error);
+      toast.dismiss();
       toast.error('Erreur lors de la redirection vers WhatsApp: ' + (error as Error).message);
       return false;
     } finally {
