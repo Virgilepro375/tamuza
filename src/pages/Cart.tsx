@@ -17,7 +17,7 @@ import { toast } from 'sonner';
 
 const Cart = () => {
   const navigate = useNavigate();
-  const { cartItems, removeFromCart, updateQuantity, clearCart, getTotalPrice, getSubtotalPrice } = useCart();
+  const { cartItems, removeItem, updateQuantity, clearCart, getTotalPrice, getSubtotalPrice } = useCart();
   const { user } = useAuth();
   const { t } = useLanguage();
   const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>('delivery');
@@ -196,7 +196,7 @@ const Cart = () => {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => removeFromCart(item.id)}
+                          onClick={() => removeItem(item.id)}
                           className="text-red-600 hover:text-red-700"
                         >
                           <Trash2 className="h-4 w-4" />
