@@ -12,9 +12,9 @@ export interface PlatformSettingsDisplay {
 
 export const usePlatformSettingsDisplay = () => {
   const [settings, setSettings] = useState<PlatformSettingsDisplay>({
-    siteName: 'Food Delivery',
+    siteName: 'Delivero',
     siteDescription: 'Plataforma de entrega de comida',
-    adminEmail: 'admin@fooddelivery.com',
+    adminEmail: 'admin@delivero.com',
     supportPhone: '+225 0123456789',
     isLoading: true
   });
@@ -44,9 +44,9 @@ export const usePlatformSettingsDisplay = () => {
         });
 
         setSettings({
-          siteName: settingsMap.site_name || 'Food Delivery',
+          siteName: settingsMap.site_name || 'Delivero',
           siteDescription: settingsMap.site_description || 'Plataforma de entrega de comida',
-          adminEmail: settingsMap.admin_email || 'admin@fooddelivery.com',
+          adminEmail: settingsMap.admin_email || 'admin@delivero.com',
           supportPhone: settingsMap.support_phone || '+225 0123456789',
           isLoading: false
         });

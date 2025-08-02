@@ -14,80 +14,87 @@ export function AdminStats({ className }: AdminStatsProps) {
   const { t } = useLanguage();
   const queryClient = useQueryClient();
   
-  const { data: stats, isLoading } = useQuery({
+  const { data: stats, isLoading, error } = useQuery({
     queryKey: ['admin-stats'],
     queryFn: async () => {
       console.log('Fetching admin stats...');
 
-      // Récupérer toutes les commandes avec plus de détails
-      const { data: orders, error: ordersError } = await supabase
-        .from('orders')
-        .select(`
-          *,
-          restaurant:restaurants(name),
-          profiles:user_id(first_name, last_name)
-        `);
+      try {
+        // Vérifier d'abord si on est admin
+        const { data: { user } } = await supabase.auth.getUser();
+        console.log('Current user:', user?.id);
 
-      if (ordersError) {
-        console.error('Error fetching orders:', ordersError);
-        throw ordersError;
+        // Récupérer toutes les commandes (en tant qu'admin, on devrait tout voir)
+        const { data: orders, error: ordersError } = await supabase
+          .from('orders')
+          .select(`
+            *,
+            restaurant:restaurants(name),
+            profiles:user_id(first_name, last_name)
+          `);
+
+        if (ordersError) {
+          console.error('Error fetching orders:', ordersError);
+          throw ordersError;
+        }
+
+        console.log('Admin orders fetched:', orders?.length || 0, 'orders');
+        console.log('Sample orders:', orders?.slice(0, 3));
+
+        // Récupérer tous les clients
+        const { data: clients, error: clientsError } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('user_type', 'client');
+
+        if (clientsError) {
+          console.error('Error fetching clients:', clientsError);
+          throw clientsError;
+        }
+
+        console.log('Admin clients fetched:', clients?.length || 0, 'clients');
+
+        // Récupérer tous les restaurants
+        const { data: restaurants, error: restaurantsError } = await supabase
+          .from('restaurants')
+          .select('*');
+
+        if (restaurantsError) {
+          console.error('Error fetching restaurants:', restaurantsError);
+          throw restaurantsError;
+        }
+
+        console.log('Admin restaurants fetched:', restaurants?.length || 0, 'restaurants');
+
+        // Calculer les statistiques
+        const totalOrders = orders?.length || 0;
+        const activeRestaurants = restaurants?.filter(r => r.is_open).length || 0;
+        const totalClients = clients?.length || 0;
+        
+        // Calculer le chiffre d'affaires total (toutes les commandes sauf annulées)
+        const validOrders = orders?.filter(order => order.status !== 'cancelled') || [];
+        const totalRevenue = validOrders.reduce((sum, order) => {
+          const amount = Number(order.total_amount) || 0;
+          return sum + amount;
+        }, 0);
+
+        const calculatedStats = {
+          totalOrders,
+          newClients: totalClients,
+          activeRestaurants,
+          totalRevenue
+        };
+
+        console.log('Final calculated stats:', calculatedStats);
+        return calculatedStats;
+
+      } catch (error) {
+        console.error('Error in admin stats query:', error);
+        throw error;
       }
-
-      console.log('Raw orders data:', orders);
-
-      // Récupérer tous les utilisateurs clients
-      const { data: clients, error: clientsError } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_type', 'client');
-
-      if (clientsError) {
-        console.error('Error fetching clients:', clientsError);
-        throw clientsError;
-      }
-
-      console.log('Clients data:', clients);
-
-      // Récupérer tous les restaurants (ouverts et fermés)
-      const { data: restaurants, error: restaurantsError } = await supabase
-        .from('restaurants')
-        .select('*');
-
-      if (restaurantsError) {
-        console.error('Error fetching restaurants:', restaurantsError);
-        throw restaurantsError;
-      }
-
-      console.log('Restaurants data:', restaurants);
-
-      // Calculer les statistiques
-      const totalOrders = orders?.length || 0;
-      const activeRestaurants = restaurants?.filter(r => r.is_open).length || 0;
-      const totalClients = clients?.length || 0;
-      
-      // Calculer le chiffre d'affaires total (toutes les commandes sauf annulées)
-      const validOrders = orders?.filter(order => order.status !== 'cancelled') || [];
-      const totalRevenue = validOrders.reduce((sum, order) => {
-        const amount = Number(order.total_amount) || 0;
-        return sum + amount;
-      }, 0);
-
-      console.log('Calculated stats:', {
-        totalOrders,
-        totalClients,
-        activeRestaurants,
-        totalRevenue,
-        validOrdersCount: validOrders.length
-      });
-
-      return {
-        totalOrders,
-        newClients: totalClients,
-        activeRestaurants,
-        totalRevenue
-      };
     },
-    refetchInterval: 30000 // Actualiser toutes les 30 secondes
+    refetchInterval: 30000,
+    retry: 3
   });
 
   // Écouter les changements en temps réel
@@ -147,6 +154,15 @@ export function AdminStats({ className }: AdminStatsProps) {
     };
   }, [queryClient]);
 
+  // Log des erreurs et du statut
+  if (error) {
+    console.error('Admin stats error:', error);
+  }
+
+  if (isLoading) {
+    console.log('Admin stats loading...');
+  }
+
   const statsData = [
     {
       title: t('stats.totalOrders'),
@@ -184,6 +200,13 @@ export function AdminStats({ className }: AdminStatsProps) {
 
   return (
     <div className={`space-y-6 ${className}`}>
+      {/* Debug info */}
+      {error && (
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+          Error cargando estadísticas: {error.message}
+        </div>
+      )}
+      
       {/* Estadísticas principales */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {statsData.map((stat, index) => (

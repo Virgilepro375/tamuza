@@ -238,7 +238,9 @@ const translations: { [key: string]: Translation } = {
     "profile.username": "Username",
     "profile.email": "Email",
     "profile.edit": "Edit",
-    "profile.language": "Language"
+    "profile.language": "Language",
+    "profile.noOrders": "No orders",
+    "profile.startOrdering": "Start ordering",
   },
   es: {
     "home.title": "Bienvenido",
@@ -465,7 +467,9 @@ const translations: { [key: string]: Translation } = {
     "profile.username": "Nombre de Usuario",
     "profile.email": "Email",
     "profile.edit": "Editar",
-    "profile.language": "Idioma"
+    "profile.language": "Idioma",
+    "profile.noOrders": "Sin pedidos",
+    "profile.startOrdering": "Empezar a pedir",
   },
   fr: {
     "home.title": "Bienvenue",
@@ -692,7 +696,9 @@ const translations: { [key: string]: Translation } = {
     "profile.username": "Nom d'utilisateur",
     "profile.email": "Email",
     "profile.edit": "Modifier",
-    "profile.language": "Langue"
+    "profile.language": "Langue",
+    "profile.noOrders": "Aucune commande",
+    "profile.startOrdering": "Commencer à commander",
   }
 };
 
