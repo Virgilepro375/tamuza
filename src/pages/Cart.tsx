@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ShoppingCart, Minus, Plus, Trash2, MessageCircle } from 'lucide-react';
+import { ArrowLeft, ShoppingCart, Minus, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,7 +11,6 @@ import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
 import PaymentMethodSelector from '@/components/PaymentMethodSelector';
-import { WhatsAppRedirectionOption } from '@/components/WhatsAppRedirectionOption';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -26,11 +25,9 @@ const Cart = () => {
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('cash');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showWhatsApp, setShowWhatsApp] = useState(false);
   
   // Obtenir les détails du restaurant du premier article du panier
   const restaurantId = cartItems.length > 0 ? cartItems[0].restaurantId : null;
-  const restaurantName = cartItems.length > 0 ? cartItems[0].restaurant : '';
   const deliveryFee = deliveryType === 'delivery' ? 1000 : 0;
 
   // Calculer le sous-total
@@ -43,7 +40,7 @@ const Cart = () => {
     return getSubtotalPrice() + deliveryFee;
   };
 
-  const handleSubmitOrder = async (skipWhatsApp: boolean = false) => {
+  const handleSubmitOrder = async () => {
     if (!user) {
       toast.error(t('cart.loginRequired'));
       navigate('/login');
@@ -320,25 +317,13 @@ const Cart = () => {
                   onMethodChange={setPaymentMethod}
                 />
 
-                <div className="space-y-3">
-                  <Button
-                    onClick={() => handleSubmitOrder(true)}
-                    disabled={isSubmitting}
-                    className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
-                  >
-                    {isSubmitting ? t('message.loading') : t('cart.submitOrder')}
-                  </Button>
-
-                  {restaurantId && (
-                    <WhatsAppRedirectionOption
-                      enabled={showWhatsApp}
-                      onToggle={setShowWhatsApp}
-                      restaurantName={restaurantName}
-                      restaurantWhatsApp="+240123456789"
-                      messagePreview="Test message preview"
-                    />
-                  )}
-                </div>
+                <Button
+                  onClick={handleSubmitOrder}
+                  disabled={isSubmitting}
+                  className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
+                >
+                  {isSubmitting ? t('message.loading') : t('cart.submitOrder')}
+                </Button>
               </CardContent>
             </Card>
           </div>
