@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { useLanguage } from '@/hooks/useLanguage';
 
 interface OrderDetails {
   id: string;
@@ -43,7 +42,6 @@ const OrderTracking = () => {
   const { orderId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { t } = useLanguage();
   const [order, setOrder] = useState<OrderDetails | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -131,7 +129,7 @@ const OrderTracking = () => {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-delivery-orange mx-auto"></div>
-          <p className="mt-4 text-gray-600">{t('order.loadingOrder')}</p>
+          <p className="mt-4 text-gray-600">Chargement de la commande...</p>
         </div>
       </div>
     );
@@ -141,10 +139,10 @@ const OrderTracking = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <p className="text-gray-600 mb-4">{t('order.orderNotFound')}</p>
+          <p className="text-gray-600 mb-4">Commande introuvable</p>
           <Link to="/profile">
             <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
-              {t('order.backToProfile')}
+              Retour au profil
             </Button>
           </Link>
         </div>
@@ -155,23 +153,23 @@ const OrderTracking = () => {
   // Définir les étapes selon le type de commande
   const getStatusSteps = () => {
     const baseSteps = [
-      { key: 'pending', label: t('order.pending'), icon: CheckCircle },
-      { key: 'confirmed', label: t('order.confirmed'), icon: CheckCircle },
-      { key: 'preparing', label: t('order.preparing'), icon: ChefHat }
+      { key: 'pending', label: 'Commande en attente', icon: CheckCircle },
+      { key: 'confirmed', label: 'Commande confirmée', icon: CheckCircle },
+      { key: 'preparing', label: 'En préparation', icon: ChefHat }
     ];
 
     if (order.delivery_type === 'delivery') {
       return [
         ...baseSteps,
-        { key: 'ready', label: t('order.ready'), icon: Package },
-        { key: 'delivering', label: t('order.delivering'), icon: Truck },
-        { key: 'delivered', label: t('order.delivered'), icon: CheckCircle }
+        { key: 'ready', label: 'Prêt pour livraison', icon: Package },
+        { key: 'delivering', label: 'En cours de livraison', icon: Truck },
+        { key: 'delivered', label: 'Livrée', icon: CheckCircle }
       ];
     } else {
       return [
         ...baseSteps,
-        { key: 'ready', label: t('order.ready'), icon: Package },
-        { key: 'collected', label: t('order.collected'), icon: CheckCircle }
+        { key: 'ready', label: 'Prêt à emporter', icon: Package },
+        { key: 'collected', label: 'Récupérée', icon: CheckCircle }
       ];
     }
   };
@@ -211,10 +209,6 @@ const OrderTracking = () => {
 
   const orderNumber = '#' + order.id.slice(-6).toUpperCase();
 
-  const getDeliveryTypeText = (type: string) => {
-    return type === 'delivery' ? t('cart.delivery') : t('cart.pickup');
-  };
-
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-2xl mx-auto px-4 py-8">
@@ -222,18 +216,18 @@ const OrderTracking = () => {
           <Link to="/profile">
             <Button variant="outline" className="mr-4">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              {t('order.backToProfile')}
+              Retour au profil
             </Button>
           </Link>
-          <h1 className="text-3xl font-bold">{t('order.tracking')}</h1>
+          <h1 className="text-3xl font-bold">Suivi de commande</h1>
         </div>
 
         <Card className="mb-6">
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
-              <span>{t('cart.orderNumber')} {orderNumber}</span>
+              <span>Commande {orderNumber}</span>
               <Badge className="bg-green-100 text-green-800">
-                {getDeliveryTypeText(order.delivery_type)}
+                {order.delivery_type === 'delivery' ? 'Livraison' : 'À emporter'}
               </Badge>
             </CardTitle>
           </CardHeader>
@@ -241,9 +235,9 @@ const OrderTracking = () => {
             <div className="flex items-center space-x-3">
               <Clock className="h-5 w-5 text-gray-400" />
               <div>
-                <p className="font-medium">{t('order.orderedOn')}</p>
+                <p className="font-medium">Commandé le</p>
                 <p className="text-sm text-gray-600">
-                  {new Date(order.created_at).toLocaleDateString('es-ES', {
+                  {new Date(order.created_at).toLocaleDateString('fr-FR', {
                     day: 'numeric',
                     month: 'long',
                     year: 'numeric',
@@ -258,7 +252,7 @@ const OrderTracking = () => {
               <div className="flex items-center space-x-3">
                 <MapPin className="h-5 w-5 text-gray-400" />
                 <div>
-                  <p className="font-medium">{t('cart.deliveryAddress')}</p>
+                  <p className="font-medium">Adresse de livraison</p>
                   <p className="text-sm text-gray-600">{order.delivery_address}</p>
                 </div>
               </div>
@@ -268,9 +262,9 @@ const OrderTracking = () => {
               <div className="flex items-center space-x-3">
                 <Clock className="h-5 w-5 text-gray-400" />
                 <div>
-                  <p className="font-medium">{t('order.estimatedTime')}</p>
+                  <p className="font-medium">Heure estimée</p>
                   <p className="text-sm text-gray-600">
-                    {new Date(order.estimated_delivery_time).toLocaleTimeString('es-ES', {
+                    {new Date(order.estimated_delivery_time).toLocaleTimeString('fr-FR', {
                       hour: '2-digit',
                       minute: '2-digit'
                     })}
@@ -283,7 +277,7 @@ const OrderTracking = () => {
               <div className="flex items-center space-x-3">
                 <Phone className="h-5 w-5 text-gray-400" />
                 <div>
-                  <p className="font-medium">{t('cart.restaurantContact')}</p>
+                  <p className="font-medium">Contact restaurant</p>
                   <p className="text-sm text-gray-600">{order.restaurant.phone}</p>
                 </div>
               </div>
@@ -291,7 +285,7 @@ const OrderTracking = () => {
 
             {order.deliverer && (
               <div className="bg-blue-50 rounded-lg p-4">
-                <h4 className="font-medium mb-2">{t('order.yourDeliverer')}</h4>
+                <h4 className="font-medium mb-2">Votre livreur</h4>
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-medium">{order.deliverer.name}</p>
@@ -312,7 +306,7 @@ const OrderTracking = () => {
 
         <Card className="mb-6">
           <CardHeader>
-            <CardTitle>{t('order.orderStatus')}</CardTitle>
+            <CardTitle>État de la commande</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -338,7 +332,7 @@ const OrderTracking = () => {
                         {step.label}
                       </p>
                       {status === 'current' && (
-                        <p className="text-sm text-gray-500 mt-1">{t('order.inProgress')}</p>
+                        <p className="text-sm text-gray-500 mt-1">En cours...</p>
                       )}
                     </div>
                   </div>
@@ -350,7 +344,7 @@ const OrderTracking = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>{t('cart.orderDetails')}</CardTitle>
+            <CardTitle>Détails de la commande</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
@@ -369,7 +363,7 @@ const OrderTracking = () => {
               
               <div className="border-t pt-3">
                 <div className="flex justify-between font-bold text-lg">
-                  <span>{t('cart.total')}</span>
+                  <span>Total</span>
                   <span className="text-delivery-orange">{order.total_amount} FCFA</span>
                 </div>
               </div>
@@ -380,14 +374,14 @@ const OrderTracking = () => {
         <div className="mt-6 text-center">
           <Link to="/">
             <Button variant="outline" className="mr-4">
-              {t('order.backToHome')}
+              Retour à l'accueil
             </Button>
           </Link>
           <Button 
             variant="outline"
             onClick={() => console.log('Contacter le support')}
           >
-            {t('order.contactSupport')}
+            Contacter le support
           </Button>
         </div>
       </div>

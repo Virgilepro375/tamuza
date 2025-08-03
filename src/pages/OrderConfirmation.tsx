@@ -1,128 +1,213 @@
 
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Clock, MapPin, Phone, CheckCircle, MessageCircle } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { CheckCircle, Clock, MapPin, Phone, XCircle, MessageCircle, Smartphone, Tablet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useOrders } from '@/hooks/useOrders';
+import { Badge } from '@/components/ui/badge';
 import { useOrderCancellation } from '@/hooks/useOrderCancellation';
+import { useAuth } from '@/hooks/useAuth';
+import { useMobileDetection } from '@/hooks/useMobileDetection';
+import { supabase } from '@/integrations/supabase/client';
+import { Order } from '@/hooks/useOrders';
 import { useWhatsAppRedirection } from '@/hooks/useWhatsAppRedirection';
 import { useWhatsAppTemplates } from '@/hooks/useWhatsAppTemplates';
-import { useLanguage } from '@/hooks/useLanguage';
-import { useMobileDetection } from '@/hooks/useMobileDetection';
+import { usePlatformSettingsDisplay } from '@/hooks/usePlatformSettingsDisplay';
 import { toast } from 'sonner';
 
 const OrderConfirmation = () => {
-  const { orderId } = useParams<{ orderId: string }>();
-  const [order, setOrder] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const { fetchOrderById } = useOrders();
+  const navigate = useNavigate();
+  const { orderId } = useParams();
+  const { user } = useAuth();
   const { cancelOrder, canCancelOrder, isLoading: isCancelling } = useOrderCancellation();
-  const { redirectToWhatsApp, loading: whatsappLoading } = useWhatsAppRedirection();
-  const { getTemplateByRestaurant } = useWhatsAppTemplates();
-  const { t } = useLanguage();
-  const { isMobile } = useMobileDetection();
+  const { isMobile, isTablet, isTouchDevice, deviceType, isIOS, isAndroid } = useMobileDetection();
+  const [order, setOrder] = useState<Order | null>(null);
+  const [loading, setLoading] = useState(true);
+  const { processTemplate, recordRedirection, redirectToWhatsApp, deviceInfo } = useWhatsAppRedirection();
+  const { getDefaultTemplate } = useWhatsAppTemplates(
+    order?.restaurant_id || undefined
+  );
+  const { siteName } = usePlatformSettingsDisplay();
 
-  useEffect(() => {
-    const loadOrder = async () => {
-      if (!orderId) {
-        setLoading(false);
-        return;
-      }
-      
-      console.log('Loading order:', orderId);
-      setLoading(true);
-      
-      try {
-        const orderData = await fetchOrderById(orderId);
-        if (orderData) {
-          console.log('Order loaded successfully:', orderData);
-          setOrder(orderData);
-        } else {
-          console.log('Order not found');
-        }
-      } catch (error) {
-        console.error('Error loading order:', error);
-        toast.error('Erreur lors du chargement de la commande');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadOrder();
-  }, [orderId, fetchOrderById]); // Seulement se déclencher quand l'orderId change
-
-  const handleCancelOrder = async () => {
-    if (!orderId) return;
-    
-    const success = await cancelOrder(orderId);
-    if (success) {
-      // Recharger les données de la commande
-      const updatedOrder = await fetchOrderById(orderId);
-      if (updatedOrder) {
-        setOrder(updatedOrder);
-      }
+  // Responsive classes based on device
+  const getResponsiveClasses = () => {
+    if (isMobile) {
+      return {
+        container: 'max-w-full px-3 py-4',
+        title: 'text-xl',
+        card: 'mb-4',
+        button: 'w-full py-3 text-base',
+        text: 'text-base',
+        badge: 'text-sm px-2 py-1'
+      };
+    } else if (isTablet) {
+      return {
+        container: 'max-w-3xl px-4 py-6',
+        title: 'text-2xl',
+        card: 'mb-5',
+        button: 'w-full py-3 text-base',
+        text: 'text-base',
+        badge: 'text-sm px-3 py-1'
+      };
+    } else {
+      return {
+        container: 'max-w-2xl px-4 py-8',
+        title: 'text-3xl',
+        card: 'mb-6',
+        button: 'w-full sm:w-auto',
+        text: '',
+        badge: ''
+      };
     }
   };
 
-  const handleWhatsAppRedirection = async () => {
-    if (!order || !order.restaurant?.phone) {
-      toast.error('Numéro WhatsApp du restaurant non disponible');
+  const classes = getResponsiveClasses();
+
+  useEffect(() => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    
+    if (!orderId) {
+      navigate('/restaurants');
+      return;
+    }
+
+    fetchOrder();
+  }, [user, orderId, navigate]);
+
+  const fetchOrder = async () => {
+    if (!orderId) return;
+    
+    try {
+      setLoading(true);
+      console.log('Fetching order:', orderId, 'Device:', deviceType);
+      
+      const { data, error } = await supabase
+        .from('orders')
+        .select(`
+          *,
+          restaurant:restaurants(name, phone, whatsapp_number),
+          deliverer:deliverers(name, phone, whatsapp_number, vehicle, rating),
+          order_items(
+            id,
+            quantity,
+            unit_price,
+            total_price,
+            menu_item:menu_items(name)
+          )
+        `)
+        .eq('id', orderId)
+        .eq('user_id', user?.id)
+        .single();
+
+      if (error) {
+        console.error('Error fetching order:', error);
+        navigate('/restaurants');
+        return;
+      }
+
+      console.log('Order fetched successfully:', data);
+      setOrder(data as Order);
+    } catch (error) {
+      console.error('Error:', error);
+      navigate('/restaurants');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCancelOrder = async () => {
+    if (!order) return;
+    
+    console.log('Cancelling order on device:', deviceType);
+    const success = await cancelOrder(order.id);
+    if (success) {
+      await fetchOrder();
+      setTimeout(() => {
+        navigate('/');
+      }, 2000);
+    }
+  };
+
+  const handleWhatsAppConfirmation = async () => {
+    if (!order || !order.restaurant?.whatsapp_number) {
+      toast.error('Número WhatsApp del restaurant no disponible');
       return;
     }
 
     try {
-      // Récupérer le template du restaurant
-      const template = await getTemplateByRestaurant(order.restaurant_id);
-      
-      // Préparer les données pour le message
-      const itemsList = order.order_items?.map((item: any) => 
-        `${item.quantity}x ${item.menu_item?.name || 'Article'} - ${(item.total_price * 100).toLocaleString('fr-FR')} FCFA`
-      ).join('\n') || '';
+      console.log('=== WhatsApp Confirmation ===');
+      console.log('Device:', deviceType, 'iOS:', isIOS, 'Android:', isAndroid);
+      console.log('Order:', order.id);
 
-      const deliveryInfo = order.delivery_type === 'delivery' 
-        ? `📍 Livraison: ${order.delivery_address}`
-        : '📍 Type: À emporter';
-
-      const paymentText = order.payment_method === 'cash' ? 'Efectivo' : 
-                         order.payment_method === 'mobile_money' ? 'Mobile Money' : 'Tarjeta';
-
-      // Construire le message WhatsApp
-      let message = template?.template_content || 
-        `¡Hola! He realizado un pedido en {{platformName}}.\n\n👤 Cliente: {{customerName}}\n📱 Teléfono: {{customerPhone}}\n🛒 Pedido:\n{{itemsList}}\n\n💰 Total: {{totalAmount}} FCFA\n💳 Método de pago: {{paymentMethod}}\n📍 {{deliveryInfo}}\n\n{{#notes}}📝 Instrucciones especiales: {{notes}}{{/notes}}\n\n¡Gracias por confirmar el pedido! 🙏`;
-
-      // Remplacer les variables du template
-      message = message
-        .replace(/{{platformName}}/g, 'DELIVERO')
-        .replace(/{{customerName}}/g, 'Cliente')
-        .replace(/{{customerPhone}}/g, order.phone || '')
-        .replace(/{{itemsList}}/g, itemsList)
-        .replace(/{{totalAmount}}/g, order.total_amount.toLocaleString('fr-FR'))
-        .replace(/{{paymentMethod}}/g, paymentText)
-        .replace(/{{deliveryInfo}}/g, deliveryInfo);
-
-      // Gérer les notes conditionnelles
-      if (order.notes && order.notes.trim()) {
-        message = message.replace(/{{#notes}}(.*?){{\/notes}}/gs, '$1');
-        message = message.replace(/{{notes}}/g, order.notes);
-      } else {
-        message = message.replace(/{{#notes}}(.*?){{\/notes}}/gs, '');
+      const template = getDefaultTemplate();
+      if (!template) {
+        toast.error('Template WhatsApp no disponible');
+        return;
       }
 
-      // Rediriger vers WhatsApp
-      await redirectToWhatsApp(order.restaurant.phone, message, true);
+      const itemsList = order.order_items?.map(item => 
+        `• ${item.menu_item?.name || 'Artículo'} x${item.quantity} - ${item.total_price.toFixed(0)} FCFA`
+      ).join('\n') || '';
+
+      const messageData = {
+        platformName: siteName || 'Food Delivery',
+        customerName: user?.user_metadata?.first_name || 'Cliente',
+        customerPhone: user?.phone || '',
+        itemsList,
+        totalAmount: order.total_amount.toFixed(0),
+        paymentMethod: 'Efectivo',
+        deliveryInfo: order.delivery_type === 'delivery' ? 
+          `Entrega a domicilio: ${order.delivery_address || ''}` : 
+          'Recoger en restaurant',
+        notes: order.notes || null
+      };
+
+      const processedMessage = processTemplate(template.template_content, messageData);
+
+      // Record redirection
+      await recordRedirection({
+        orderId: order.id,
+        restaurantId: order.restaurant_id,
+        customerPhone: user?.phone || '',
+        restaurantWhatsApp: order.restaurant.whatsapp_number,
+        messageContent: processedMessage,
+        userChoice: true
+      });
+
+      // Redirect to WhatsApp
+      const success = await redirectToWhatsApp(
+        order.restaurant.whatsapp_number,
+        processedMessage,
+        true
+      );
+
+      if (success) {
+        console.log('WhatsApp redirection successful');
+      }
     } catch (error) {
-      console.error('Erreur lors de la redirection WhatsApp:', error);
-      toast.error('Erreur lors de l\'ouverture de WhatsApp');
+      console.error('Error during WhatsApp confirmation:', error);
+      toast.error('Error al redirigir a WhatsApp');
     }
+  };
+
+  // Check if order can be cancelled
+  const cancellationInfo = order ? canCancelOrder(order) : { canCancel: false, reason: '' };
+
+  const getDeviceIcon = () => {
+    if (isMobile) return <Smartphone className="h-4 w-4 ml-2 text-blue-500" />;
+    if (isTablet) return <Tablet className="h-4 w-4 ml-2 text-green-500" />;
+    return null;
   };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-delivery-orange mx-auto mb-4"></div>
-          <p>Chargement de votre commande...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-delivery-orange mx-auto"></div>
+          <p className={`mt-4 text-gray-600 ${classes.text}`}>Chargement de votre commande...</p>
         </div>
       </div>
     );
@@ -130,14 +215,19 @@ const OrderConfirmation = () => {
 
   if (!order) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="max-w-2xl mx-auto px-4 py-8">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-900 mb-4">Commande introuvable</h1>
-            <p className="text-gray-600 mb-8">Cette commande n'existe pas ou vous n'y avez pas accès.</p>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-gray-400 mb-4">
+            <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <h2 className={`font-semibold mb-4 text-gray-700 ${classes.title}`}>Commande introuvable</h2>
+          <p className={`text-gray-600 mb-8 ${classes.text}`}>Nous n'avons pas pu trouver cette commande.</p>
+          <div className="space-y-4">
             <Link to="/restaurants">
-              <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
-                Retour aux restaurants
+              <Button className={`bg-delivery-orange hover:bg-delivery-orange-hover ${classes.button}`}>
+                Découvrir les restaurants
               </Button>
             </Link>
           </div>
@@ -146,167 +236,164 @@ const OrderConfirmation = () => {
     );
   }
 
-  const { canCancel, reason, remainingMinutes } = canCancelOrder(order);
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'confirmed': return 'text-blue-600';
-      case 'preparing': return 'text-yellow-600';
-      case 'ready': return 'text-green-600';
-      case 'delivered': return 'text-green-700';
-      case 'cancelled': return 'text-red-600';
-      default: return 'text-gray-600';
-    }
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'pending': return 'En attente';
-      case 'confirmed': return 'Confirmée';
-      case 'preparing': return 'En préparation';
-      case 'ready': return 'Prête';
-      case 'delivered': return 'Livrée';
-      case 'cancelled': return 'Annulée';
-      default: return status;
-    }
-  };
-
+  const orderNumber = '#' + order.id.slice(-6).toUpperCase();
+  
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        <div className="flex items-center mb-6">
-          <Link to="/profile">
-            <Button variant="outline" className="mr-4">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Retour
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-2xl font-bold">Commande #{order.id.slice(-6).toUpperCase()}</h1>
-            <p className={`text-sm font-medium ${getStatusColor(order.status)}`}>
-              {getStatusText(order.status)}
-            </p>
-          </div>
+      <div className={`mx-auto ${classes.container}`}>
+        <div className="text-center mb-8">
+          <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4 animate-order-success" />
+          <h1 className={`font-bold text-gray-900 mb-2 flex items-center justify-center ${classes.title}`}>
+            Commande confirmée !
+            {getDeviceIcon()}
+          </h1>
+          <p className={`text-gray-600 ${classes.text}`}>
+            Votre commande a été envoyée au restaurant
+          </p>
         </div>
 
-        <div className="space-y-6">
-          {/* Statut et informations principales */}
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex items-center">
-                  <CheckCircle className="h-5 w-5 text-green-600 mr-2" />
+        <Card className={classes.card}>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between">
+              <span className={isMobile ? 'text-lg' : ''}>Commande {orderNumber}</span>
+              <Badge className={`${
+                order.status === 'cancelled' ? 'bg-red-100 text-red-800' :
+                order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 
+                'bg-green-100 text-green-800'
+              } ${classes.badge}`}>
+                {order.status === 'pending' ? 'En attente' : 
+                 order.status === 'confirmed' ? 'Confirmée' :
+                 order.status === 'preparing' ? 'En préparation' :
+                 order.status === 'ready' ? 'Prête' :
+                 order.status === 'delivered' ? 'Livrée' : 
+                 order.status === 'cancelled' ? 'Annulée' : 'Statut inconnu'}
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center space-x-3">
+              <Clock className="h-5 w-5 text-gray-400" />
+              <div>
+                <p className={`font-medium ${classes.text}`}>Temps de livraison estimé</p>
+                <p className="text-sm text-gray-600">25-35 minutes</p>
+              </div>
+            </div>
+            
+            {order.delivery_type === 'delivery' && order.delivery_address && (
+              <div className="flex items-center space-x-3">
+                <MapPin className="h-5 w-5 text-gray-400" />
+                <div>
+                  <p className={`font-medium ${classes.text}`}>Adresse de livraison</p>
+                  <p className="text-sm text-gray-600">{order.delivery_address}</p>
+                </div>
+              </div>
+            )}
+
+            {order.restaurant?.phone && (
+              <div className="flex items-center space-x-3">
+                <Phone className="h-5 w-5 text-gray-400" />
+                <div>
+                  <p className={`font-medium ${classes.text}`}>Contact restaurant</p>
+                  <p className="text-sm text-gray-600">{order.restaurant.phone}</p>
+                </div>
+              </div>
+            )}
+
+            {/* WhatsApp button optimized for all devices */}
+            {order.restaurant?.whatsapp_number && (
+              <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+                <div className="flex items-center space-x-3 mb-3">
+                  <MessageCircle className="h-5 w-5 text-green-600" />
                   <div>
-                    <h3 className="font-semibold">Numéro de pedido #{order.id.slice(-6).toUpperCase()}</h3>
-                    <p className="text-sm text-orange-600 bg-orange-50 px-2 py-1 rounded-full inline-block mt-1">
-                      En espera
+                    <p className={`font-medium text-green-800 ${classes.text}`}>
+                      Confirmer via WhatsApp
+                      {(isMobile || isTablet) && (
+                        <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full ml-2">
+                          Optimisé {deviceType}
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-sm text-green-600">
+                      Communiquez directement avec le restaurant
                     </p>
                   </div>
                 </div>
+                <Button 
+                  onClick={handleWhatsAppConfirmation}
+                  className={`bg-green-600 hover:bg-green-700 text-white ${classes.button}`}
+                >
+                  <MessageCircle className="h-4 w-4 mr-2" />
+                  Confirmer sur WhatsApp
+                </Button>
               </div>
+            )}
 
-              <div className="space-y-4">
-                <div className="flex items-center text-gray-600">
-                  <Clock className="h-4 w-4 mr-3" />
-                  <div>
-                    <p className="font-medium text-gray-900">Tiempo estimado de entrega</p>
-                    <p className="text-sm">25-35 minutos</p>
-                  </div>
+            {/* Enhanced cancellation section for all devices */}
+            {cancellationInfo.canCancel && order.status !== 'cancelled' && (
+              <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p className={`text-yellow-800 mb-3 ${classes.text}`}>
+                  {cancellationInfo.reason}
+                </p>
+                <Button
+                  variant="outline"
+                  onClick={handleCancelOrder}
+                  disabled={isCancelling}
+                  className={`text-red-600 border-red-300 hover:bg-red-50 ${classes.button}`}
+                >
+                  <XCircle className="h-4 w-4 mr-2" />
+                  {isCancelling ? 'Annulation...' : 'Annuler la commande'}
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Order details optimized for all devices */}
+        <Card className={classes.card}>
+          <CardHeader>
+            <CardTitle className={isMobile ? 'text-lg' : ''}>Détails de la commande</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {order.restaurant && (
+                <div className={`font-medium mb-2 ${classes.text}`}>
+                  {order.restaurant.name}
                 </div>
-
-                {order.delivery_type === 'delivery' && (
-                  <div className="flex items-center text-gray-600">
-                    <MapPin className="h-4 w-4 mr-3" />
-                    <div>
-                      <p className="font-medium text-gray-900">Dirección de entrega</p>
-                      <p className="text-sm">{order.delivery_address}</p>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex items-center text-gray-600">
-                  <Phone className="h-4 w-4 mr-3" />
-                  <div>
-                    <p className="font-medium text-gray-900">Contacto del restaurante</p>
-                    <p className="text-sm">{order.restaurant?.phone}</p>
-                  </div>
+              )}
+              
+              {order.order_items?.map((item) => (
+                <div key={item.id} className={`flex justify-between ${classes.text}`}>
+                  <span>{item.quantity}x {item.menu_item?.name}</span>
+                  <span className="font-semibold">{item.total_price} FCFA</span>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Articles de la commande */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Détails de la commande</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {order.order_items?.map((item: any) => (
-                  <div key={item.id} className="flex justify-between">
-                    <div>
-                      <p className="font-medium">{item.menu_item?.name}</p>
-                      <p className="text-sm text-gray-600">Quantité: {item.quantity}</p>
-                    </div>
-                    <p className="font-medium">{(item.total_price * 100).toLocaleString('fr-FR')} FCFA</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="border-t pt-4 mt-4">
-                <div className="flex justify-between font-bold text-lg">
+              ))}
+              
+              <div className="border-t pt-3">
+                <div className={`flex justify-between font-bold text-delivery-orange ${isMobile ? 'text-xl' : 'text-lg'}`}>
                   <span>Total</span>
-                  <span className="text-delivery-orange">{order.total_amount.toLocaleString('fr-FR')} FCFA</span>
+                  <span>{order.total_amount} FCFA</span>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </CardContent>
+        </Card>
 
-          {/* Actions */}
-          <div className="space-y-4">
-            {/* Bouton WhatsApp */}
-            {order.restaurant?.phone && order.status !== 'cancelled' && (
-              <Card className="border-green-200 bg-green-50">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <MessageCircle className="h-5 w-5 text-green-600 mr-3" />
-                      <div>
-                        <p className="font-medium text-green-800">Confirmer sur WhatsApp</p>
-                        <p className="text-sm text-green-600">Contactez directement le restaurant</p>
-                      </div>
-                    </div>
-                    <Button
-                      onClick={handleWhatsAppRedirection}
-                      disabled={whatsappLoading}
-                      className="bg-green-600 hover:bg-green-700 text-white"
-                      size="sm"
-                    >
-                      {whatsappLoading ? 'Ouverture...' : 'Confirmer'}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Annulation */}
-            {canCancel && (
-              <Card className="border-yellow-200 bg-yellow-50">
-                <CardContent className="p-4">
-                  <p className="text-yellow-700 text-sm mb-3">
-                    {reason}
-                  </p>
-                  <Button
-                    onClick={handleCancelOrder}
-                    disabled={isCancelling}
-                    variant="outline"
-                    className="w-full text-red-600 border-red-300 hover:bg-red-50"
-                  >
-                    {isCancelling ? 'Annulation...' : 'Cancelar pedido'}
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
+        <div className="text-center space-y-4">
+          <p className={`text-gray-600 ${classes.text}`}>
+            Vous recevrez une notification lorsque votre commande sera prête pour la livraison.
+          </p>
+          
+          <div className={`flex gap-3 justify-center ${(isMobile || isTablet) ? 'flex-col' : 'flex-col sm:flex-row'}`}>
+            <Link to="/" className={(isMobile || isTablet) ? 'w-full' : ''}>
+              <Button variant="outline" className={classes.button}>
+                Retour à l'accueil
+              </Button>
+            </Link>
+            <Link to={`/order-tracking/${order.id}`} className={(isMobile || isTablet) ? 'w-full' : ''}>
+              <Button className={`bg-delivery-orange hover:bg-delivery-orange-hover ${classes.button}`}>
+                Suivre ma commande
+              </Button>
+            </Link>
           </div>
         </div>
       </div>

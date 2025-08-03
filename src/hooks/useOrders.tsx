@@ -53,10 +53,7 @@ export const useOrders = () => {
   const [loading, setLoading] = useState(true);
 
   const fetchUserOrders = async () => {
-    if (!user) {
-      setLoading(false);
-      return;
-    }
+    if (!user) return;
     
     try {
       setLoading(true);
@@ -93,7 +90,7 @@ export const useOrders = () => {
     }
   };
 
-  const fetchOrderById = async (orderId: string): Promise<Order | null> => {
+  const fetchOrderById = async (orderId: string) => {
     if (!user) return null;
     
     try {
@@ -252,12 +249,9 @@ export const useOrders = () => {
     return orders.length > 0 ? orders[0] : null;
   };
 
-  // Utiliser useEffect avec des dépendances appropriées pour éviter les boucles infinies
   useEffect(() => {
-    if (user?.id) {
-      fetchUserOrders();
-    }
-  }, [user?.id]); // Seulement se déclencher quand l'ID utilisateur change
+    fetchUserOrders();
+  }, [user]);
 
   return {
     orders,

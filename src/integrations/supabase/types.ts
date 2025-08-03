@@ -288,8 +288,6 @@ export type Database = {
           estimated_delivery_time: string | null
           id: string
           notes: string | null
-          payment_method: string | null
-          phone: string | null
           restaurant_id: string | null
           status: string | null
           total_amount: number
@@ -306,8 +304,6 @@ export type Database = {
           estimated_delivery_time?: string | null
           id?: string
           notes?: string | null
-          payment_method?: string | null
-          phone?: string | null
           restaurant_id?: string | null
           status?: string | null
           total_amount: number
@@ -324,8 +320,6 @@ export type Database = {
           estimated_delivery_time?: string | null
           id?: string
           notes?: string | null
-          payment_method?: string | null
-          phone?: string | null
           restaurant_id?: string | null
           status?: string | null
           total_amount?: number
