@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@/hooks/useCart';
@@ -382,7 +381,7 @@ const Cart = () => {
             <CardContent className="space-y-4">
               <div className="grid gap-3">
                 <Label htmlFor="deliveryType" className={isMobile ? 'text-base font-medium' : ''}>{t('cart.deliveryType')}</Label>
-                <div className="grid gap-3">
+                <RadioGroup value={deliveryType} onValueChange={(value: 'delivery' | 'pickup') => setDeliveryType(value)}>
                   <div 
                     className={`flex items-center p-4 border-2 rounded-lg cursor-pointer transition-all hover:bg-gray-50 ${
                       deliveryType === 'delivery' 
@@ -417,7 +416,7 @@ const Cart = () => {
                       <p className="text-sm text-gray-600 mt-1">Retirer au restaurant</p>
                     </div>
                   </div>
-                </div>
+                </RadioGroup>
               </div>
 
               {deliveryType === 'delivery' && (
