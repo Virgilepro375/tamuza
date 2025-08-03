@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/hooks/useLanguage';
 import { validateUsername, validatePassword } from '@/utils/authUtils';
 
 const Login = () => {
@@ -18,6 +19,7 @@ const Login = () => {
   const [isConnecting, setIsConnecting] = useState(false);
   const { signIn, user } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -34,7 +36,7 @@ const Login = () => {
 
     if (!usernameValidation.isValid) {
       toast({
-        title: 'Error',
+        title: t('error.title'),
         description: usernameValidation.error,
         variant: "destructive"
       });
@@ -43,7 +45,7 @@ const Login = () => {
 
     if (!passwordValidation.isValid) {
       toast({
-        title: 'Error',
+        title: t('error.title'),
         description: passwordValidation.error,
         variant: "destructive"
       });
@@ -57,34 +59,33 @@ const Login = () => {
       const { error } = await signIn(username, password);
       
       if (error) {
-        let errorMessage = 'Error al iniciar sesión';
+        let errorMessage = t('login.errorDefault');
         
         if (error.message?.includes('Invalid login credentials')) {
-          errorMessage = 'Nombre de usuario o contraseña incorrectos';
+          errorMessage = t('login.invalidCredentials');
         } else if (error.message?.includes('Too many requests')) {
-          errorMessage = 'Demasiados intentos de conexión. Inténtalo de nuevo más tarde.';
+          errorMessage = t('login.tooManyRequests');
         }
         
         toast({
-          title: 'Error',
+          title: t('error.title'),
           description: errorMessage,
           variant: "destructive"
         });
         setIsConnecting(false);
       } else {
         toast({
-          title: 'Conexión exitosa',
-          description: 'Bienvenido de vuelta'
+          title: t('login.successTitle'),
+          description: t('login.successMessage')
         });
-        // Mantener la animación un poco más antes de redirigir
         setTimeout(() => {
           navigate('/');
         }, 1000);
       }
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Error al iniciar sesión',
+        title: t('error.title'),
+        description: t('login.errorDefault'),
         variant: "destructive"
       });
       setIsConnecting(false);
@@ -101,25 +102,25 @@ const Login = () => {
             <Link to="/">
               <Button variant="ghost" className="mr-2">
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                Volver
+                {t('profile.back')}
               </Button>
             </Link>
           </div>
-          <CardTitle className="text-2xl font-bold text-center">Iniciar sesión</CardTitle>
+          <CardTitle className="text-2xl font-bold text-center">{t('login.title')}</CardTitle>
           <p className="text-gray-600 text-center">
-            Conéctate a tu cuenta FoodDelivery
+            {t('login.description')}
           </p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="username">Nombre de usuario *</Label>
+              <Label htmlFor="username">{t('profile.username')} *</Label>
               <div className="relative">
                 <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
                   id="username"
                   type="text"
-                  placeholder="auth.usernamePlaceholder"
+                  placeholder={t('auth.usernamePlaceholder')}
                   value={username}
                   onChange={(e) => setUsername(e.target.value.toLowerCase())}
                   className="pl-10"
@@ -131,7 +132,7 @@ const Login = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Contraseña *</Label>
+              <Label htmlFor="password">{t('login.password')} *</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
@@ -165,11 +166,11 @@ const Login = () => {
               {loading ? (
                 <div className="flex items-center">
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  {isConnecting ? 'Conectando...' : 'Cargando...'}
+                  {isConnecting ? t('login.connecting') : t('loading')}
                 </div>
               ) : (
                 <>
-                  Iniciar sesión
+                  {t('login.submit')}
                   <LogIn className="ml-2 h-4 w-4" />
                 </>
               )}
@@ -178,7 +179,7 @@ const Login = () => {
 
           <div className="mt-4 text-center">
             <p className="text-sm text-gray-600">
-              ¿Aún no tienes cuenta?{' '}
+              {t('login.noAccount')}{' '}
               <Link 
                 to="/register" 
                 className="text-delivery-orange hover:underline animate-pulse font-semibold"
@@ -186,7 +187,7 @@ const Login = () => {
                   animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite'
                 }}
               >
-                Regístrate
+                {t('login.register')}
               </Link>
             </p>
           </div>
