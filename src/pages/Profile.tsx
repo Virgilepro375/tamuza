@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, MapPin, Phone, Mail, Edit, Package, Star, LogOut, Settings, ArrowLeft, Globe } from 'lucide-react';
+import { User, MapPin, Phone, Mail, Edit, Package, Star, LogOut, Settings, ArrowLeft, Globe, Key } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAuth } from '@/hooks/useAuth';
 import { useOrders } from '@/hooks/useOrders';
 import { useLanguage } from '@/hooks/useLanguage';
+import { ChangeCredentials } from '@/components/ChangeCredentials';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -80,12 +81,12 @@ const Profile = () => {
 
   const getStatusText = (status: string) => {
     switch (status) {
-      case 'pending': return 'En attente';
-      case 'confirmed': return 'Confirmée';
-      case 'preparing': return 'En préparation';
-      case 'ready': return 'Prête';
-      case 'delivered': return 'Livrée';
-      case 'cancelled': return 'Annulée';
+      case 'pending': return t('orderStatus.pending');
+      case 'confirmed': return t('orderStatus.confirmed');
+      case 'preparing': return t('orderStatus.preparing');
+      case 'ready': return t('orderStatus.ready');
+      case 'delivered': return t('orderStatus.delivered');
+      case 'cancelled': return t('orderStatus.cancelled');
       default: return status;
     }
   };
@@ -130,7 +131,7 @@ const Profile = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Informations personnelles */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 space-y-6">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -223,18 +224,22 @@ const Profile = () => {
                     <Globe className="h-4 w-4" />
                     {t('profile.language')}
                   </Label>
-                  <Select value={language} onValueChange={(value: 'es' | 'fr') => setLanguage(value)}>
+                  <Select value={language} onValueChange={(value: 'es' | 'fr' | 'en') => setLanguage(value)}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="fr">Français</SelectItem>
                       <SelectItem value="es">Español</SelectItem>
+                      <SelectItem value="en">English</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </CardContent>
             </Card>
+
+            {/* Change Credentials Component */}
+            <ChangeCredentials />
           </div>
 
           {/* Aperçu des commandes */}
@@ -276,7 +281,7 @@ const Profile = () => {
                         <div className="flex justify-between items-start mb-3">
                           <div>
                             <div className="flex items-center gap-2 mb-1">
-                              <p className="font-semibold">Commande #{order.id.slice(-6).toUpperCase()}</p>
+                              <p className="font-semibold">{t('orderConfirmation.order')} #{order.id.slice(-6).toUpperCase()}</p>
                               <Badge className={getStatusColor(order.status)}>
                                 {getStatusText(order.status)}
                               </Badge>
@@ -294,14 +299,14 @@ const Profile = () => {
                           <div className="text-right">
                             <p className="font-bold text-lg text-delivery-orange">{order.total_amount} {t('unit.fcfa')}</p>
                             <p className="text-sm text-gray-600">
-                              {order.delivery_type === 'delivery' ? 'Livraison' : 'À emporter'}
+                              {order.delivery_type === 'delivery' ? t('cart.delivery') : t('cart.pickup')}
                             </p>
                           </div>
                         </div>
 
                         {order.restaurant && (
                           <div className="mb-3">
-                            <p className="text-sm text-gray-600">Restaurant</p>
+                            <p className="text-sm text-gray-600">{t('restaurants.title')}</p>
                             <p className="font-medium">{order.restaurant.name}</p>
                           </div>
                         )}
@@ -309,7 +314,7 @@ const Profile = () => {
                         <div className="flex gap-2">
                           <Link to={`/order-tracking/${order.id}`}>
                             <Button variant="outline" size="sm">
-                              Suivre la commande
+                              {t('orderConfirmation.trackOrder')}
                             </Button>
                           </Link>
                           <Button variant="outline" size="sm">

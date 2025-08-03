@@ -91,7 +91,7 @@ const Register = () => {
     if (formData.password !== formData.confirmPassword) {
       toast({
         title: t('message.error'),
-        description: "Les mots de passe ne correspondent pas",
+        description: t('password.mismatch'),
         variant: "destructive"
       });
       return;
@@ -113,7 +113,7 @@ const Register = () => {
         if (error.message?.includes('duplicate key value violates unique constraint')) {
           errorMessage = "Ce nom d'utilisateur est déjà pris";
         } else if (error.message?.includes('Password should be at least 6 characters')) {
-          errorMessage = "Le mot de passe doit contenir au moins 6 caractères";
+          errorMessage = t('password.minLength');
         }
         
         toast({
@@ -225,7 +225,7 @@ const Register = () => {
                 </button>
               </div>
               <p className="text-xs text-gray-500">
-                Le mot de passe doit contenir au moins 6 caractères
+                {t('password.minLength')}
               </p>
             </div>
 
