@@ -25,19 +25,24 @@ const OrderConfirmation = () => {
 
   useEffect(() => {
     const loadOrder = async () => {
-      if (!orderId) return;
+      if (!orderId) {
+        setLoading(false);
+        return;
+      }
       
-      console.log('Fetching order:', orderId, 'Device:', isMobile ? 'mobile' : 'desktop');
+      console.log('Loading order:', orderId);
       setLoading(true);
       
       try {
         const orderData = await fetchOrderById(orderId);
         if (orderData) {
-          console.log('Order fetched successfully:', orderData);
+          console.log('Order loaded successfully:', orderData);
           setOrder(orderData);
+        } else {
+          console.log('Order not found');
         }
       } catch (error) {
-        console.error('Error fetching order:', error);
+        console.error('Error loading order:', error);
         toast.error('Erreur lors du chargement de la commande');
       } finally {
         setLoading(false);
@@ -45,7 +50,7 @@ const OrderConfirmation = () => {
     };
 
     loadOrder();
-  }, [orderId, fetchOrderById, isMobile]);
+  }, [orderId, fetchOrderById]); // Seulement se déclencher quand l'orderId change
 
   const handleCancelOrder = async () => {
     if (!orderId) return;
@@ -66,45 +71,50 @@ const OrderConfirmation = () => {
       return;
     }
 
-    // Récupérer le template du restaurant
-    const template = await getTemplateByRestaurant(order.restaurant_id);
-    
-    // Préparer les données pour le message
-    const itemsList = order.order_items?.map((item: any) => 
-      `${item.quantity}x ${item.menu_item?.name || 'Article'} - ${(item.total_price * 100).toLocaleString('fr-FR')} FCFA`
-    ).join('\n') || '';
+    try {
+      // Récupérer le template du restaurant
+      const template = await getTemplateByRestaurant(order.restaurant_id);
+      
+      // Préparer les données pour le message
+      const itemsList = order.order_items?.map((item: any) => 
+        `${item.quantity}x ${item.menu_item?.name || 'Article'} - ${(item.total_price * 100).toLocaleString('fr-FR')} FCFA`
+      ).join('\n') || '';
 
-    const deliveryInfo = order.delivery_type === 'delivery' 
-      ? `📍 Livraison: ${order.delivery_address}`
-      : '📍 Type: À emporter';
+      const deliveryInfo = order.delivery_type === 'delivery' 
+        ? `📍 Livraison: ${order.delivery_address}`
+        : '📍 Type: À emporter';
 
-    const paymentText = order.payment_method === 'cash' ? 'Efectivo' : 
-                       order.payment_method === 'mobile_money' ? 'Mobile Money' : 'Tarjeta';
+      const paymentText = order.payment_method === 'cash' ? 'Efectivo' : 
+                         order.payment_method === 'mobile_money' ? 'Mobile Money' : 'Tarjeta';
 
-    // Construire le message WhatsApp
-    let message = template?.template_content || 
-      `¡Hola! He realizado un pedido en {{platformName}}.\n\n👤 Cliente: {{customerName}}\n📱 Teléfono: {{customerPhone}}\n🛒 Pedido:\n{{itemsList}}\n\n💰 Total: {{totalAmount}} FCFA\n💳 Método de pago: {{paymentMethod}}\n📍 {{deliveryInfo}}\n\n{{#notes}}📝 Instrucciones especiales: {{notes}}{{/notes}}\n\n¡Gracias por confirmar el pedido! 🙏`;
+      // Construire le message WhatsApp
+      let message = template?.template_content || 
+        `¡Hola! He realizado un pedido en {{platformName}}.\n\n👤 Cliente: {{customerName}}\n📱 Teléfono: {{customerPhone}}\n🛒 Pedido:\n{{itemsList}}\n\n💰 Total: {{totalAmount}} FCFA\n💳 Método de pago: {{paymentMethod}}\n📍 {{deliveryInfo}}\n\n{{#notes}}📝 Instrucciones especiales: {{notes}}{{/notes}}\n\n¡Gracias por confirmar el pedido! 🙏`;
 
-    // Remplacer les variables du template
-    message = message
-      .replace(/{{platformName}}/g, 'DELIVERO')
-      .replace(/{{customerName}}/g, 'Cliente')
-      .replace(/{{customerPhone}}/g, order.phone || '')
-      .replace(/{{itemsList}}/g, itemsList)
-      .replace(/{{totalAmount}}/g, order.total_amount.toLocaleString('fr-FR'))
-      .replace(/{{paymentMethod}}/g, paymentText)
-      .replace(/{{deliveryInfo}}/g, deliveryInfo);
+      // Remplacer les variables du template
+      message = message
+        .replace(/{{platformName}}/g, 'DELIVERO')
+        .replace(/{{customerName}}/g, 'Cliente')
+        .replace(/{{customerPhone}}/g, order.phone || '')
+        .replace(/{{itemsList}}/g, itemsList)
+        .replace(/{{totalAmount}}/g, order.total_amount.toLocaleString('fr-FR'))
+        .replace(/{{paymentMethod}}/g, paymentText)
+        .replace(/{{deliveryInfo}}/g, deliveryInfo);
 
-    // Gérer les notes conditionnelles
-    if (order.notes && order.notes.trim()) {
-      message = message.replace(/{{#notes}}(.*?){{\/notes}}/gs, '$1');
-      message = message.replace(/{{notes}}/g, order.notes);
-    } else {
-      message = message.replace(/{{#notes}}(.*?){{\/notes}}/gs, '');
+      // Gérer les notes conditionnelles
+      if (order.notes && order.notes.trim()) {
+        message = message.replace(/{{#notes}}(.*?){{\/notes}}/gs, '$1');
+        message = message.replace(/{{notes}}/g, order.notes);
+      } else {
+        message = message.replace(/{{#notes}}(.*?){{\/notes}}/gs, '');
+      }
+
+      // Rediriger vers WhatsApp
+      await redirectToWhatsApp(order.restaurant.phone, message, true);
+    } catch (error) {
+      console.error('Erreur lors de la redirection WhatsApp:', error);
+      toast.error('Erreur lors de l\'ouverture de WhatsApp');
     }
-
-    // Rediriger vers WhatsApp
-    await redirectToWhatsApp(order.restaurant.phone, message, true);
   };
 
   if (loading) {
