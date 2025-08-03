@@ -45,6 +45,28 @@ export const useWhatsAppTemplates = (restaurantId?: string) => {
     return templates.find(t => t.template_name === 'default') || templates[0];
   };
 
+  const getTemplateByRestaurant = async (restaurantId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('whatsapp_templates')
+        .select('*')
+        .eq('restaurant_id', restaurantId)
+        .eq('is_active', true)
+        .limit(1)
+        .single();
+
+      if (error && error.code !== 'PGRST116') {
+        console.error('Error fetching restaurant template:', error);
+        return null;
+      }
+
+      return data || null;
+    } catch (error) {
+      console.error('Error fetching restaurant template:', error);
+      return null;
+    }
+  };
+
   const updateTemplate = async (templateId: string, content: string) => {
     try {
       const { error } = await supabase
@@ -69,6 +91,7 @@ export const useWhatsAppTemplates = (restaurantId?: string) => {
     templates,
     loading,
     getDefaultTemplate,
+    getTemplateByRestaurant,
     updateTemplate,
     refetch: fetchTemplates
   };
