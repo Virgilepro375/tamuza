@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/card"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
-import { Loader2, ArrowLeft, Phone, Smartphone, AlertCircle } from 'lucide-react';
+import { Loader2, ArrowLeft, Phone, Smartphone, AlertCircle, Truck, Store } from 'lucide-react';
 import { useLanguage } from '@/hooks/useLanguage';
 import PaymentMethodSelector from '@/components/PaymentMethodSelector';
 import { Link } from 'react-router-dom';
@@ -266,7 +266,7 @@ const Cart = () => {
       <div className="container mx-auto px-4 py-8">
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin mx-auto" />
-          <p className="mt-4">Cargando...</p>
+          <p className="mt-4">{t('loading')}</p>
         </div>
       </div>
     );
@@ -380,22 +380,44 @@ const Cart = () => {
               <CardTitle>{t('cart.deliveryDetails')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-2">
-                <Label htmlFor="deliveryType">{t('cart.deliveryType')}</Label>
-                <RadioGroup 
-                  defaultValue={deliveryType} 
-                  onValueChange={(value) => setDeliveryType(value as 'delivery' | 'pickup')}
-                  className={isMobile ? 'space-y-3' : ''}
-                >
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="delivery" id="r1" />
-                    <Label htmlFor="r1" className={isMobile ? 'text-base' : ''}>{t('cart.delivery')}</Label>
+              <div className="grid gap-3">
+                <Label htmlFor="deliveryType" className={isMobile ? 'text-base font-medium' : ''}>{t('cart.deliveryType')}</Label>
+                <div className="grid gap-3">
+                  <div 
+                    className={`flex items-center p-4 border-2 rounded-lg cursor-pointer transition-all hover:bg-gray-50 ${
+                      deliveryType === 'delivery' 
+                        ? 'border-blue-500 bg-blue-50' 
+                        : 'border-gray-200'
+                    }`}
+                    onClick={() => setDeliveryType('delivery')}
+                  >
+                    <RadioGroupItem value="delivery" id="delivery" className="mr-3" />
+                    <Truck className="h-5 w-5 mr-3 text-blue-600" />
+                    <div className="flex-1">
+                      <Label htmlFor="delivery" className={`cursor-pointer font-medium ${isMobile ? 'text-base' : ''}`}>
+                        {t('cart.delivery')}
+                      </Label>
+                      <p className="text-sm text-gray-600 mt-1">Livraison à votre adresse</p>
+                    </div>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="pickup" id="r2" />
-                    <Label htmlFor="r2" className={isMobile ? 'text-base' : ''}>{t('cart.pickup')}</Label>
+                  <div 
+                    className={`flex items-center p-4 border-2 rounded-lg cursor-pointer transition-all hover:bg-gray-50 ${
+                      deliveryType === 'pickup' 
+                        ? 'border-green-500 bg-green-50' 
+                        : 'border-gray-200'
+                    }`}
+                    onClick={() => setDeliveryType('pickup')}
+                  >
+                    <RadioGroupItem value="pickup" id="pickup" className="mr-3" />
+                    <Store className="h-5 w-5 mr-3 text-green-600" />
+                    <div className="flex-1">
+                      <Label htmlFor="pickup" className={`cursor-pointer font-medium ${isMobile ? 'text-base' : ''}`}>
+                        {t('cart.pickup')}
+                      </Label>
+                      <p className="text-sm text-gray-600 mt-1">Retirer au restaurant</p>
+                    </div>
                   </div>
-                </RadioGroup>
+                </div>
               </div>
 
               {deliveryType === 'delivery' && (
