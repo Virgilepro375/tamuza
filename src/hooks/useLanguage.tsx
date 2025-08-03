@@ -255,13 +255,6 @@ const translations: Translations = {
     "restaurant.noReviews": "Aucun avis",
     "restaurant.performance": "Performance",
     "restaurant.uniqueClients": "Clients uniques",
-    "login.errorDefault": "Erreur lors de la connexion",
-    "login.invalidCredentials": "Nom d'utilisateur ou mot de passe incorrects",
-    "login.tooManyRequests": "Trop de tentatives de connexion. Réessayez plus tard.",
-    "login.successTitle": "Connexion réussie",
-    "login.successMessage": "Bienvenue",
-    "login.connecting": "Connexion...",
-    "login.noAccount": "Vous n'avez pas encore de compte ?",
     "unit.fcfa": "FCFA"
   },
   es: {
@@ -509,13 +502,6 @@ const translations: Translations = {
     "restaurant.noReviews": "Sin reseñas",
     "restaurant.performance": "Rendimiento",
     "restaurant.uniqueClients": "Clientes únicos",
-    "login.errorDefault": "Error al iniciar sesión",
-    "login.invalidCredentials": "Nombre de usuario o contraseña incorrectos",
-    "login.tooManyRequests": "Demasiados intentos de conexión. Inténtalo de nuevo más tarde.",
-    "login.successTitle": "Conexión exitosa",
-    "login.successMessage": "Bienvenido de vuelta",
-    "login.connecting": "Conectando...",
-    "login.noAccount": "¿Aún no tienes cuenta?",
     "unit.fcfa": "FCFA"
   },
   en: {
@@ -763,13 +749,6 @@ const translations: Translations = {
     "restaurant.noReviews": "No reviews",
     "restaurant.performance": "Performance",
     "restaurant.uniqueClients": "Unique Clients",
-    "login.errorDefault": "Login error",
-    "login.invalidCredentials": "Incorrect username or password",
-    "login.tooManyRequests": "Too many login attempts. Try again later.",
-    "login.successTitle": "Login successful",
-    "login.successMessage": "Welcome back",
-    "login.connecting": "Connecting...",
-    "login.noAccount": "Don't have an account yet?",
     "unit.fcfa": "FCFA"
   }
 };
