@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ShoppingCart, Minus, Plus, Trash2 } from 'lucide-react';
@@ -60,6 +59,18 @@ const Cart = () => {
     setIsSubmitting(true);
 
     try {
+      console.log('Creating order with data:', {
+        user_id: user.id,
+        restaurant_id: restaurantId,
+        total_amount: getTotalPrice(),
+        delivery_type: deliveryType,
+        delivery_address: deliveryType === 'delivery' ? deliveryAddress : null,
+        phone,
+        notes,
+        payment_method: paymentMethod,
+        status: 'pending'
+      });
+
       // Créer la commande
       const { data: order, error: orderError } = await supabase
         .from('orders')
@@ -83,14 +94,31 @@ const Cart = () => {
         return;
       }
 
-      // Créer les articles de commande
-      const orderItems = cartItems.map(item => ({
-        order_id: order.id,
-        menu_item_id: item.id,
-        quantity: item.quantity,
-        unit_price: item.price,
-        total_price: item.price * item.quantity
-      }));
+      console.log('Order created successfully:', order);
+
+      // Créer les articles de commande avec des valeurs numériques converties en décimales
+      const orderItems = cartItems.map(item => {
+        const unitPrice = Number((item.price / 100).toFixed(2)); // Convertir en format décimal
+        const totalPrice = Number(((item.price * item.quantity) / 100).toFixed(2));
+        
+        console.log('Creating order item:', {
+          order_id: order.id,
+          menu_item_id: item.id,
+          quantity: item.quantity,
+          unit_price: unitPrice,
+          total_price: totalPrice
+        });
+
+        return {
+          order_id: order.id,
+          menu_item_id: item.id,
+          quantity: item.quantity,
+          unit_price: unitPrice,
+          total_price: totalPrice
+        };
+      });
+
+      console.log('Inserting order items:', orderItems);
 
       const { error: itemsError } = await supabase
         .from('order_items')
@@ -99,13 +127,20 @@ const Cart = () => {
       if (itemsError) {
         console.error('Error creating order items:', itemsError);
         toast.error(t('cart.orderError'));
+        
+        // Supprimer la commande créée en cas d'erreur
+        await supabase.from('orders').delete().eq('id', order.id);
         return;
       }
+
+      console.log('Order items created successfully');
 
       // Vider le panier
       clearCart();
       
       toast.success(t('cart.orderSuccess'));
+      
+      console.log('Redirecting to order confirmation:', order.id);
       
       // Rediriger vers la page de confirmation
       navigate(`/order-confirmation/${order.id}`);
