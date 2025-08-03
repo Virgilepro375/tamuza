@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
@@ -99,6 +100,7 @@ const translations: Translations = {
     "paymentMethod": "Méthode de paiement",
     "notes": "Notes",
     "totalAmount": "Montant total",
+    "auth.usernamePlaceholder": "Nom d'utilisateur",
     "orderConfirmation.confirmed": "Commande confirmée !",
     "orderConfirmation.sent": "Votre commande a été envoyée au restaurant",
     "orderConfirmation.order": "Commande",
@@ -129,6 +131,28 @@ const translations: Translations = {
     "orderStatus.delivered": "Livrée",
     "orderStatus.cancelled": "Annulée",
     "orderStatus.unknown": "Statut inconnu",
+    "stats.totalOrders": "Total des commandes",
+    "stats.newClients": "Nouveaux clients",
+    "stats.activeRestaurants": "Restaurants actifs",
+    "stats.revenue": "Chiffre d'affaires",
+    "restaurant.loadingStats": "Chargement des statistiques...",
+    "restaurant.statsError": "Erreur lors du chargement des statistiques",
+    "restaurant.totalRevenue": "Chiffre d'affaires total",
+    "restaurant.todayRevenue": "Chiffre d'affaires du jour",
+    "restaurant.totalOrders": "Total des commandes",
+    "restaurant.averageBasket": "Panier moyen",
+    "restaurant.activeClients": "Clients actifs",
+    "restaurant.pendingOrders": "commandes en attente",
+    "restaurant.weekRevenue": "Chiffre d'affaires de la semaine",
+    "restaurant.ordersByHour": "Commandes par heure",
+    "restaurant.recentOrders": "Commandes récentes",
+    "restaurant.currentOrders": "Commandes en cours",
+    "restaurant.noOrders": "Aucune commande",
+    "restaurant.recentReviews": "Avis récents",
+    "restaurant.noReviews": "Aucun avis",
+    "restaurant.performance": "Performance",
+    "restaurant.uniqueClients": "Clients uniques",
+    "unit.fcfa": "FCFA"
   },
   es: {
     "restaurants.title": "Restaurantes",
@@ -219,6 +243,7 @@ const translations: Translations = {
     "paymentMethod": "Método de pago",
     "notes": "Notas",
     "totalAmount": "Monto total",
+    "auth.usernamePlaceholder": "Nombre de usuario",
     "orderConfirmation.confirmed": "¡Pedido confirmado!",
     "orderConfirmation.sent": "Tu pedido ha sido enviado al restaurante",
     "orderConfirmation.order": "Pedido",
@@ -249,6 +274,28 @@ const translations: Translations = {
     "orderStatus.delivered": "Entregado",
     "orderStatus.cancelled": "Cancelado",
     "orderStatus.unknown": "Estado desconocido",
+    "stats.totalOrders": "Total de pedidos",
+    "stats.newClients": "Nuevos clientes",
+    "stats.activeRestaurants": "Restaurantes activos",
+    "stats.revenue": "Ingresos",
+    "restaurant.loadingStats": "Cargando estadísticas...",
+    "restaurant.statsError": "Error cargando estadísticas",
+    "restaurant.totalRevenue": "Ingresos totales",
+    "restaurant.todayRevenue": "Ingresos del día",
+    "restaurant.totalOrders": "Total de pedidos",
+    "restaurant.averageBasket": "Canasta promedio",
+    "restaurant.activeClients": "Clientes activos",
+    "restaurant.pendingOrders": "pedidos pendientes",
+    "restaurant.weekRevenue": "Ingresos de la semana",
+    "restaurant.ordersByHour": "Pedidos por hora",
+    "restaurant.recentOrders": "Pedidos recientes",
+    "restaurant.currentOrders": "Pedidos actuales",
+    "restaurant.noOrders": "Sin pedidos",
+    "restaurant.recentReviews": "Reseñas recientes",
+    "restaurant.noReviews": "Sin reseñas",
+    "restaurant.performance": "Rendimiento",
+    "restaurant.uniqueClients": "Clientes únicos",
+    "unit.fcfa": "FCFA"
   },
   en: {
     "restaurants.title": "Restaurants",
@@ -339,6 +386,7 @@ const translations: Translations = {
     "paymentMethod": "Payment method",
     "notes": "Notes",
     "totalAmount": "Total amount",
+    "auth.usernamePlaceholder": "Username",
     "orderConfirmation.confirmed": "Order confirmed!",
     "orderConfirmation.sent": "Your order has been sent to the restaurant",
     "orderConfirmation.order": "Order",
@@ -369,6 +417,28 @@ const translations: Translations = {
     "orderStatus.delivered": "Delivered",
     "orderStatus.cancelled": "Cancelled",
     "orderStatus.unknown": "Unknown status",
+    "stats.totalOrders": "Total Orders",
+    "stats.newClients": "New Clients",
+    "stats.activeRestaurants": "Active Restaurants",
+    "stats.revenue": "Revenue",
+    "restaurant.loadingStats": "Loading statistics...",
+    "restaurant.statsError": "Error loading statistics",
+    "restaurant.totalRevenue": "Total Revenue",
+    "restaurant.todayRevenue": "Today's Revenue",
+    "restaurant.totalOrders": "Total Orders",
+    "restaurant.averageBasket": "Average Basket",
+    "restaurant.activeClients": "Active Clients",
+    "restaurant.pendingOrders": "pending orders",
+    "restaurant.weekRevenue": "Week Revenue",
+    "restaurant.ordersByHour": "Orders by Hour",
+    "restaurant.recentOrders": "Recent Orders",
+    "restaurant.currentOrders": "Current Orders",
+    "restaurant.noOrders": "No orders",
+    "restaurant.recentReviews": "Recent Reviews",
+    "restaurant.noReviews": "No reviews",
+    "restaurant.performance": "Performance",
+    "restaurant.uniqueClients": "Unique Clients",
+    "unit.fcfa": "FCFA"
   }
 };
 
@@ -391,18 +461,42 @@ i18n
     },
   });
 
-export const useLanguage = () => {
-  const [language, setLanguage] = useState(i18n.language);
+interface LanguageContextType {
+  language: string;
+  setLanguage: (lng: string) => void;
+  setLocale: (lng: string) => void;
+  toggleLanguage: (lng: string) => void;
+  t: (key: string) => string;
+}
+
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+
+interface LanguageProviderProps {
+  children: ReactNode;
+}
+
+export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) => {
+  const [language, setLanguageState] = useState(i18n.language);
 
   useEffect(() => {
-    i18n.on('languageChanged', (lng) => {
-      setLanguage(lng);
-    });
+    const handleLanguageChange = (lng: string) => {
+      setLanguageState(lng);
+    };
+
+    i18n.on('languageChanged', handleLanguageChange);
 
     return () => {
-      i18n.off('languageChanged');
+      i18n.off('languageChanged', handleLanguageChange);
     };
   }, []);
+
+  const setLanguage = (lng: string) => {
+    i18n.changeLanguage(lng);
+  };
+
+  const setLocale = (lng: string) => {
+    i18n.changeLanguage(lng);
+  };
 
   const toggleLanguage = (lng: string) => {
     i18n.changeLanguage(lng);
@@ -410,5 +504,23 @@ export const useLanguage = () => {
 
   const t = (key: string) => i18n.t(key);
 
-  return { language, toggleLanguage, t };
+  return (
+    <LanguageContext.Provider value={{
+      language,
+      setLanguage,
+      setLocale,
+      toggleLanguage,
+      t
+    }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+};
+
+export const useLanguage = (): LanguageContextType => {
+  const context = useContext(LanguageContext);
+  if (context === undefined) {
+    throw new Error('useLanguage must be used within a LanguageProvider');
+  }
+  return context;
 };
