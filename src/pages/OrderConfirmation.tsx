@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle, Clock, MapPin, Phone, XCircle, MessageCircle, Smartphone, Tablet } from 'lucide-react';
@@ -111,6 +110,7 @@ const OrderConfirmation = () => {
       }
 
       console.log('Order fetched successfully:', data);
+      console.log('Restaurant WhatsApp number:', data.restaurant?.whatsapp_number);
       setOrder(data as Order);
     } catch (error) {
       console.error('Error:', error);
@@ -135,7 +135,8 @@ const OrderConfirmation = () => {
 
   const handleWhatsAppConfirmation = async () => {
     if (!order || !order.restaurant?.whatsapp_number) {
-      toast.error('Número WhatsApp del restaurant no disponible');
+      console.error('WhatsApp number not available:', order?.restaurant);
+      toast.error('Numéro WhatsApp du restaurant non disponible');
       return;
     }
 
@@ -143,11 +144,11 @@ const OrderConfirmation = () => {
       console.log('=== WhatsApp Confirmation ===');
       console.log('Device:', deviceType, 'iOS:', isIOS, 'Android:', isAndroid);
       console.log('Order:', order.id);
+      console.log('Restaurant WhatsApp:', order.restaurant.whatsapp_number);
 
       const template = getDefaultTemplate();
       if (!template) {
-        toast.error('Template WhatsApp no disponible');
-        return;
+        console.warn('No WhatsApp template found, using default message');
       }
 
       const itemsList = order.order_items?.map(item => 
@@ -167,7 +168,27 @@ const OrderConfirmation = () => {
         notes: order.notes || null
       };
 
-      const processedMessage = processTemplate(template.template_content, messageData);
+      let processedMessage;
+      if (template) {
+        processedMessage = processTemplate(template.template_content, messageData);
+      } else {
+        // Fallback message if no template
+        processedMessage = `🛒 Nueva pedido desde ${messageData.platformName}
+
+👤 Cliente: ${messageData.customerName}
+📞 Teléfono: ${messageData.customerPhone}
+
+🍽️ Artículos:
+${messageData.itemsList}
+
+💰 Total: ${messageData.totalAmount} FCFA
+🚚 ${messageData.deliveryInfo}
+💳 Pago: ${messageData.paymentMethod}
+
+${messageData.notes ? `📝 Notas: ${messageData.notes}` : ''}
+
+¡Gracias por su pedido!`;
+      }
 
       // Record redirection
       await recordRedirection({
@@ -197,6 +218,9 @@ const OrderConfirmation = () => {
 
   // Check if order can be cancelled (5 minutes limit)
   const cancellationInfo = order ? canCancelOrder(order) : { canCancel: false, reason: '' };
+
+  console.log('Cancellation info:', cancellationInfo);
+  console.log('Order restaurant WhatsApp available:', !!order?.restaurant?.whatsapp_number);
 
   const getDeviceIcon = () => {
     if (isMobile) return <Smartphone className="h-4 w-4 ml-2 text-blue-500" />;
@@ -308,22 +332,22 @@ const OrderConfirmation = () => {
               </div>
             )}
 
-            {/* WhatsApp button optimized for all devices */}
+            {/* WhatsApp button - now with better debugging and fallback */}
             {order.restaurant?.whatsapp_number && (
               <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
                 <div className="flex items-center space-x-3 mb-3">
                   <MessageCircle className="h-5 w-5 text-green-600" />
                   <div>
                     <p className={`font-medium text-green-800 ${classes.text}`}>
-                      {t('orderConfirmation.whatsappConfirm')}
+                      Confirmar pedido por WhatsApp
                       {(isMobile || isTablet) && (
                         <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full ml-2">
-                          Optimisé {deviceType}
+                          Optimizado {deviceType}
                         </span>
                       )}
                     </p>
                     <p className="text-sm text-green-600">
-                      {t('orderConfirmation.whatsappDesc')}
+                      Envía tu pedido directamente al restaurante
                     </p>
                   </div>
                 </div>
@@ -332,16 +356,24 @@ const OrderConfirmation = () => {
                   className={`bg-green-600 hover:bg-green-700 text-white ${classes.button}`}
                 >
                   <MessageCircle className="h-4 w-4 mr-2" />
-                  {t('orderConfirmation.whatsappButton')}
+                  Enviar por WhatsApp
                 </Button>
               </div>
             )}
 
-            {/* Enhanced cancellation section for all devices (5 minutes limit) */}
+            {!order.restaurant?.whatsapp_number && (
+              <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p className="text-yellow-800 text-sm">
+                  Este restaurante no tiene WhatsApp configurado
+                </p>
+              </div>
+            )}
+
+            {/* Enhanced cancellation section - fixed time calculation */}
             {cancellationInfo.canCancel && order.status !== 'cancelled' && (
               <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <p className={`text-yellow-800 mb-3 ${classes.text}`}>
-                  {t('orderConfirmation.canCancel')} {cancellationInfo.remainingMinutes} {t('orderConfirmation.minutesRemaining')}
+                  Puedes cancelar esta orden en los próximos {cancellationInfo.remainingMinutes} minuto{cancellationInfo.remainingMinutes > 1 ? 's' : ''}
                 </p>
                 <Button
                   variant="outline"
@@ -350,8 +382,16 @@ const OrderConfirmation = () => {
                   className={`text-red-600 border-red-300 hover:bg-red-50 ${classes.button}`}
                 >
                   <XCircle className="h-4 w-4 mr-2" />
-                  {isCancelling ? t('orderConfirmation.cancelling') : t('orderConfirmation.cancelButton')}
+                  {isCancelling ? 'Cancelando...' : 'Cancelar orden'}
                 </Button>
+              </div>
+            )}
+
+            {!cancellationInfo.canCancel && order.status !== 'cancelled' && cancellationInfo.reason && (
+              <div className="mt-4 p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                <p className="text-gray-600 text-sm">
+                  {cancellationInfo.reason}
+                </p>
               </div>
             )}
           </CardContent>

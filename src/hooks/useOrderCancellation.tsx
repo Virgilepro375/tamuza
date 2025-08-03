@@ -11,9 +11,12 @@ export const useOrderCancellation = () => {
   const canCancelOrder = (order: any) => {
     if (!order) return { canCancel: false, reason: 'Commande non trouvée' };
     
+    console.log('Checking cancellation for order:', order.id, 'status:', order.status, 'created_at:', order.created_at);
+    
     // Check order status
     const validStatuses = ['pending', 'confirmed'];
     if (!validStatuses.includes(order.status)) {
+      console.log('Order cannot be cancelled due to status:', order.status);
       return { 
         canCancel: false, 
         reason: 'Cette commande ne peut plus être annulée car elle est déjà en préparation.' 
@@ -25,18 +28,25 @@ export const useOrderCancellation = () => {
     const now = new Date();
     const timeDifferenceMinutes = (now.getTime() - orderTime.getTime()) / (1000 * 60);
     
+    console.log('Time difference:', timeDifferenceMinutes, 'minutes');
+    
     if (timeDifferenceMinutes > 5) {
+      console.log('Order cannot be cancelled: time limit exceeded');
       return { 
         canCancel: false, 
         reason: 'Cette commande ne peut plus être annulée (délai de 5 minutes dépassé).' 
       };
     }
 
-    const remainingMinutes = Math.ceil(5 - timeDifferenceMinutes);
+    // Calculate remaining minutes correctly - ensure it's never negative
+    const remainingMinutes = Math.max(1, Math.ceil(5 - timeDifferenceMinutes));
+    
+    console.log('Remaining minutes for cancellation:', remainingMinutes);
+    
     return { 
       canCancel: true, 
       remainingMinutes,
-      reason: `Vous pouvez encore annuler cette commande dans les ${remainingMinutes} minutes.`
+      reason: `Vous pouvez encore annuler cette commande dans les ${remainingMinutes} minute${remainingMinutes > 1 ? 's' : ''}.`
     };
   };
 
