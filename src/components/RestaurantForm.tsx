@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +12,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { generatePassword, generateUsername } from '@/utils/passwordGenerator';
 import { Copy, RefreshCw } from 'lucide-react';
 import { ImageUpload } from './ImageUpload';
+import { ChangeCredentials } from './ChangeCredentials';
 
 interface Category {
   id: string;
@@ -30,6 +32,7 @@ interface Restaurant {
   delivery_time: number;
   is_open: boolean;
   image_url: string | null;
+  owner_id: string | null;
 }
 
 interface RestaurantFormProps {
@@ -510,8 +513,8 @@ export const RestaurantForm = ({
           </CardContent>
         </Card>
 
-        {/* Informations du propriétaire - Seulement pour les nouveaux restaurants */}
-        {!isEditing && (
+        {/* Informations du propriétaire - Pour nouveaux restaurants ou gestion des identifiants pour édition */}
+        {!isEditing ? (
           <Card>
             <CardHeader>
               <CardTitle>Propriétaire/Manager</CardTitle>
@@ -612,6 +615,30 @@ export const RestaurantForm = ({
                 <p className="text-sm text-gray-600">
                   Ces identifiants pourront être modifiés dans les paramètres du restaurant
                 </p>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle>Gestion des identifiants</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <p className="text-sm text-gray-600">
+                  Modifiez les identifiants de connexion du propriétaire du restaurant
+                </p>
+                {restaurant?.owner_id && (
+                  <ChangeCredentials 
+                    userId={restaurant.owner_id}
+                    onSuccess={() => {
+                      toast({
+                        title: "Succès",
+                        description: "Identifiants mis à jour avec succès",
+                      });
+                    }}
+                  />
+                )}
               </div>
             </CardContent>
           </Card>
