@@ -105,6 +105,13 @@ const Profile = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-4xl mx-auto px-4 py-8">
+        {/* Welcome Message */}
+        <div className="mb-6 p-4 bg-gradient-to-r from-green-400 to-orange-400 rounded-lg text-white">
+          <h2 className="text-2xl font-bold">
+            {t('message.welcome')} {profile.first_name || profile.username || 'Usuario'}
+          </h2>
+        </div>
+
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
             <Button variant="outline" onClick={() => navigate('/')}>
