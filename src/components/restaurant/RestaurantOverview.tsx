@@ -78,28 +78,6 @@ export function RestaurantOverview() {
     }
   ];
 
-  // Fixed data for charts with proper fallback values
-  const revenueData = [
-    { name: 'Lun', revenue: Math.max(0, Math.round(stats.todayRevenue * 0.8)) },
-    { name: 'Mar', revenue: Math.max(0, Math.round(stats.todayRevenue * 0.6)) },
-    { name: 'Mie', revenue: Math.max(0, Math.round(stats.todayRevenue * 0.9)) },
-    { name: 'Jue', revenue: Math.max(0, stats.todayRevenue || 0) },
-    { name: 'Vie', revenue: Math.max(0, Math.round((stats.todayRevenue || 0) * 1.2)) },
-    { name: 'Sab', revenue: Math.max(0, Math.round((stats.todayRevenue || 0) * 1.5)) },
-    { name: 'Dom', revenue: Math.max(0, Math.round((stats.todayRevenue || 0) * 1.1)) }
-  ];
-
-  const orderData = [
-    { name: '8h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.05)) },
-    { name: '10h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.1)) },
-    { name: '12h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.25)) },
-    { name: '14h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.15)) },
-    { name: '16h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.08)) },
-    { name: '18h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.2)) },
-    { name: '20h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.12)) },
-    { name: '22h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.05)) }
-  ];
-
   // Custom tooltip components for charts
   const RevenueTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
@@ -157,50 +135,62 @@ export function RestaurantOverview() {
           ))}
         </div>
 
-        {/* Charts */}
+        {/* Charts with Real Data */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Revenue Chart */}
+          {/* Revenue Chart - Real Weekly Data */}
           <Card>
             <CardHeader>
               <CardTitle>{t('restaurant.weekRevenue')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={revenueData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis tickFormatter={(value) => `${value.toLocaleString()}`} />
-                    <RevenueTooltip />
-                    <Line 
-                      type="monotone" 
-                      dataKey="revenue" 
-                      stroke="#3B82F6"
-                      strokeWidth={2}
-                      dot={{ fill: '#3B82F6' }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+                {stats.weeklyRevenue.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={stats.weeklyRevenue}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="name" />
+                      <YAxis tickFormatter={(value) => `${value.toLocaleString()}`} />
+                      <RevenueTooltip />
+                      <Line 
+                        type="monotone" 
+                        dataKey="revenue" 
+                        stroke="#3B82F6"
+                        strokeWidth={2}
+                        dot={{ fill: '#3B82F6' }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="flex items-center justify-center h-full text-gray-500">
+                    <p>{t('restaurant.noData')}</p>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
 
-          {/* Orders Chart */}
+          {/* Orders Chart - Real Hourly Data */}
           <Card>
             <CardHeader>
               <CardTitle>{t('restaurant.ordersByHour')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={orderData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
-                    <OrdersTooltip />
-                    <Bar dataKey="orders" fill="#F59E0B" />
-                  </BarChart>
-                </ResponsiveContainer>
+                {stats.hourlyOrders.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={stats.hourlyOrders}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="name" />
+                      <YAxis />
+                      <OrdersTooltip />
+                      <Bar dataKey="orders" fill="#F59E0B" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="flex items-center justify-center h-full text-gray-500">
+                    <p>{t('restaurant.noData')}</p>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -272,4 +262,3 @@ export function RestaurantOverview() {
     </TooltipProvider>
   );
 }
-

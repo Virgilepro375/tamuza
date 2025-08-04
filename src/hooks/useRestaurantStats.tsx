@@ -9,6 +9,8 @@ interface RestaurantStats {
   pendingOrders: number;
   averageBasket: number;
   activeClients: number;
+  weeklyRevenue: Array<{ name: string; revenue: number }>;
+  hourlyOrders: Array<{ name: string; orders: number }>;
   loading: boolean;
   error: string | null;
 }
@@ -21,6 +23,8 @@ export const useRestaurantStats = (restaurantId: string) => {
     pendingOrders: 0,
     averageBasket: 0,
     activeClients: 0,
+    weeklyRevenue: [],
+    hourlyOrders: [],
     loading: true,
     error: null
   });
@@ -45,7 +49,7 @@ export const useRestaurantStats = (restaurantId: string) => {
         throw ordersError;
       }
 
-      // Calculer les statistiques
+      // Calculer les statistiques de base
       const totalOrders = orders?.length || 0;
       const totalRevenue = orders?.reduce((sum, order) => sum + Number(order.total_amount || 0), 0) || 0;
       
@@ -67,6 +71,36 @@ export const useRestaurantStats = (restaurantId: string) => {
       // Clients actifs (nombre de clients uniques)
       const uniqueClients = new Set(orders?.map(order => order.user_id).filter(Boolean)).size;
 
+      // Données de revenus hebdomadaires (7 derniers jours)
+      const weeklyRevenue = [];
+      const dayNames = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+      
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const dateStr = date.toISOString().split('T')[0];
+        const dayName = dayNames[date.getDay()];
+        
+        const dayRevenue = orders?.filter(order => 
+          order.created_at?.startsWith(dateStr) && order.status !== 'cancelled'
+        ).reduce((sum, order) => sum + Number(order.total_amount || 0), 0) || 0;
+        
+        weeklyRevenue.push({ name: dayName, revenue: dayRevenue });
+      }
+
+      // Données de commandes par heure (24h)
+      const hourlyOrders = [];
+      for (let hour = 0; hour < 24; hour += 3) { // Par tranches de 3h pour plus de lisibilité
+        const hourStr = `${hour}h`;
+        const hourCount = orders?.filter(order => {
+          if (!order.created_at) return false;
+          const orderHour = new Date(order.created_at).getHours();
+          return orderHour >= hour && orderHour < hour + 3;
+        }).length || 0;
+        
+        hourlyOrders.push({ name: hourStr, orders: hourCount });
+      }
+
       setStats({
         totalRevenue,
         todayRevenue,
@@ -74,6 +108,8 @@ export const useRestaurantStats = (restaurantId: string) => {
         pendingOrders,
         averageBasket,
         activeClients: uniqueClients,
+        weeklyRevenue,
+        hourlyOrders,
         loading: false,
         error: null
       });
