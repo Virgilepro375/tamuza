@@ -7,10 +7,12 @@ import { Button } from '@/components/ui/button';
 import { AdminStats } from '@/components/dashboard/AdminStats';
 import { RecentActivity } from '@/components/dashboard/RecentActivity';
 import { usePlatformSettingsDisplay } from '@/hooks/usePlatformSettingsDisplay';
+import { useAuth } from '@/hooks/useAuth';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { siteName } = usePlatformSettingsDisplay();
+  const { profile } = useAuth();
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -26,7 +28,9 @@ const AdminDashboard = () => {
                 <Badge variant="destructive" className="bg-red-500">
                   9
                 </Badge>
-                <span className="text-sm text-gray-600">Bienvenido, <span className="font-medium">Admin</span></span>
+                <span className="text-sm text-gray-600">
+                  Bienvenido, <span className="font-medium">{profile?.username || 'Admin'}</span>
+                </span>
                 <Button variant="outline" size="sm" onClick={() => navigate('/')}>
                   Volver al inicio
                 </Button>
