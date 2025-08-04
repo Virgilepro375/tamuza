@@ -35,6 +35,7 @@ i18n
 interface LanguageContextType {
   language: string;
   changeLanguage: (lang: string) => void;
+  setLanguage: (lang: string) => void; // Added this property
   t: (key: string) => string;
 }
 
@@ -50,6 +51,11 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem('language', lang);
   };
 
+  // setLanguage is an alias for changeLanguage for backwards compatibility
+  const setLanguageAlias = (lang: string) => {
+    changeLanguage(lang);
+  };
+
   useEffect(() => {
     const savedLanguage = localStorage.getItem('language');
     if (savedLanguage && savedLanguage !== language) {
@@ -60,6 +66,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const value = {
     language,
     changeLanguage,
+    setLanguage: setLanguageAlias, // Added this property
     t
   };
 
