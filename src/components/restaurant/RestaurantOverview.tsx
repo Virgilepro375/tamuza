@@ -2,23 +2,11 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { TrendingUp, DollarSign, ShoppingCart, Users, Star } from 'lucide-react';
 import { useRestaurantStats } from '@/hooks/useRestaurantStats';
 import { useLanguage } from '@/hooks/useLanguage';
-
-const chartConfig = {
-  revenue: {
-    label: "Ingresos",
-    color: "#3B82F6",
-  },
-  orders: {
-    label: "Pedidos",
-    color: "#F59E0B",
-  },
-};
 
 export function RestaurantOverview() {
   const { id } = useParams();
@@ -90,27 +78,56 @@ export function RestaurantOverview() {
     }
   ];
 
-  // Datos simplificados para los gráficos
+  // Fixed data for charts with proper fallback values
   const revenueData = [
     { name: 'Lun', revenue: Math.max(0, Math.round(stats.todayRevenue * 0.8)) },
     { name: 'Mar', revenue: Math.max(0, Math.round(stats.todayRevenue * 0.6)) },
     { name: 'Mie', revenue: Math.max(0, Math.round(stats.todayRevenue * 0.9)) },
-    { name: 'Jue', revenue: stats.todayRevenue },
-    { name: 'Vie', revenue: Math.max(0, Math.round(stats.todayRevenue * 1.2)) },
-    { name: 'Sab', revenue: Math.max(0, Math.round(stats.todayRevenue * 1.5)) },
-    { name: 'Dom', revenue: Math.max(0, Math.round(stats.todayRevenue * 1.1)) }
+    { name: 'Jue', revenue: Math.max(0, stats.todayRevenue || 0) },
+    { name: 'Vie', revenue: Math.max(0, Math.round((stats.todayRevenue || 0) * 1.2)) },
+    { name: 'Sab', revenue: Math.max(0, Math.round((stats.todayRevenue || 0) * 1.5)) },
+    { name: 'Dom', revenue: Math.max(0, Math.round((stats.todayRevenue || 0) * 1.1)) }
   ];
 
   const orderData = [
-    { name: '8h', orders: Math.max(0, Math.round(stats.totalOrders * 0.05)) },
-    { name: '10h', orders: Math.max(0, Math.round(stats.totalOrders * 0.1)) },
-    { name: '12h', orders: Math.max(0, Math.round(stats.totalOrders * 0.25)) },
-    { name: '14h', orders: Math.max(0, Math.round(stats.totalOrders * 0.15)) },
-    { name: '16h', orders: Math.max(0, Math.round(stats.totalOrders * 0.08)) },
-    { name: '18h', orders: Math.max(0, Math.round(stats.totalOrders * 0.2)) },
-    { name: '20h', orders: Math.max(0, Math.round(stats.totalOrders * 0.12)) },
-    { name: '22h', orders: Math.max(0, Math.round(stats.totalOrders * 0.05)) }
+    { name: '8h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.05)) },
+    { name: '10h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.1)) },
+    { name: '12h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.25)) },
+    { name: '14h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.15)) },
+    { name: '16h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.08)) },
+    { name: '18h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.2)) },
+    { name: '20h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.12)) },
+    { name: '22h', orders: Math.max(0, Math.round((stats.totalOrders || 0) * 0.05)) }
   ];
+
+  // Custom tooltip components for charts
+  const RevenueTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="bg-white p-3 border border-gray-300 rounded shadow">
+          <p className="font-medium">{`${label}`}</p>
+          <p className="text-blue-600">
+            {`${t('restaurant.totalRevenue')}: ${payload[0].value.toLocaleString()} ${t('unit.fcfa')}`}
+          </p>
+        </div>
+      );
+    }
+    return null;
+  };
+
+  const OrdersTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="bg-white p-3 border border-gray-300 rounded shadow">
+          <p className="font-medium">{`${label}`}</p>
+          <p className="text-orange-600">
+            {`${t('restaurant.orders')}: ${payload[0].value}`}
+          </p>
+        </div>
+      );
+    }
+    return null;
+  };
 
   return (
     <TooltipProvider>
@@ -140,7 +157,7 @@ export function RestaurantOverview() {
           ))}
         </div>
 
-        {/* Charts et Quick Actions */}
+        {/* Charts */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Revenue Chart */}
           <Card>
@@ -153,14 +170,14 @@ export function RestaurantOverview() {
                   <LineChart data={revenueData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="name" />
-                    <YAxis />
-                    <Tooltip />
+                    <YAxis tickFormatter={(value) => `${value.toLocaleString()}`} />
+                    <RevenueTooltip />
                     <Line 
                       type="monotone" 
                       dataKey="revenue" 
-                      stroke={chartConfig.revenue.color}
+                      stroke="#3B82F6"
                       strokeWidth={2}
-                      dot={{ fill: chartConfig.revenue.color }}
+                      dot={{ fill: '#3B82F6' }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -180,8 +197,8 @@ export function RestaurantOverview() {
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="name" />
                     <YAxis />
-                    <Tooltip />
-                    <Bar dataKey="orders" fill={chartConfig.orders.color} />
+                    <OrdersTooltip />
+                    <Bar dataKey="orders" fill="#F59E0B" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -245,7 +262,7 @@ export function RestaurantOverview() {
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm">{t('restaurant.averageBasket')}</span>
-                  <span className="text-sm font-medium">{Math.round(stats.averageBasket).toLocaleString()} {t('unit.fcfa')}</span>
+                  <span className="text-sm font-medium">{Math.round(stats.averageBasket || 0).toLocaleString()} {t('unit.fcfa')}</span>
                 </div>
               </div>
             </CardContent>
@@ -255,3 +272,4 @@ export function RestaurantOverview() {
     </TooltipProvider>
   );
 }
+
