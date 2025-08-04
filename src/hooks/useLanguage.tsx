@@ -283,7 +283,18 @@ const translations: Translations = {
     "password.changeSuccess": "Mot de passe modifié avec succès",
     "password.changeError": "Erreur lors de la modification du mot de passe",
     "password.mismatch": "Les mots de passe ne correspondent pas",
-    "password.minLength": "Le mot de passe doit contenir au moins 6 caractères"
+    "password.minLength": "Le mot de passe doit contenir au moins 6 caractères",
+    // Username validation translations
+    "username.required": "Le nom d'utilisateur est requis",
+    "username.minLength": "Le nom d'utilisateur doit contenir au moins {minLength} caractères",
+    "username.maxLength": "Le nom d'utilisateur ne peut pas dépasser {maxLength} caractères",
+    "username.invalidPattern": "Seules les lettres minuscules, chiffres, tirets (-) et underscores (_) sont autorisés",
+    "username.checking": "Vérification en cours...",
+    "username.available": "Nom d'utilisateur disponible",
+    "username.exists": "Utilisateur existe déjà",
+    "username.suggestionsTitle": "Suggestions disponibles :",
+    "username.emailGenerated": "Email généré:",
+    "username.rules": "Règles: {minLength}-{maxLength} caractères, lettres minuscules, chiffres, tirets (-) et underscores (_) uniquement"
   },
   es: {
     "restaurants.title": "Restaurantes",
@@ -558,7 +569,18 @@ const translations: Translations = {
     "password.changeSuccess": "Contraseña cambiada exitosamente",
     "password.changeError": "Error al cambiar la contraseña",
     "password.mismatch": "Las contraseñas no coinciden",
-    "password.minLength": "La contraseña debe tener al menos 6 caracteres"
+    "password.minLength": "La contraseña debe tener al menos 6 caracteres",
+    // Username validation translations
+    "username.required": "El nombre de usuario es requerido",
+    "username.minLength": "El nombre de usuario debe tener al menos {minLength} caracteres",
+    "username.maxLength": "El nombre de usuario no puede superar {maxLength} caracteres",
+    "username.invalidPattern": "Solo se permiten letras minúsculas, números, guiones (-) y guiones bajos (_)",
+    "username.checking": "Verificando...",
+    "username.available": "Nombre de usuario disponible",
+    "username.exists": "Usuario ya existe",
+    "username.suggestionsTitle": "Sugerencias disponibles:",
+    "username.emailGenerated": "Email generado:",
+    "username.rules": "Reglas: {minLength}-{maxLength} caracteres, letras minúsculas, números, guiones (-) y guiones bajos (_) solamente"
   },
   en: {
     "restaurants.title": "Restaurants",
@@ -833,7 +855,18 @@ const translations: Translations = {
     "password.changeSuccess": "Password changed successfully",
     "password.changeError": "Error changing password",
     "password.mismatch": "Passwords don't match",
-    "password.minLength": "Password must be at least 6 characters"
+    "password.minLength": "Password must be at least 6 characters",
+    // Username validation translations
+    "username.required": "Username is required",
+    "username.minLength": "Username must be at least {minLength} characters",
+    "username.maxLength": "Username cannot exceed {maxLength} characters",
+    "username.invalidPattern": "Only lowercase letters, numbers, hyphens (-) and underscores (_) are allowed",
+    "username.checking": "Checking...",
+    "username.available": "Username available",
+    "username.exists": "User already exists",
+    "username.suggestionsTitle": "Available suggestions:",
+    "username.emailGenerated": "Generated email:",
+    "username.rules": "Rules: {minLength}-{maxLength} characters, lowercase letters, numbers, hyphens (-) and underscores (_) only"
   }
 };
 

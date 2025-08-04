@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { User, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
 import { validateUsername, generateEmailFromUsername, USERNAME_RULES } from '@/utils/authUtils';
+import { useLanguage } from '@/hooks/useLanguage';
 import { supabase } from '@/integrations/supabase/client';
 
 interface UsernameInputProps {
@@ -21,12 +22,13 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
   value,
   onChange,
   onValidationChange,
-  label = "Nom d'utilisateur",
-  placeholder = "nom_utilisateur",
+  label,
+  placeholder,
   disabled = false,
   showEmailPreview = true
 }) => {
-  const [validation, setValidation] = useState(validateUsername(value));
+  const { t } = useLanguage();
+  const [validation, setValidation] = useState(validateUsername(value, t));
   const [isChecking, setIsChecking] = useState(false);
   const [isAvailable, setIsAvailable] = useState<boolean | null>(null);
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -40,7 +42,7 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
       return;
     }
 
-    const validation = validateUsername(username);
+    const validation = validateUsername(username, t);
     if (!validation.isValid) {
       setIsAvailable(null);
       setSuggestions([]);
@@ -98,7 +100,7 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
   };
 
   useEffect(() => {
-    const newValidation = validateUsername(value);
+    const newValidation = validateUsername(value, t);
     setValidation(newValidation);
     
     if (checkTimeoutId) {
@@ -116,7 +118,7 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
         clearTimeout(timeoutId);
       }
     };
-  }, [value]);
+  }, [value, t]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value.toLowerCase();
@@ -144,26 +146,26 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
 
   const getStatusMessage = () => {
     if (isChecking) {
-      return <span className="text-sm text-gray-500">Vérification en cours...</span>;
+      return <span className="text-sm text-gray-500">{t('username.checking')}</span>;
     }
     if (value && validation.isValid && isAvailable === true) {
-      return <span className="text-sm text-green-600">Nom d'utilisateur disponible</span>;
+      return <span className="text-sm text-green-600">{t('username.available')}</span>;
     }
     if (value && isAvailable === false) {
-      return <span className="text-sm text-red-600">Utilisateur existe déjà</span>;
+      return <span className="text-sm text-red-600">{t('username.exists')}</span>;
     }
     return null;
   };
 
   return (
     <div className="space-y-2">
-      <Label htmlFor="username">{label} *</Label>
+      <Label htmlFor="username">{label || t('profile.username')} *</Label>
       <div className="relative">
         <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
         <Input
           id="username"
           type="text"
-          placeholder={placeholder}
+          placeholder={placeholder || t('auth.usernamePlaceholder')}
           value={value}
           onChange={handleChange}
           className={`pl-10 pr-10 ${
@@ -186,7 +188,7 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
       
       {suggestions.length > 0 && (
         <div className="space-y-2">
-          <p className="text-sm text-gray-600">Suggestions disponibles :</p>
+          <p className="text-sm text-gray-600">{t('username.suggestionsTitle')}</p>
           <div className="flex flex-wrap gap-2">
             {suggestions.map((suggestion, index) => (
               <Button
@@ -205,13 +207,14 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
       
       {showEmailPreview && value && validation.isValid && isAvailable === true && (
         <div className="text-sm text-gray-600">
-          <span className="font-medium">Email généré:</span> {generatedEmail}
+          <span className="font-medium">{t('username.emailGenerated')}</span> {generatedEmail}
         </div>
       )}
       
       <div className="text-xs text-gray-500">
-        <p>Règles: {USERNAME_RULES.MIN_LENGTH}-{USERNAME_RULES.MAX_LENGTH} caractères, lettres minuscules, chiffres, tirets (-) et underscores (_) uniquement</p>
+        <p>{t('username.rules', { minLength: USERNAME_RULES.MIN_LENGTH, maxLength: USERNAME_RULES.MAX_LENGTH })}</p>
       </div>
     </div>
   );
 };
+
