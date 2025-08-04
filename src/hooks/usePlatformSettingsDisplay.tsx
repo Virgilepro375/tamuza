@@ -13,9 +13,9 @@ export interface PlatformSettingsDisplay {
 export const usePlatformSettingsDisplay = () => {
   const [settings, setSettings] = useState<PlatformSettingsDisplay>({
     siteName: 'Delivero',
-    siteDescription: 'Plataforma de entrega de comida',
+    siteDescription: 'La mejor plataforma de entrega de comida en tu área',
     adminEmail: 'admin@delivero.com',
-    supportPhone: '+225 0123456789',
+    supportPhone: '222 087 222',
     isLoading: true
   });
 
@@ -29,6 +29,8 @@ export const usePlatformSettingsDisplay = () => {
 
         if (error) {
           console.error('Error loading platform settings:', error);
+          // Utiliser les valeurs par défaut si erreur
+          setSettings(prev => ({ ...prev, isLoading: false }));
           return;
         }
 
@@ -45,14 +47,21 @@ export const usePlatformSettingsDisplay = () => {
 
         setSettings({
           siteName: settingsMap.site_name || 'Delivero',
-          siteDescription: settingsMap.site_description || 'Plataforma de entrega de comida',
+          siteDescription: settingsMap.site_description || 'La mejor plataforma de entrega de comida en tu área',
           adminEmail: settingsMap.admin_email || 'admin@delivero.com',
-          supportPhone: settingsMap.support_phone || '+225 0123456789',
+          supportPhone: settingsMap.support_phone || '222 087 222',
           isLoading: false
         });
       } catch (error) {
         console.error('Error fetching platform settings:', error);
-        setSettings(prev => ({ ...prev, isLoading: false }));
+        // En cas d'erreur, utiliser les valeurs par défaut Delivero
+        setSettings({
+          siteName: 'Delivero',
+          siteDescription: 'La mejor plataforma de entrega de comida en tu área',
+          adminEmail: 'admin@delivero.com',
+          supportPhone: '222 087 222',
+          isLoading: false
+        });
       }
     };
 

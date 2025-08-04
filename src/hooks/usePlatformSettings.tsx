@@ -21,9 +21,9 @@ export interface PlatformSettings {
 export const usePlatformSettings = () => {
   const [settings, setSettings] = useState<PlatformSettings>({
     siteName: 'Delivero',
-    siteDescription: 'Plataforma de entrega de comida',
+    siteDescription: 'La mejor plataforma de entrega de comida en tu área',
     adminEmail: 'admin@delivero.com',
-    supportPhone: '+225 0123456789',
+    supportPhone: '222 087 222',
     deliveryFee: '1500',
     minOrderAmount: '5000',
     maxDeliveryDistance: '10',
@@ -56,9 +56,9 @@ export const usePlatformSettings = () => {
 
       setSettings({
         siteName: settingsMap.site_name || 'Delivero',
-        siteDescription: settingsMap.site_description || 'Plataforma de entrega de comida',
+        siteDescription: settingsMap.site_description || 'La mejor plataforma de entrega de comida en tu área',
         adminEmail: settingsMap.admin_email || 'admin@delivero.com',
-        supportPhone: settingsMap.support_phone || '+225 0123456789',
+        supportPhone: settingsMap.support_phone || '222 087 222',
         deliveryFee: settingsMap.delivery_fee || '1500',
         minOrderAmount: settingsMap.min_order_amount || '5000',
         maxDeliveryDistance: settingsMap.max_delivery_distance || '10',
@@ -70,6 +70,21 @@ export const usePlatformSettings = () => {
       });
     } catch (error) {
       console.error('Error al cargar la configuración:', error);
+      // En cas d'erreur, définir les valeurs par défaut Delivero
+      setSettings({
+        siteName: 'Delivero',
+        siteDescription: 'La mejor plataforma de entrega de comida en tu área',
+        adminEmail: 'admin@delivero.com',
+        supportPhone: '222 087 222',
+        deliveryFee: '1500',
+        minOrderAmount: '5000',
+        maxDeliveryDistance: '10',
+        emailNotifications: false,
+        smsNotifications: false,
+        maintenanceMode: false,
+        autoAcceptOrders: false,
+        defaultLanguage: 'es',
+      });
       toast.error('No se pudo cargar la configuración');
     } finally {
       setIsLoading(false);
