@@ -71,7 +71,6 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
 
       if (profileData) {
         setIsAvailable(false);
-        // Générer des suggestions
         const baseSuggestions = [
           `${username}1`,
           `${username}2`,
@@ -212,9 +211,8 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
       )}
       
       <div className="text-xs text-gray-500">
-        <p>{t('username.rules', { minLength: USERNAME_RULES.MIN_LENGTH, maxLength: USERNAME_RULES.MAX_LENGTH })}</p>
+        <p>{t('username.rules')} {USERNAME_RULES.MIN_LENGTH}-{USERNAME_RULES.MAX_LENGTH} {t('username.charactersAllowed')}</p>
       </div>
     </div>
   );
 };
-
