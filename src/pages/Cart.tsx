@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@/hooks/useCart';
@@ -11,12 +12,12 @@ import { Separator } from '@/components/ui/separator';
 import { useLanguage } from '@/hooks/useLanguage';
 
 const Cart = () => {
-  const { cartItems, removeFromCart, updateQuantity, getTotal, clearCart } = useCart();
+  const { cartItems, removeFromCart, updateQuantity, getCartTotal, clearCart } = useCart();
   const { user } = useAuth();
   const { t, changeLanguage } = useLanguage();
   const navigate = useNavigate();
 
-  const total = getTotal();
+  const total = getCartTotal();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
