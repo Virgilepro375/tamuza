@@ -36,6 +36,7 @@ interface Restaurant {
   image_url: string | null;
   description: string | null;
   minimum_order: number;
+  owner_id: string | null;
 }
 
 const AdminRestaurants = () => {

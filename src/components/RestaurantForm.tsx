@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -628,16 +627,12 @@ export const RestaurantForm = ({
                 <p className="text-sm text-gray-600">
                   Modifiez les identifiants de connexion du propriétaire du restaurant
                 </p>
-                {restaurant?.owner_id && (
-                  <ChangeCredentials 
-                    userId={restaurant.owner_id}
-                    onSuccess={() => {
-                      toast({
-                        title: "Succès",
-                        description: "Identifiants mis à jour avec succès",
-                      });
-                    }}
-                  />
+                {restaurant?.owner_id ? (
+                  <ChangeCredentials />
+                ) : (
+                  <p className="text-sm text-gray-500">
+                    Aucun propriétaire associé à ce restaurant
+                  </p>
                 )}
               </div>
             </CardContent>
