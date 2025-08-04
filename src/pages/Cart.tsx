@@ -1,4 +1,5 @@
 
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@/hooks/useCart';
@@ -14,7 +15,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 const Cart = () => {
   const { cartItems, removeFromCart, updateQuantity, getCartTotal, clearCart } = useCart();
   const { user } = useAuth();
-  const { t, changeLanguage } = useLanguage();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const total = getCartTotal();
@@ -127,3 +128,4 @@ const Cart = () => {
 };
 
 export default Cart;
+
