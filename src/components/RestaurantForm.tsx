@@ -11,7 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { generatePassword, generateUsername } from '@/utils/passwordGenerator';
 import { Copy, RefreshCw } from 'lucide-react';
 import { ImageUpload } from './ImageUpload';
-import { ChangeCredentials } from './ChangeCredentials';
+import { RestaurantCredentialsManager } from './RestaurantCredentialsManager';
 
 interface Category {
   id: string;
@@ -618,25 +618,30 @@ export const RestaurantForm = ({
             </CardContent>
           </Card>
         ) : (
-          <Card>
-            <CardHeader>
-              <CardTitle>Gestion des identifiants</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <p className="text-sm text-gray-600">
-                  Modifiez les identifiants de connexion du propriétaire du restaurant
-                </p>
-                {restaurant?.owner_id ? (
-                  <ChangeCredentials />
-                ) : (
+          <div>
+            {restaurant?.owner_id ? (
+              <RestaurantCredentialsManager 
+                ownerId={restaurant.owner_id}
+                onSuccess={() => {
+                  toast({
+                    title: "Succès",
+                    description: "Identifiants mis à jour avec succès",
+                  });
+                }}
+              />
+            ) : (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Gestion des identifiants</CardTitle>
+                </CardHeader>
+                <CardContent>
                   <p className="text-sm text-gray-500">
                     Aucun propriétaire associé à ce restaurant
                   </p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+                </CardContent>
+              </Card>
+            )}
+          </div>
         )}
       </div>
 

@@ -1,9 +1,8 @@
-
 export const USERNAME_RULES = {
   MIN_LENGTH: 3,
   MAX_LENGTH: 20,
   PATTERN: /^[a-z0-9_-]+$/,
-  DOMAIN: '@delivero.local'
+  DOMAIN: '@fooddelivery.local'
 };
 
 export const PASSWORD_RULES = {
@@ -88,4 +87,3 @@ export const extractUsernameFromEmail = (email: string): string | null => {
   }
   return null;
 };
-
