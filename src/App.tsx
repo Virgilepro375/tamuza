@@ -1,104 +1,70 @@
-
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Toaster } from '@/components/ui/toaster';
-import { AuthProvider, useAuth } from '@/hooks/useAuth';
-import { LanguageProvider } from '@/hooks/useLanguage';
-
-// Pages
-import Index from './pages/Index';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Profile from './pages/Profile';
-import Restaurants from './pages/Restaurants';
-import RestaurantDetail from './pages/RestaurantDetail';
-import Cart from './pages/Cart';
-import OrderConfirmation from './pages/OrderConfirmation';
-import OrderTracking from './pages/OrderTracking';
-import CreateRestaurant from './pages/CreateRestaurant';
-import RestaurantDashboard from './pages/RestaurantDashboard';
-import AdminDashboard from './pages/AdminDashboard';
-import AdminRestaurants from './pages/AdminRestaurants';
-import AdminOrders from './pages/AdminOrders';
-import AdminCategories from './pages/AdminCategories';
-import AdminClients from './pages/AdminClients';
-import AdminSettings from './pages/AdminSettings';
-import AdminAds from './pages/AdminAds';
-import AdminDelivery from './pages/AdminDelivery';
-import AdminPlanning from './pages/AdminPlanning';
-import AdminSupport from './pages/AdminSupport';
-import NotFound from './pages/NotFound';
+import { useEffect } from "react";
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/hooks/useAuth";
+import { initializeAdmin } from "@/services/adminInit";
+import Index from "./pages/Index";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Profile from "./pages/Profile";
+import Restaurants from "./pages/Restaurants";
+import RestaurantDetails from "./pages/RestaurantDetails";
+import NewRestaurant from "./pages/NewRestaurant";
+import EditRestaurant from "./pages/EditRestaurant";
+import Orders from "./pages/Orders";
+import OrderDetails from "./pages/OrderDetails";
+import NewOrder from "./pages/NewOrder";
+import EditOrder from "./pages/EditOrder";
+import Admin from "./pages/Admin";
+import Settings from "./pages/Settings";
+import Legal from "./pages/Legal";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
+import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
-// Composant pour gérer la redirection selon l'état d'authentification
-const AppRoutes = () => {
-  const { user, loading } = useAuth();
+const App = () => {
+  useEffect(() => {
+    // Initialiser l'utilisateur admin au démarrage de l'application
+    initializeAdmin();
+  }, []);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-delivery-orange"></div>
-      </div>
-    );
-  }
-
-  return (
-    <Routes>
-      {/* Toujours afficher la page de connexion en premier */}
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      
-      {/* Si l'utilisateur n'est pas connecté, rediriger vers login */}
-      {!user && (
-        <Route path="*" element={<Navigate to="/login" replace />} />
-      )}
-      
-      {/* Si l'utilisateur est connecté, routes normales */}
-      {user && (
-        <>
-          <Route path="/" element={<Index />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/restaurants" element={<Restaurants />} />
-          <Route path="/restaurant/:id" element={<RestaurantDetail />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} />
-          <Route path="/order-tracking/:orderId" element={<OrderTracking />} />
-          <Route path="/create-restaurant" element={<CreateRestaurant />} />
-          <Route path="/restaurant-dashboard" element={<RestaurantDashboard />} />
-          <Route path="/restaurant-dashboard/:id" element={<RestaurantDashboard />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/restaurants" element={<AdminRestaurants />} />
-          <Route path="/admin/orders" element={<AdminOrders />} />
-          <Route path="/admin/categories" element={<AdminCategories />} />
-          <Route path="/admin/clients" element={<AdminClients />} />
-          <Route path="/admin/settings" element={<AdminSettings />} />
-          <Route path="/admin/ads" element={<AdminAds />} />
-          <Route path="/admin/delivery" element={<AdminDelivery />} />
-          <Route path="/admin/planning" element={<AdminPlanning />} />
-          <Route path="/admin/support" element={<AdminSupport />} />
-          <Route path="*" element={<NotFound />} />
-        </>
-      )}
-    </Routes>
-  );
-};
-
-function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <LanguageProvider>
-        <AuthProvider>
-          <Router>
-            <div className="min-h-screen bg-gray-50">
-              <AppRoutes />
-              <Toaster />
-            </div>
-          </Router>
-        </AuthProvider>
-      </LanguageProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/restaurants" element={<Restaurants />} />
+              <Route path="/restaurants/:id" element={<RestaurantDetails />} />
+              <Route path="/restaurants/new" element={<NewRestaurant />} />
+              <Route path="/restaurants/:id/edit" element={<EditRestaurant />} />
+              <Route path="/orders" element={<Orders />} />
+              <Route path="/orders/:id" element={<OrderDetails />} />
+              <Route path="/orders/new" element={<NewOrder />} />
+              <Route path="/orders/:id/edit" element={<EditOrder />} />
+              <Route path="/admin" element={<Admin />} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="/legal" element={<Legal />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
-}
+};
 
 export default App;
