@@ -1,5 +1,3 @@
-
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@/hooks/useCart';
@@ -80,7 +78,7 @@ const Cart = () => {
                         onChange={(e) => {
                           const newQuantity = parseInt(e.target.value);
                           if (!isNaN(newQuantity)) {
-                            handleUpdateQuantity(item.id, newQuantity);
+                            updateQuantity(item.id, newQuantity);
                           }
                         }}
                         className="w-20"
@@ -88,7 +86,7 @@ const Cart = () => {
                     </div>
                     <div className="flex items-center">
                       <span className="mr-4">{t('cart.price')}: {(item.price * item.quantity).toFixed(2)} {t('unit.fcfa')}</span>
-                      <Button variant="outline" size="icon" onClick={() => handleRemoveFromCart(item.id)}>
+                      <Button variant="outline" size="icon" onClick={() => removeFromCart(item.id)}>
                         <Trash className="h-4 w-4" />
                       </Button>
                     </div>
@@ -128,4 +126,3 @@ const Cart = () => {
 };
 
 export default Cart;
-
