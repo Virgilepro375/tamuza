@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -11,18 +12,13 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Profile from "./pages/Profile";
 import Restaurants from "./pages/Restaurants";
-import RestaurantDetails from "./pages/RestaurantDetails";
-import NewRestaurant from "./pages/NewRestaurant";
-import EditRestaurant from "./pages/EditRestaurant";
-import Orders from "./pages/Orders";
-import OrderDetails from "./pages/OrderDetails";
-import NewOrder from "./pages/NewOrder";
-import EditOrder from "./pages/EditOrder";
-import Admin from "./pages/Admin";
-import Settings from "./pages/Settings";
-import Legal from "./pages/Legal";
-import Privacy from "./pages/Privacy";
-import Terms from "./pages/Terms";
+import RestaurantDetail from "./pages/RestaurantDetail";
+import CreateRestaurant from "./pages/CreateRestaurant";
+import RestaurantDashboard from "./pages/RestaurantDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
+import Cart from "./pages/Cart";
+import OrderConfirmation from "./pages/OrderConfirmation";
+import OrderTracking from "./pages/OrderTracking";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -46,18 +42,13 @@ const App = () => {
               <Route path="/register" element={<Register />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/restaurants" element={<Restaurants />} />
-              <Route path="/restaurants/:id" element={<RestaurantDetails />} />
-              <Route path="/restaurants/new" element={<NewRestaurant />} />
-              <Route path="/restaurants/:id/edit" element={<EditRestaurant />} />
-              <Route path="/orders" element={<Orders />} />
-              <Route path="/orders/:id" element={<OrderDetails />} />
-              <Route path="/orders/new" element={<NewOrder />} />
-              <Route path="/orders/:id/edit" element={<EditOrder />} />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/legal" element={<Legal />} />
-              <Route path="/privacy" element={<Privacy />} />
-              <Route path="/terms" element={<Terms />} />
+              <Route path="/restaurant/:id" element={<RestaurantDetail />} />
+              <Route path="/restaurants/new" element={<CreateRestaurant />} />
+              <Route path="/restaurant-dashboard" element={<RestaurantDashboard />} />
+              <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/order-confirmation" element={<OrderConfirmation />} />
+              <Route path="/order-tracking/:id" element={<OrderTracking />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
