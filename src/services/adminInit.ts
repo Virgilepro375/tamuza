@@ -12,9 +12,9 @@ export const initializeAdmin = async () => {
       .select('*')
       .eq('username', 'admin')
       .eq('user_type', 'admin')
-      .single();
+      .maybeSingle();
 
-    if (checkError && checkError.code !== 'PGRST116') {
+    if (checkError) {
       console.error('Error checking admin user:', checkError);
       return false;
     }
@@ -33,6 +33,11 @@ export const initializeAdmin = async () => {
       console.log('Admin user created successfully');
       return true;
     } else {
+      // Si l'erreur est que l'utilisateur existe déjà, on considère que c'est OK
+      if (result.error && result.error.code === 'user_already_exists') {
+        console.log('Admin user already exists in auth, skipping creation');
+        return true;
+      }
       console.error('Failed to create admin user:', result.error);
       return false;
     }

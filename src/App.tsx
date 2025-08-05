@@ -44,7 +44,7 @@ const AdminInitializer = () => {
         if (result) {
           console.log('Admin initialization completed successfully');
         } else {
-          console.warn('Admin initialization failed or admin already exists');
+          console.log('Admin initialization skipped (admin already exists)');
         }
       } catch (error) {
         console.error('Error during admin initialization:', error);
