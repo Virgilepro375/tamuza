@@ -92,6 +92,14 @@ const App = () => (
               </AuthGuard>
             }
           />
+          <Route
+            path="/restaurant-dashboard/:id"
+            element={
+              <AuthGuard>
+                <RestaurantDashboard />
+              </AuthGuard>
+            }
+          />
           
           {/* Admin Routes */}
           <Route
