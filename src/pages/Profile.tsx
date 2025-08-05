@@ -11,7 +11,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAuth } from '@/hooks/useAuth';
 import { useOrders } from '@/hooks/useOrders';
 import { useLanguage } from '@/hooks/useLanguage';
-import { ChangeCredentials } from '@/components/ChangeCredentials';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -237,9 +236,6 @@ const Profile = () => {
                 </div>
               </CardContent>
             </Card>
-
-            {/* Gestion des identifiants */}
-            <ChangeCredentials />
           </div>
 
           {/* Aperçu des commandes */}
@@ -251,6 +247,13 @@ const Profile = () => {
                     <Package className="h-5 w-5" />
                     {t('profile.myOrders')} ({orders.length})
                   </div>
+                  {orders.length > 0 && (
+                    <Link to="/my-orders">
+                      <Button variant="outline" size="sm">
+                        Ver todos los pedidos
+                      </Button>
+                    </Link>
+                  )}
                 </CardTitle>
               </CardHeader>
               <CardContent>
