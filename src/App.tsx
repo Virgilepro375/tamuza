@@ -30,6 +30,7 @@ import AdminSupport from "./pages/AdminSupport";
 import AdminPlanning from "./pages/AdminPlanning";
 import AdminSettings from "./pages/AdminSettings";
 import { AuthGuard } from "./components/AuthGuard";
+import { AdminGuard } from "./components/AdminGuard";
 
 const queryClient = new QueryClient();
 
@@ -56,11 +57,6 @@ const AdminInitializer = () => {
   return null; // Ce composant ne rend rien
 };
 
-// Composant AdminGuard simple
-const AdminGuard = ({ children }: { children: React.ReactNode }) => {
-  return <AuthGuard>{children}</AuthGuard>;
-};
-
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -76,8 +72,9 @@ const App = () => (
             <Route path="/profile" element={<AuthGuard><Profile /></AuthGuard>} />
             <Route path="/restaurants" element={<Restaurants />} />
             <Route path="/restaurants/:id" element={<RestaurantDetail />} />
-            <Route path="/restaurants/new" element={<AuthGuard><CreateRestaurant /></AuthGuard>} />
+            <Route path="/create-restaurant" element={<AuthGuard><CreateRestaurant /></AuthGuard>} />
             <Route path="/restaurant-dashboard" element={<AuthGuard><RestaurantDashboard /></AuthGuard>} />
+            <Route path="/restaurant-dashboard/:id" element={<AuthGuard><RestaurantDashboard /></AuthGuard>} />
             <Route path="/orders" element={<AuthGuard><MyOrders /></AuthGuard>} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/order-confirmation" element={<AuthGuard><OrderConfirmation /></AuthGuard>} />

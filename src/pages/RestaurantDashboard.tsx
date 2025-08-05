@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -56,9 +57,11 @@ const RestaurantDashboard = () => {
       
       console.log('Restaurant data:', data);
       
-      // Vérifier que l'utilisateur est le propriétaire
-      if (data.owner_id !== user?.id && profile?.user_type !== 'admin') {
-        toast.error('Acceso no autorizado');
+      // Vérifier les permissions
+      const canAccess = (data.owner_id === user?.id) || (profile?.user_type === 'admin');
+      
+      if (!canAccess) {
+        toast.error('Accès non autorisé à ce restaurant');
         navigate('/');
         return;
       }
@@ -66,7 +69,7 @@ const RestaurantDashboard = () => {
       setRestaurant(data);
     } catch (error: any) {
       console.error('Error fetching restaurant:', error);
-      toast.error('Restaurante no encontrado');
+      toast.error('Restaurant non trouvé');
       navigate('/');
     } finally {
       setLoading(false);
@@ -87,7 +90,7 @@ const RestaurantDashboard = () => {
       if (error) {
         console.error('Error fetching user restaurant:', error);
         if (error.code === 'PGRST116') {
-          // Aucun restaurant trouvé, rediriger vers la création
+          // Aucun restaurant trouvé
           navigate('/create-restaurant');
           return;
         }
@@ -116,11 +119,16 @@ const RestaurantDashboard = () => {
     if (id) {
       // Accès direct avec un ID spécifique
       fetchRestaurant(id);
-    } else if (profile.user_type === 'restaurant') {
-      // Redirection automatique pour les utilisateurs restaurant
-      fetchUserRestaurant();
     } else {
-      navigate('/');
+      // Pour les utilisateurs restaurant, chercher leur restaurant
+      if (profile.user_type === 'restaurant') {
+        fetchUserRestaurant();
+      } else if (profile.user_type === 'admin') {
+        // Pour les admins, rediriger vers la page admin
+        navigate('/admin/restaurants');
+      } else {
+        navigate('/');
+      }
     }
   }, [user, profile, id]);
 
@@ -143,13 +151,28 @@ const RestaurantDashboard = () => {
             <CardTitle>Ningún restaurante encontrado</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-600 mb-4">Aún no has creado un restaurante.</p>
-            <Button 
-              onClick={() => navigate('/create-restaurant')}
-              className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
-            >
-              Crear un restaurante
-            </Button>
+            <p className="text-gray-600 mb-4">
+              {profile?.user_type === 'restaurant' 
+                ? 'Aún no has creado un restaurante.' 
+                : 'No tienes acceso a ningún restaurante.'
+              }
+            </p>
+            {profile?.user_type === 'restaurant' && (
+              <Button 
+                onClick={() => navigate('/create-restaurant')}
+                className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
+              >
+                Crear un restaurante
+              </Button>
+            )}
+            {profile?.user_type === 'admin' && (
+              <Button 
+                onClick={() => navigate('/admin/restaurants')}
+                className="w-full bg-delivery-orange hover:bg-delivery-orange-hover"
+              >
+                Gestionar restaurantes
+              </Button>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -164,7 +187,12 @@ const RestaurantDashboard = () => {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">{t('restaurant.dashboard')}</h1>
-              <p className="text-gray-600">{t('restaurant.manage')} {restaurant.name} {t('restaurant.realTime')}</p>
+              <p className="text-gray-600">
+                {t('restaurant.manage')} {restaurant.name} {t('restaurant.realTime')}
+                {profile?.user_type === 'admin' && (
+                  <span className="ml-2 px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">ADMIN</span>
+                )}
+              </p>
             </div>
             <div className="flex items-center space-x-4">
               <div className="text-sm text-gray-600">
