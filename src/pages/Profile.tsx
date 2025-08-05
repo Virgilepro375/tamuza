@@ -118,7 +118,7 @@ const Profile = () => {
               <Link to="/restaurant-dashboard">
                 <Button variant="outline">
                   <Settings className="h-4 w-4 mr-2" />
-                  {t('profile.restaurantDashboard')}
+                  Panel de restaurante
                 </Button>
               </Link>
             )}
@@ -252,9 +252,11 @@ const Profile = () => {
                     {t('profile.myOrders')} ({orders.length})
                   </div>
                   {orders.length > 0 && (
-                    <Button variant="outline" size="sm">
-                      {t('profile.viewAllOrders')}
-                    </Button>
+                    <Link to="/my-orders">
+                      <Button variant="outline" size="sm">
+                        Ver todos los pedidos
+                      </Button>
+                    </Link>
                   )}
                 </CardTitle>
               </CardHeader>
@@ -297,7 +299,7 @@ const Profile = () => {
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="font-bold text-lg text-delivery-orange">{order.total_amount} {t('unit.fcfa')}</p>
+                            <p className="font-bold text-lg text-delivery-orange">{Math.round(Number(order.total_amount)).toLocaleString()} {t('unit.fcfa')}</p>
                             <p className="text-sm text-gray-600">
                               {order.delivery_type === 'delivery' ? t('cart.delivery') : t('cart.pickup')}
                             </p>
