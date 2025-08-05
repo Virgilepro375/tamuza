@@ -1,11 +1,11 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Clock, Phone, CheckCircle, XCircle, MapPin, User } from 'lucide-react';
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
+import { Clock, Phone, CheckCircle, XCircle, MapPin, User, Eye } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -34,6 +34,8 @@ interface RestaurantOrder {
     };
   }[];
 }
+
+const ITEMS_PER_PAGE = 10;
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -65,6 +67,8 @@ export function RestaurantOrders() {
   const [orders, setOrders] = useState<RestaurantOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [showAllOrders, setShowAllOrders] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const fetchOrders = async () => {
     if (!id) return;
@@ -162,6 +166,23 @@ export function RestaurantOrders() {
     });
   };
 
+  // Pagination logic
+  const paginateOrders = (ordersList: RestaurantOrder[]) => {
+    if (!showAllOrders) return ordersList;
+    
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    return ordersList.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  };
+
+  const getTotalPages = (ordersList: RestaurantOrder[]) => {
+    if (!showAllOrders) return 1;
+    return Math.ceil(ordersList.length / ITEMS_PER_PAGE);
+  };
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+
   useEffect(() => {
     fetchOrders();
   }, [id]);
@@ -203,11 +224,16 @@ export function RestaurantOrders() {
     );
   }
 
-  // Appliquer le filtrage à toutes les listes
+  // Apply filtering and pagination
   const filteredOrders = filterOrders(orders);
-  const pendingOrders = filterOrders(orders.filter(order => order.status === 'pending'));
-  const preparingOrders = filterOrders(orders.filter(order => order.status === 'preparing' || order.status === 'confirmed'));
-  const readyOrders = filterOrders(orders.filter(order => order.status === 'ready'));
+  const pendingOrders = paginateOrders(filterOrders(orders.filter(order => order.status === 'pending')));
+  const preparingOrders = paginateOrders(filterOrders(orders.filter(order => order.status === 'preparing' || order.status === 'confirmed')));
+  const readyOrders = paginateOrders(filterOrders(orders.filter(order => order.status === 'ready')));
+  const allOrdersPaginated = paginateOrders(filteredOrders);
+
+  // Calculate pagination info
+  const allOrdersTotal = filteredOrders.length;
+  const totalPages = getTotalPages(filteredOrders);
 
   return (
     <div className="space-y-6">
@@ -217,16 +243,29 @@ export function RestaurantOrders() {
           <h2 className="text-2xl font-bold">Gestión de Pedidos</h2>
           <p className="text-gray-600">Gestiona tus pedidos en tiempo real</p>
         </div>
-        <div className="flex gap-2">
-          <Badge variant="outline" className="text-orange-600">
-            {pendingOrders.length} pendientes
-          </Badge>
-          <Badge variant="outline" className="text-blue-600">
-            {preparingOrders.length} en preparación
-          </Badge>
-          <Badge variant="outline" className="text-green-600">
-            {readyOrders.length} listos
-          </Badge>
+        <div className="flex gap-4 items-center">
+          <Button
+            variant="outline"
+            onClick={() => {
+              setShowAllOrders(!showAllOrders);
+              setCurrentPage(1);
+            }}
+            className="flex items-center gap-2"
+          >
+            <Eye className="h-4 w-4" />
+            {showAllOrders ? 'Vista por estado' : 'Ver todos los pedidos'}
+          </Button>
+          <div className="flex gap-2">
+            <Badge variant="outline" className="text-orange-600">
+              {orders.filter(o => o.status === 'pending').length} pendientes
+            </Badge>
+            <Badge variant="outline" className="text-blue-600">
+              {orders.filter(o => ['preparing', 'confirmed'].includes(o.status)).length} en preparación
+            </Badge>
+            <Badge variant="outline" className="text-green-600">
+              {orders.filter(o => o.status === 'ready').length} listos
+            </Badge>
+          </div>
         </div>
       </div>
 
@@ -236,62 +275,126 @@ export function RestaurantOrders() {
         onSearchChange={setSearchTerm}
       />
 
-      <Tabs defaultValue="pending" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="pending">Pendientes ({pendingOrders.length})</TabsTrigger>
-          <TabsTrigger value="preparing">Preparando ({preparingOrders.length})</TabsTrigger>
-          <TabsTrigger value="ready">Listos ({readyOrders.length})</TabsTrigger>
-          <TabsTrigger value="all">Todos ({filteredOrders.length})</TabsTrigger>
-        </TabsList>
+      {showAllOrders ? (
+        <div className="space-y-4">
+          {/* All Orders View */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Todos los pedidos ({allOrdersTotal})</CardTitle>
+              {searchTerm && (
+                <p className="text-sm text-gray-600">
+                  Mostrando resultados para: "{searchTerm}"
+                </p>
+              )}
+            </CardHeader>
+            <CardContent>
+              {allOrdersPaginated.length === 0 ? (
+                <p className="text-gray-500 text-center py-8">
+                  {searchTerm ? 'No se encontraron pedidos' : 'No hay pedidos'}
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {allOrdersPaginated.map((order) => (
+                    <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
+                  ))}
+                  
+                  {/* Pagination */}
+                  {totalPages > 1 && (
+                    <div className="mt-6">
+                      <Pagination>
+                        <PaginationContent>
+                          <PaginationItem>
+                            <PaginationPrevious 
+                              onClick={() => currentPage > 1 && handlePageChange(currentPage - 1)}
+                              className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                            />
+                          </PaginationItem>
+                          
+                          {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                            <PaginationItem key={page}>
+                              <PaginationLink
+                                onClick={() => handlePageChange(page)}
+                                isActive={currentPage === page}
+                                className="cursor-pointer"
+                              >
+                                {page}
+                              </PaginationLink>
+                            </PaginationItem>
+                          ))}
+                          
+                          <PaginationItem>
+                            <PaginationNext 
+                              onClick={() => currentPage < totalPages && handlePageChange(currentPage + 1)}
+                              className={currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                            />
+                          </PaginationItem>
+                        </PaginationContent>
+                      </Pagination>
+                    </div>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      ) : (
+        <Tabs defaultValue="pending" className="w-full">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="pending">Pendientes ({orders.filter(o => o.status === 'pending').length})</TabsTrigger>
+            <TabsTrigger value="preparing">Preparando ({orders.filter(o => ['preparing', 'confirmed'].includes(o.status)).length})</TabsTrigger>
+            <TabsTrigger value="ready">Listos ({orders.filter(o => o.status === 'ready').length})</TabsTrigger>
+            <TabsTrigger value="all">Todos ({filteredOrders.length})</TabsTrigger>
+          </TabsList>
 
-        <TabsContent value="pending" className="space-y-4">
-          {pendingOrders.length === 0 ? (
-            <p className="text-gray-500 text-center py-8">
-              {searchTerm ? 'No se encontraron pedidos pendientes' : 'No hay pedidos pendientes'}
-            </p>
-          ) : (
-            pendingOrders.map((order) => (
-              <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
-            ))
-          )}
-        </TabsContent>
+          <TabsContent value="pending" className="space-y-4">
+            {pendingOrders.length === 0 ? (
+              <p className="text-gray-500 text-center py-8">
+                {searchTerm ? 'No se encontraron pedidos pendientes' : 'No hay pedidos pendientes'}
+              </p>
+            ) : (
+              pendingOrders.map((order) => (
+                <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
+              ))
+            )}
+          </TabsContent>
 
-        <TabsContent value="preparing" className="space-y-4">
-          {preparingOrders.length === 0 ? (
-            <p className="text-gray-500 text-center py-8">
-              {searchTerm ? 'No se encontraron pedidos en preparación' : 'No hay pedidos en preparación'}
-            </p>
-          ) : (
-            preparingOrders.map((order) => (
-              <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
-            ))
-          )}
-        </TabsContent>
+          <TabsContent value="preparing" className="space-y-4">
+            {preparingOrders.length === 0 ? (
+              <p className="text-gray-500 text-center py-8">
+                {searchTerm ? 'No se encontraron pedidos en preparación' : 'No hay pedidos en preparación'}
+              </p>
+            ) : (
+              preparingOrders.map((order) => (
+                <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
+              ))
+            )}
+          </TabsContent>
 
-        <TabsContent value="ready" className="space-y-4">
-          {readyOrders.length === 0 ? (
-            <p className="text-gray-500 text-center py-8">
-              {searchTerm ? 'No se encontraron pedidos listos' : 'No hay pedidos listos'}
-            </p>
-          ) : (
-            readyOrders.map((order) => (
-              <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
-            ))
-          )}
-        </TabsContent>
+          <TabsContent value="ready" className="space-y-4">
+            {readyOrders.length === 0 ? (
+              <p className="text-gray-500 text-center py-8">
+                {searchTerm ? 'No se encontraron pedidos listos' : 'No hay pedidos listos'}
+              </p>
+            ) : (
+              readyOrders.map((order) => (
+                <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
+              ))
+            )}
+          </TabsContent>
 
-        <TabsContent value="all" className="space-y-4">
-          {filteredOrders.length === 0 ? (
-            <p className="text-gray-500 text-center py-8">
-              {searchTerm ? 'No se encontraron pedidos' : 'No hay pedidos'}
-            </p>
-          ) : (
-            filteredOrders.map((order) => (
-              <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
-            ))
-          )}
-        </TabsContent>
-      </Tabs>
+          <TabsContent value="all" className="space-y-4">
+            {filteredOrders.length === 0 ? (
+              <p className="text-gray-500 text-center py-8">
+                {searchTerm ? 'No se encontraron pedidos' : 'No hay pedidos'}
+              </p>
+            ) : (
+              filteredOrders.map((order) => (
+                <OrderCard key={order.id} order={order} onSelect={setSelectedOrder} updateStatus={updateOrderStatus} />
+              ))
+            )}
+          </TabsContent>
+        </Tabs>
+      )}
 
       {/* Order Detail Modal */}
       <Dialog open={!!selectedOrder} onOpenChange={() => setSelectedOrder(null)}>
