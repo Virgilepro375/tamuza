@@ -45,6 +45,7 @@ const App = () => {
               <Route path="/restaurant/:id" element={<RestaurantDetail />} />
               <Route path="/restaurants/new" element={<CreateRestaurant />} />
               <Route path="/restaurant-dashboard" element={<RestaurantDashboard />} />
+              <Route path="/restaurant-dashboard/:id" element={<RestaurantDashboard />} />
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/order-confirmation" element={<OrderConfirmation />} />

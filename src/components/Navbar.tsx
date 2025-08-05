@@ -5,12 +5,14 @@ import { Button } from '@/components/ui/button';
 import { ShoppingCart, User, LogOut, Settings } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
+import { useUser } from '@/hooks/useUser';
 import { useLanguage } from '@/hooks/useLanguage';
 import { usePlatformSettingsDisplay } from '@/hooks/usePlatformSettingsDisplay';
 
 export function Navbar() {
   const { cartItems } = useCart();
-  const { user, profile, signOut } = useAuth();
+  const { user, signOut } = useAuth();
+  const { displayName, profile } = useUser();
   const { t } = useLanguage();
   const { siteName, isLoading } = usePlatformSettingsDisplay();
   const navigate = useNavigate();
@@ -53,7 +55,7 @@ export function Navbar() {
                 <Link to="/profile">
                   <Button variant="outline" size="sm">
                     <User className="h-4 w-4 mr-2" />
-                    {profile?.first_name || profile?.username || 'Profil'}
+                    {displayName || profile?.username || 'Profil'}
                   </Button>
                 </Link>
 

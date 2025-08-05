@@ -26,7 +26,7 @@ export function ChangeCredentials() {
   const handleChangeCredentials = async () => {
     // Validation du mot de passe actuel requis
     if (!credentialsData.currentPassword) {
-      toast.error(t('credentials.currentPasswordRequired'));
+      toast.error(t('profile.currentPasswordRequired') || 'Le mot de passe actuel est requis');
       return;
     }
 
@@ -56,7 +56,7 @@ export function ChangeCredentials() {
       }
 
       if (credentialsData.newPassword !== credentialsData.confirmPassword) {
-        toast.error(t('credentials.passwordMismatch'));
+        toast.error(t('profile.passwordMismatch') || 'Les mots de passe ne correspondent pas');
         return;
       }
 
@@ -65,7 +65,7 @@ export function ChangeCredentials() {
     }
 
     if (!hasChanges) {
-      toast.error(t('credentials.noChangesError'));
+      toast.error(t('profile.noChangesError') || 'Veuillez modifier au moins un champ');
       return;
     }
 
@@ -74,7 +74,7 @@ export function ChangeCredentials() {
       // Vérifier d'abord l'ancien mot de passe en tentant une réauthentification
       const { data: currentUser } = await supabase.auth.getUser();
       if (!currentUser.user?.email) {
-        throw new Error(t('credentials.userNotFound'));
+        throw new Error(t('profile.userNotFound') || 'Utilisateur non trouvé');
       }
 
       const { error: reauthError } = await supabase.auth.signInWithPassword({
@@ -83,7 +83,7 @@ export function ChangeCredentials() {
       });
 
       if (reauthError) {
-        toast.error(t('credentials.incorrectCurrentPassword'));
+        toast.error(t('profile.incorrectCurrentPassword') || 'Mot de passe actuel incorrect');
         return;
       }
 
@@ -104,13 +104,13 @@ export function ChangeCredentials() {
         }
       }
 
-      let successMessage = t('credentials.changeSuccess');
+      let successMessage = t('profile.changeSuccess') || 'Identifiants modifiés avec succès';
       if (updates.email && updates.password) {
-        successMessage = t('credentials.usernamePasswordChangeSuccess');
+        successMessage = t('profile.usernamePasswordChangeSuccess') || 'Nom d\'utilisateur et mot de passe modifiés avec succès';
       } else if (updates.email) {
-        successMessage = t('credentials.usernameChangeSuccess');
+        successMessage = t('profile.usernameChangeSuccess') || 'Nom d\'utilisateur modifié avec succès';
       } else if (updates.password) {
-        successMessage = t('credentials.passwordChangeSuccess');
+        successMessage = t('profile.passwordChangeSuccess') || 'Mot de passe modifié avec succès';
       }
 
       toast.success(successMessage);
@@ -118,7 +118,7 @@ export function ChangeCredentials() {
       setCredentialsData({ newUsername: '', currentPassword: '', newPassword: '', confirmPassword: '' });
     } catch (error: any) {
       console.error('Error changing credentials:', error);
-      toast.error(error.message || t('credentials.changeError'));
+      toast.error(error.message || t('profile.changeError') || 'Erreur lors de la modification des identifiants');
     } finally {
       setLoading(false);
     }
@@ -127,23 +127,23 @@ export function ChangeCredentials() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('credentials.title')}</CardTitle>
+        <CardTitle>{t('profile.credentialsManagement') || 'Gestion des Identifiants'}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <Dialog open={isChangingCredentials} onOpenChange={setIsChangingCredentials}>
           <DialogTrigger asChild>
             <Button variant="outline" className="flex items-center gap-2 w-full">
               <Key className="h-4 w-4" />
-              {t('credentials.changeCredentials')}
+              {t('profile.changeCredentials') || 'Changer les identifiants'}
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{t('credentials.changeCredentials')}</DialogTitle>
+              <DialogTitle>{t('profile.changeCredentials') || 'Changer les identifiants'}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="currentPassword">{t('credentials.currentPassword')} *</Label>
+                <Label htmlFor="currentPassword">{t('profile.currentPassword') || 'Mot de passe actuel'} *</Label>
                 <div className="relative">
                   <Input
                     id="currentPassword"
@@ -151,7 +151,7 @@ export function ChangeCredentials() {
                     value={credentialsData.currentPassword}
                     onChange={(e) => setCredentialsData({...credentialsData, currentPassword: e.target.value})}
                     className="pr-10"
-                    placeholder={t('credentials.currentPasswordPlaceholder')}
+                    placeholder={t('profile.currentPasswordPlaceholder') || 'Saisissez votre mot de passe actuel'}
                     required
                   />
                   <button
@@ -163,26 +163,26 @@ export function ChangeCredentials() {
                   </button>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  {t('credentials.currentPasswordHelper')}
+                  {t('profile.currentPasswordHelper') || 'Requis pour valider les modifications'}
                 </p>
               </div>
 
               <div>
-                <Label htmlFor="newUsername">{t('credentials.newUsername')} ({t('credentials.optional')})</Label>
+                <Label htmlFor="newUsername">{t('profile.newUsername') || 'Nouveau nom d\'utilisateur'} ({t('profile.optional') || 'optionnel'})</Label>
                 <Input
                   id="newUsername"
                   type="text"
                   value={credentialsData.newUsername}
                   onChange={(e) => setCredentialsData({...credentialsData, newUsername: e.target.value})}
-                  placeholder={t('credentials.newUsernamePlaceholder')}
+                  placeholder={t('profile.newUsernamePlaceholder') || 'nouveau_nom_utilisateur'}
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  {t('credentials.newUsernameHelper')}
+                  {t('profile.newUsernameHelper') || 'Laissez vide si vous ne souhaitez pas changer le nom d\'utilisateur'}
                 </p>
               </div>
               
               <div>
-                <Label htmlFor="newPassword">{t('credentials.newPassword')} ({t('credentials.optional')})</Label>
+                <Label htmlFor="newPassword">{t('profile.newPassword') || 'Nouveau mot de passe'} ({t('profile.optional') || 'optionnel'})</Label>
                 <div className="relative">
                   <Input
                     id="newPassword"
@@ -190,7 +190,7 @@ export function ChangeCredentials() {
                     value={credentialsData.newPassword}
                     onChange={(e) => setCredentialsData({...credentialsData, newPassword: e.target.value})}
                     className="pr-10"
-                    placeholder={t('credentials.newPasswordPlaceholder')}
+                    placeholder={t('profile.newPasswordPlaceholder') || 'Nouveau mot de passe'}
                   />
                   <button
                     type="button"
@@ -201,35 +201,35 @@ export function ChangeCredentials() {
                   </button>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  {t('credentials.newPasswordHelper')}
+                  {t('profile.newPasswordHelper') || 'Le mot de passe doit contenir au moins 6 caractères. Laissez vide si vous ne souhaitez pas le changer'}
                 </p>
               </div>
               
               {credentialsData.newPassword && (
                 <div>
-                  <Label htmlFor="confirmPassword">{t('credentials.confirmPassword')}</Label>
+                  <Label htmlFor="confirmPassword">{t('profile.confirmPassword') || 'Confirmer le nouveau mot de passe'}</Label>
                   <Input
                     id="confirmPassword"
                     type={showPassword ? "text" : "password"}
                     value={credentialsData.confirmPassword}
                     onChange={(e) => setCredentialsData({...credentialsData, confirmPassword: e.target.value})}
-                    placeholder={t('credentials.confirmPasswordPlaceholder')}
+                    placeholder={t('profile.confirmPasswordPlaceholder') || 'Confirmer le mot de passe'}
                   />
                 </div>
               )}
 
               {credentialsData.newUsername && (
                 <div className="text-sm text-gray-600 p-3 bg-blue-50 border border-blue-200 rounded">
-                  {t('credentials.usernameChangeNote')}
+                  {t('profile.usernameChangeNote') || 'Le changement de nom d\'utilisateur nécessitera une nouvelle connexion.'}
                 </div>
               )}
               
               <div className="flex justify-end gap-2">
                 <Button variant="outline" onClick={() => setIsChangingCredentials(false)}>
-                  {t('button.cancel')}
+                  {t('button.cancel') || 'Annuler'}
                 </Button>
                 <Button onClick={handleChangeCredentials} disabled={loading}>
-                  {loading ? t('credentials.changing') : t('button.modify')}
+                  {loading ? (t('profile.changing') || 'Modification...') : (t('button.modify') || 'Modifier')}
                 </Button>
               </div>
             </div>
