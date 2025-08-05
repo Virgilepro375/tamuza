@@ -6,7 +6,7 @@ export const initializeAdmin = async () => {
   try {
     console.log('Checking if admin user exists...');
     
-    // Vérifier si l'utilisateur admin existe déjà
+    // Vérifier si l'utilisateur admin existe déjà dans les profils
     const { data: existingAdmin, error: checkError } = await supabase
       .from('profiles')
       .select('*')
@@ -16,16 +16,16 @@ export const initializeAdmin = async () => {
 
     if (checkError) {
       console.error('Error checking admin user:', checkError);
-      return false;
+      // Ne pas bloquer l'initialisation sur cette erreur
     }
 
-    // Si l'admin existe déjà, pas besoin de le recréer
+    // Si l'admin existe déjà avec un profil valide
     if (existingAdmin) {
       console.log('Admin user already exists:', existingAdmin.username);
       return true;
     }
 
-    // Créer l'utilisateur admin
+    // Essayer de créer l'utilisateur admin
     console.log('Admin user not found, creating...');
     const result = await createAdminUser();
     
@@ -33,9 +33,12 @@ export const initializeAdmin = async () => {
       console.log('Admin user created successfully');
       return true;
     } else {
-      // Si l'erreur est que l'utilisateur existe déjà, on considère que c'est OK
-      if (result.error && result.error.code === 'user_already_exists') {
-        console.log('Admin user already exists in auth, skipping creation');
+      // Même si la création échoue, on considère que c'est OK si l'utilisateur existe déjà
+      if (result.error && (
+        result.error.code === 'user_already_exists' || 
+        result.error.message?.includes('User already registered')
+      )) {
+        console.log('Admin user already exists in auth, this is expected');
         return true;
       }
       console.error('Failed to create admin user:', result.error);
