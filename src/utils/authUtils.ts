@@ -2,7 +2,7 @@ export const USERNAME_RULES = {
   MIN_LENGTH: 3,
   MAX_LENGTH: 20,
   PATTERN: /^[a-z0-9_-]+$/,
-  DOMAIN: '@fooddelivery.local'
+  DOMAIN: '@fooddelivery.com'
 };
 
 export const PASSWORD_RULES = {

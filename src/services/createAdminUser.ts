@@ -7,7 +7,7 @@ export const createAdminUser = async () => {
     
     // Créer l'utilisateur admin avec le bon domaine
     const { data: authData, error: authError } = await supabase.auth.signUp({
-      email: 'admin@fooddelivery.local',
+      email: 'admin@fooddelivery.com',
       password: 'admin123',
       options: {
         data: {

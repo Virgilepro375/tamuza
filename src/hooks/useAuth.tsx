@@ -234,7 +234,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       let email: string;
       
-      // Pour l'admin, on utilise l'email spécial
+      // Pour l'admin, on utilise l'email avec le domaine .com
       if (username === 'admin') {
         email = 'admin@fooddelivery.com';
       } else {
