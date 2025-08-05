@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -13,6 +12,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useParams } from 'react-router-dom';
 import { useLanguage } from '@/hooks/useLanguage';
 import { toast } from 'sonner';
+import { ImageUpload } from '@/components/ImageUpload';
 
 interface Restaurant {
   id: string;
@@ -55,7 +55,6 @@ export function RestaurantProfile() {
     'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'
   ];
 
-  // Charger les données du restaurant
   const fetchRestaurantData = async () => {
     if (!restaurantId) return;
 
@@ -88,7 +87,7 @@ export function RestaurantProfile() {
         }
       }
 
-      // Charger les horaires
+      // Charger les horarios
       const { data: schedulesData, error: schedulesError } = await supabase
         .from('schedules')
         .select('*')
@@ -100,7 +99,7 @@ export function RestaurantProfile() {
       }
 
     } catch (error) {
-      console.error('Erreur lors du chargement:', error);
+      console.error('Erreur lors du cargamento:', error);
       toast.error(t('common.error'));
     }
   };
@@ -134,7 +133,7 @@ export function RestaurantProfile() {
 
       toast.success(t('restaurant.infoSaved'));
     } catch (error) {
-      console.error('Erreur:', error);
+      console.error('Error:', error);
       toast.error(t('restaurant.saveError'));
     } finally {
       setIsLoading(false);
@@ -160,7 +159,7 @@ export function RestaurantProfile() {
 
       toast.success(t('restaurant.ownerSaved'));
     } catch (error) {
-      console.error('Erreur:', error);
+      console.error('Error:', error);
       toast.error(t('restaurant.saveError'));
     } finally {
       setIsLoading(false);
@@ -188,46 +187,37 @@ export function RestaurantProfile() {
 
       toast.success(t('restaurant.hoursSaved'));
     } catch (error) {
-      console.error('Erreur:', error);
+      console.error('Error:', error);
       toast.error(t('restaurant.hoursError'));
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file || !restaurantId) return;
+  const handleImageChange = async (imageUrl: string) => {
+    if (!restaurantId) return;
 
-    setIsLoading(true);
+    console.log('Updating restaurant image:', imageUrl);
+    
     try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${restaurantId}.${fileExt}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('restaurant-images')
-        .upload(fileName, file, { upsert: true });
-
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('restaurant-images')
-        .getPublicUrl(fileName);
-
-      const { error: updateError } = await supabase
+      const { error } = await supabase
         .from('restaurants')
-        .update({ image_url: publicUrl })
+        .update({ 
+          image_url: imageUrl,
+          updated_at: new Date().toISOString()
+        })
         .eq('id', restaurantId);
 
-      if (updateError) throw updateError;
+      if (error) {
+        console.error('Error updating restaurant image:', error);
+        throw error;
+      }
 
-      setRestaurant(prev => prev ? { ...prev, image_url: publicUrl } : null);
-      toast.success(t('restaurant.imageSaved'));
+      setRestaurant(prev => prev ? { ...prev, image_url: imageUrl } : null);
+      toast.success('Image du restaurant mise à jour avec succès');
     } catch (error) {
-      console.error('Erreur:', error);
-      toast.error(t('restaurant.imageError'));
-    } finally {
-      setIsLoading(false);
+      console.error('Error updating restaurant image:', error);
+      toast.error('Erreur lors de la mise à jour de l\'image');
     }
   };
 
@@ -351,31 +341,13 @@ export function RestaurantProfile() {
               </div>
 
               <div>
-                <Label>{t('menu.dishImage')}</Label>
-                <div className="mt-2 flex items-center gap-4">
-                  <div className="w-32 h-24 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden">
-                    {restaurant.image_url ? (
-                      <img src={restaurant.image_url} alt="Restaurant" className="w-full h-full object-cover" />
-                    ) : (
-                      <Upload className="h-8 w-8 text-gray-400" />
-                    )}
-                  </div>
-                  <div>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      className="hidden"
-                      id="image-upload"
-                    />
-                    <Button variant="outline" asChild>
-                      <label htmlFor="image-upload" className="cursor-pointer">
-                        <Upload className="h-4 w-4 mr-2" />
-                        {t('restaurant.changeImage')}
-                      </label>
-                    </Button>
-                  </div>
-                </div>
+                <Label>Image du restaurant</Label>
+                <ImageUpload
+                  value={restaurant.image_url || ''}
+                  onChange={handleImageChange}
+                  placeholder="Sélectionner une image du restaurant"
+                  bucketName="restaurant-images"
+                />
               </div>
 
               <Button onClick={handleSaveRestaurant} disabled={isLoading}>
