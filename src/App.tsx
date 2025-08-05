@@ -1,190 +1,96 @@
-
-import React from 'react';
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { AuthGuard } from "@/components/AuthGuard";
-
+import { AuthProvider } from "@/hooks/useAuth";
+import { useEffect } from "react";
+import { initializeAdmin } from "@/services/adminInit";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Profile from "./pages/Profile";
-import MyOrders from "./pages/MyOrders";
+import EditProfile from "./pages/EditProfile";
 import Restaurants from "./pages/Restaurants";
-import RestaurantDetail from "./pages/RestaurantDetail";
-import Cart from "./pages/Cart";
-import OrderConfirmation from "./pages/OrderConfirmation";
-import OrderTracking from "./pages/OrderTracking";
-import CreateRestaurant from "./pages/CreateRestaurant";
-import RestaurantDashboard from "./pages/RestaurantDashboard";
-import AdminDashboard from "./pages/AdminDashboard";
+import Restaurant from "./pages/Restaurant";
+import NewRestaurant from "./pages/NewRestaurant";
+import EditRestaurant from "./pages/EditRestaurant";
+import NewProduct from "./pages/NewProduct";
+import EditProduct from "./pages/EditProduct";
+import Orders from "./pages/Orders";
+import Order from "./pages/Order";
+import NewOrder from "./pages/NewOrder";
+import Admin from "./pages/Admin";
 import AdminRestaurants from "./pages/AdminRestaurants";
+import AdminRestaurant from "./pages/AdminRestaurant";
+import AdminUsers from "./pages/AdminUsers";
+import AdminUser from "./pages/AdminUser";
 import AdminOrders from "./pages/AdminOrders";
-import AdminClients from "./pages/AdminClients";
-import AdminDelivery from "./pages/AdminDelivery";
-import AdminSupport from "./pages/AdminSupport";
-import AdminSettings from "./pages/AdminSettings";
-import AdminCategories from "./pages/AdminCategories";
-import AdminAds from "./pages/AdminAds";
-import AdminPlanning from "./pages/AdminPlanning";
-import NotFound from "./pages/NotFound";
+import AdminOrder from "./pages/AdminOrder";
+import AdminProducts from "./pages/AdminProducts";
+import AdminProduct from "./pages/AdminProduct";
+import { AuthGuard } from "./components/AuthGuard";
+import { AdminGuard } from "./components/AdminGuard";
 
 const queryClient = new QueryClient();
+
+// Composant pour initialiser l'admin
+const AdminInitializer = () => {
+  useEffect(() => {
+    const initAdmin = async () => {
+      try {
+        console.log('Initializing admin user...');
+        const result = await initializeAdmin();
+        if (result) {
+          console.log('Admin initialization completed successfully');
+        } else {
+          console.warn('Admin initialization failed or admin already exists');
+        }
+      } catch (error) {
+        console.error('Error during admin initialization:', error);
+      }
+    };
+
+    initAdmin();
+  }, []);
+
+  return null; // Ce composant ne rend rien
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
+      <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/restaurants" element={<Restaurants />} />
-          <Route path="/restaurant/:id" element={<RestaurantDetail />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route
-            path="/profile"
-            element={
-              <AuthGuard>
-                <Profile />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/my-orders"
-            element={
-              <AuthGuard>
-                <MyOrders />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/order-confirmation/:orderId"
-            element={
-              <AuthGuard>
-                <OrderConfirmation />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/order-tracking/:orderId"
-            element={
-              <AuthGuard>
-                <OrderTracking />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/create-restaurant"
-            element={
-              <AuthGuard>
-                <CreateRestaurant />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/restaurant-dashboard"
-            element={
-              <AuthGuard>
-                <RestaurantDashboard />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/restaurant-dashboard/:id"
-            element={
-              <AuthGuard>
-                <RestaurantDashboard />
-              </AuthGuard>
-            }
-          />
-          
-          {/* Admin Routes */}
-          <Route
-            path="/admin"
-            element={
-              <AuthGuard>
-                <AdminDashboard />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/admin/restaurants"
-            element={
-              <AuthGuard>
-                <AdminRestaurants />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/admin/orders"
-            element={
-              <AuthGuard>
-                <AdminOrders />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/admin/clients"
-            element={
-              <AuthGuard>
-                <AdminClients />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/admin/delivery"
-            element={
-              <AuthGuard>
-                <AdminDelivery />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/admin/support"
-            element={
-              <AuthGuard>
-                <AdminSupport />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/admin/settings"
-            element={
-              <AuthGuard>
-                <AdminSettings />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/admin/categories"
-            element={
-              <AuthGuard>
-                <AdminCategories />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/admin/ads"
-            element={
-              <AuthGuard>
-                <AdminAds />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/admin/planning"
-            element={
-              <AuthGuard>
-                <AdminPlanning />
-              </AuthGuard>
-            }
-          />
-          
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AuthProvider>
+          <AdminInitializer />
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/profile" element={<AuthGuard><Profile /></AuthGuard>} />
+            <Route path="/profile/edit" element={<AuthGuard><EditProfile /></AuthGuard>} />
+            <Route path="/restaurants" element={<Restaurants />} />
+            <Route path="/restaurants/:id" element={<Restaurant />} />
+            <Route path="/restaurants/new" element={<AuthGuard><NewRestaurant /></AuthGuard>} />
+            <Route path="/restaurants/:id/edit" element={<AuthGuard><EditRestaurant /></AuthGuard>} />
+            <Route path="/restaurants/:restaurantId/products/new" element={<AuthGuard><NewProduct /></AuthGuard>} />
+            <Route path="/restaurants/:restaurantId/products/:productId/edit" element={<AuthGuard><EditProduct /></AuthGuard>} />
+            <Route path="/orders" element={<AuthGuard><Orders /></AuthGuard>} />
+            <Route path="/orders/:id" element={<AuthGuard><Order /></AuthGuard>} />
+            <Route path="/orders/new" element={<AuthGuard><NewOrder /></AuthGuard>} />
+            <Route path="/admin" element={<AdminGuard><Admin /></AdminGuard>} />
+            <Route path="/admin/restaurants" element={<AdminGuard><AdminRestaurants /></AdminGuard>} />
+            <Route path="/admin/restaurants/:id" element={<AdminGuard><AdminRestaurant /></AdminGuard>} />
+            <Route path="/admin/users" element={<AdminGuard><AdminUsers /></AdminGuard>} />
+            <Route path="/admin/users/:id" element={<AdminGuard><AdminUser /></AdminGuard>} />
+            <Route path="/admin/orders" element={<AdminGuard><AdminOrders /></AdminGuard>} />
+            <Route path="/admin/orders/:id" element={<AdminGuard><AdminOrder /></AdminGuard>} />
+            <Route path="/admin/products" element={<AdminGuard><AdminProducts /></AdminGuard>} />
+            <Route path="/admin/products/:id" element={<AdminGuard><AdminProduct /></AdminGuard>} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
