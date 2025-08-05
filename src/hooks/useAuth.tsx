@@ -1,3 +1,4 @@
+
 import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
@@ -37,7 +38,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       console.log('Checking if profile exists for user:', userId);
       
-      // First check if profile already exists
       const { data: existingProfile, error: checkError } = await supabase
         .from('profiles')
         .select('*')
@@ -54,7 +54,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         return existingProfile;
       }
 
-      // Profile doesn't exist, create it
       console.log('Creating new profile for user:', userId);
       const { data: newProfile, error: createError } = await supabase
         .from('profiles')
@@ -94,7 +93,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (error) {
         console.error('Error fetching profile:', error);
         
-        // Si le profil n'existe pas, essayons de le créer
         if (error.code === 'PGRST116') {
           console.log('Profile not found, attempting to create...');
           const newProfile = await createProfileIfMissing(userId);
@@ -107,7 +105,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           }
         }
         
-        // Si c'est une erreur de JWT expiré et qu'on n'a pas encore fait de retry
         if (error.code === 'PGRST301' && retryCount === 0) {
           console.log('JWT expired, attempting to refresh session...');
           const { data: { session: refreshedSession }, error: refreshError } = await supabase.auth.getSession();
@@ -176,7 +173,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     let mounted = true;
 
-    // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         console.log('Auth state changed:', event, session?.user?.email);
@@ -197,7 +193,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
         
         if (session?.user) {
-          // Use setTimeout to avoid potential recursion issues
           setTimeout(async () => {
             if (!mounted) return;
             
@@ -213,7 +208,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     );
 
-    // Initial session check
     refreshSessionAndProfile().finally(() => {
       if (mounted) {
         setLoading(false);
@@ -232,15 +226,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       console.log('Attempting to sign in with username:', username);
       
-      let email: string;
-      
-      // Pour l'admin, on utilise l'email avec le domaine .com
-      if (username === 'admin') {
-        email = 'admin@fooddelivery.com';
-      } else {
-        // Pour tous les autres utilisateurs, on utilise le nouveau système
-        email = generateEmailFromUsername(username);
-      }
+      // Générer l'email avec le bon domaine pour tous les utilisateurs
+      const email = generateEmailFromUsername(username);
       
       console.log('Using email for login:', email);
       
@@ -309,11 +296,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       console.log('Successfully signed out');
       
-      // L'état sera géré par onAuthStateChange
-      
     } catch (error) {
       console.error('Sign out error:', error);
-      // En cas d'erreur, forcer la réinitialisation
       setSession(null);
       setUser(null);
       setProfile(null);
