@@ -2,9 +2,24 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/hooks/useLanguage';
+import { usePlatformSettingsDisplay } from '@/hooks/usePlatformSettingsDisplay';
 
 const Footer = () => {
   const { t } = useLanguage();
+  const { siteName, supportPhone, isLoading } = usePlatformSettingsDisplay();
+
+  if (isLoading) {
+    return (
+      <footer className="bg-gray-900 text-white py-12 mt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="animate-pulse">
+            <div className="h-6 bg-gray-700 rounded w-32 mb-4"></div>
+            <div className="h-4 bg-gray-700 rounded w-64 mb-4"></div>
+          </div>
+        </div>
+      </footer>
+    );
+  }
 
   return (
     <footer className="bg-gray-900 text-white py-12 mt-12">
@@ -12,12 +27,12 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Logo et description */}
           <div className="col-span-1 md:col-span-2">
-            <h3 className="text-xl font-bold text-delivery-orange mb-4">FoodDelivery</h3>
+            <h3 className="text-xl font-bold text-delivery-orange mb-4">{siteName}</h3>
             <p className="text-gray-300 mb-4">
               {t('footer.description')}
             </p>
             <div className="flex space-x-4">
-              <span className="text-gray-300">📱 {t('footer.phone')}</span>
+              <span className="text-gray-300">📱 {supportPhone}</span>
             </div>
           </div>
 
