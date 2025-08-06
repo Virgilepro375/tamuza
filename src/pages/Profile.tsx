@@ -11,12 +11,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAuth } from '@/hooks/useAuth';
 import { useOrders } from '@/hooks/useOrders';
 import { useLanguage } from '@/hooks/useLanguage';
+import { OrderCancellation } from '@/components/OrderCancellation';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
 const Profile = () => {
   const { user, profile, signOut } = useAuth();
-  const { orders, loading: ordersLoading } = useOrders();
+  const { orders, loading: ordersLoading, fetchUserOrders } = useOrders();
   const { t, language, setLanguage } = useLanguage();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
@@ -64,6 +65,11 @@ const Profile = () => {
   const handleLogout = async () => {
     await signOut();
     navigate('/');
+  };
+
+  const handleOrderCancelled = () => {
+    // Recharger les commandes après annulation
+    fetchUserOrders();
   };
 
   const getStatusColor = (status: string) => {
@@ -309,7 +315,7 @@ const Profile = () => {
                           </div>
                         )}
 
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 flex-wrap">
                           <Link to={`/order-tracking/${order.id}`}>
                             <Button variant="outline" size="sm">
                               {t('orderConfirmation.trackOrder')}
@@ -319,6 +325,10 @@ const Profile = () => {
                             <Star className="h-4 w-4 mr-1" />
                             Laisser un avis
                           </Button>
+                          <OrderCancellation 
+                            order={order} 
+                            onOrderCancelled={handleOrderCancelled}
+                          />
                         </div>
                       </div>
                     ))}

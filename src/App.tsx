@@ -60,8 +60,9 @@ function App() {
             <Route path="/admin/support" element={<AdminGuard><AdminSupport /></AdminGuard>} />
             <Route path="/admin/planning" element={<AdminGuard><AdminPlanning /></AdminGuard>} />
             
-            {/* Restaurant Routes */}
+            {/* Restaurant Routes - Ajout des deux routes */}
             <Route path="/restaurant-dashboard" element={<AuthGuard><RestaurantDashboard /></AuthGuard>} />
+            <Route path="/restaurant-dashboard/:id" element={<AuthGuard><RestaurantDashboard /></AuthGuard>} />
             <Route path="/create-restaurant" element={<AuthGuard><CreateRestaurant /></AuthGuard>} />
             
             <Route path="*" element={<NotFound />} />
