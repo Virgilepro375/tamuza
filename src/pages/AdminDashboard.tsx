@@ -14,6 +14,13 @@ const AdminDashboard = () => {
   const { siteName } = usePlatformSettingsDisplay();
   const { profile } = useAuth();
 
+  const getDisplayName = () => {
+    if (profile?.first_name) {
+      return profile.first_name;
+    }
+    return profile?.username || 'Admin';
+  };
+
   return (
     <div className="flex min-h-screen bg-gray-50">
       <AdminSidebar />
@@ -29,7 +36,7 @@ const AdminDashboard = () => {
                   9
                 </Badge>
                 <span className="text-sm text-gray-600">
-                  Bienvenido, <span className="font-medium">{profile?.username || 'Admin'}</span>
+                  Bienvenido, <span className="font-medium">{getDisplayName()}</span>
                 </span>
                 <Button variant="outline" size="sm" onClick={() => navigate('/')}>
                   Volver al inicio
