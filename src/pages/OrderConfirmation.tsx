@@ -237,40 +237,6 @@ Por favor, confirme la recepción de este pedido.
     }
   };
 
-  const getResponsiveClasses = () => {
-    if (isMobile) {
-      return {
-        container: 'max-w-full px-3 py-4',
-        title: 'text-xl',
-        card: 'mb-4',
-        button: 'w-full py-3 text-base',
-        text: 'text-base',
-        badge: 'text-sm px-2 py-1'
-      };
-    } else if (isTablet) {
-      return {
-        container: 'max-w-3xl px-4 py-6',
-        title: 'text-2xl',
-        card: 'mb-5',
-        button: 'w-full py-3 text-base',
-        text: 'text-base',
-        badge: 'text-sm px-3 py-1'
-      };
-    } else {
-      return {
-        container: 'max-w-2xl px-4 py-8',
-        title: 'text-3xl',
-        card: 'mb-6',
-        button: 'w-full sm:w-auto',
-        text: '',
-        badge: ''
-      };
-    }
-  };
-
-  const classes = getResponsiveClasses();
-
-  // Check if order can be cancelled (5 minutes limit)
   const cancellationInfo = order ? canCancelOrder(order) : { canCancel: false, reason: '' };
 
   console.log('Cancellation info:', cancellationInfo);
