@@ -64,20 +64,6 @@ const OrderConfirmation = () => {
 
   const classes = getResponsiveClasses();
 
-  useEffect(() => {
-    if (!user) {
-      navigate('/login');
-      return;
-    }
-    
-    if (!orderId) {
-      navigate('/restaurants');
-      return;
-    }
-
-    fetchOrder();
-  }, [user, orderId, navigate]);
-
   const fetchOrder = async () => {
     if (!orderId) return;
     
@@ -90,6 +76,7 @@ const OrderConfirmation = () => {
         .select(`
           *,
           restaurant:restaurants(name, phone, whatsapp_number),
+          profiles:user_id(first_name, last_name, phone, whatsapp_number),
           deliverer:deliverers(name, phone, whatsapp_number, vehicle, rating),
           order_items(
             id,
@@ -120,19 +107,6 @@ const OrderConfirmation = () => {
     }
   };
 
-  const handleCancelOrder = async () => {
-    if (!order) return;
-    
-    console.log('Cancelling order on device:', deviceType);
-    const success = await cancelOrder(order.id);
-    if (success) {
-      await fetchOrder();
-      setTimeout(() => {
-        navigate('/');
-      }, 2000);
-    }
-  };
-
   const handleWhatsAppConfirmation = async () => {
     if (!order || !order.restaurant?.whatsapp_number) {
       console.error('WhatsApp number not available:', order?.restaurant);
@@ -151,50 +125,69 @@ const OrderConfirmation = () => {
         console.warn('No WhatsApp template found, using default message');
       }
 
+      // Créer la liste détaillée des articles
       const itemsList = order.order_items?.map(item => 
-        `• ${item.menu_item?.name || 'Artículo'} x${item.quantity} - ${item.total_price.toFixed(0)} FCFA`
+        `• ${item.menu_item?.name || 'Artículo'} x${item.quantity} - ${Math.round(item.total_price)} FCFA`
       ).join('\n') || '';
 
+      // Récupérer le nom et téléphone du client
+      const customerName = order.profiles ? 
+        `${order.profiles.first_name || ''} ${order.profiles.last_name || ''}`.trim() : 
+        (user?.user_metadata?.first_name || 'Cliente');
+      
+      const customerPhone = order.profiles?.phone || order.phone || user?.phone || '';
+
       const messageData = {
-        platformName: siteName || 'Delivero',
-        customerName: user?.user_metadata?.first_name || 'Cliente',
-        customerPhone: user?.phone || '',
+        platformName: siteName || 'TAMUZA',
+        customerName,
+        customerPhone,
         itemsList,
-        totalAmount: order.total_amount.toFixed(0),
+        totalAmount: Math.round(order.total_amount).toString(),
         paymentMethod: 'Efectivo',
         deliveryInfo: order.delivery_type === 'delivery' ? 
           `Entrega a domicilio: ${order.delivery_address || ''}` : 
-          'Recoger en restaurant',
-        notes: order.notes || null
+          'Recoger en restaurante',
+        notes: order.notes || null,
+        orderNumber: `#${order.id.slice(-6).toUpperCase()}`
       };
 
       let processedMessage;
       if (template) {
         processedMessage = processTemplate(template.template_content, messageData);
       } else {
-        // Fallback message if no template
-        processedMessage = `🛒 Nueva pedido desde ${messageData.platformName}
+        // Message amélioré avec toutes les informations
+        processedMessage = `🛒 Nuevo pedido desde ${messageData.platformName}
+
+📋 Pedido: ${messageData.orderNumber}
+📅 Fecha: ${new Date().toLocaleDateString('es-ES', { 
+  day: '2-digit', 
+  month: '2-digit', 
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit'
+})}
 
 👤 Cliente: ${messageData.customerName}
 📞 Teléfono: ${messageData.customerPhone}
 
-🍽️ Artículos:
+🍽️ Artículos pedidos:
 ${messageData.itemsList}
 
 💰 Total: ${messageData.totalAmount} FCFA
 🚚 ${messageData.deliveryInfo}
 💳 Pago: ${messageData.paymentMethod}
 
-${messageData.notes ? `📝 Notas: ${messageData.notes}` : ''}
+${messageData.notes ? `📝 Notas especiales: ${messageData.notes}` : ''}
 
-¡Gracias por su pedido!`;
+Por favor, confirme la recepción de este pedido.
+¡Gracias!`;
       }
 
       // Record redirection
       await recordRedirection({
         orderId: order.id,
         restaurantId: order.restaurant_id,
-        customerPhone: user?.phone || '',
+        customerPhone: customerPhone,
         restaurantWhatsApp: order.restaurant.whatsapp_number,
         messageContent: processedMessage,
         userChoice: true
@@ -209,12 +202,73 @@ ${messageData.notes ? `📝 Notas: ${messageData.notes}` : ''}
 
       if (success) {
         console.log('WhatsApp redirection successful');
+        toast.success('Pedido enviado por WhatsApp');
       }
     } catch (error) {
       console.error('Error during WhatsApp confirmation:', error);
       toast.error('Error al redirigir a WhatsApp');
     }
   };
+
+  useEffect(() => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    
+    if (!orderId) {
+      navigate('/restaurants');
+      return;
+    }
+
+    fetchOrder();
+  }, [user, orderId, navigate]);
+
+  const handleCancelOrder = async () => {
+    if (!order) return;
+    
+    console.log('Cancelling order on device:', deviceType);
+    const success = await cancelOrder(order.id);
+    if (success) {
+      await fetchOrder();
+      setTimeout(() => {
+        navigate('/');
+      }, 2000);
+    }
+  };
+
+  const getResponsiveClasses = () => {
+    if (isMobile) {
+      return {
+        container: 'max-w-full px-3 py-4',
+        title: 'text-xl',
+        card: 'mb-4',
+        button: 'w-full py-3 text-base',
+        text: 'text-base',
+        badge: 'text-sm px-2 py-1'
+      };
+    } else if (isTablet) {
+      return {
+        container: 'max-w-3xl px-4 py-6',
+        title: 'text-2xl',
+        card: 'mb-5',
+        button: 'w-full py-3 text-base',
+        text: 'text-base',
+        badge: 'text-sm px-3 py-1'
+      };
+    } else {
+      return {
+        container: 'max-w-2xl px-4 py-8',
+        title: 'text-3xl',
+        card: 'mb-6',
+        button: 'w-full sm:w-auto',
+        text: '',
+        badge: ''
+      };
+    }
+  };
+
+  const classes = getResponsiveClasses();
 
   // Check if order can be cancelled (5 minutes limit)
   const cancellationInfo = order ? canCancelOrder(order) : { canCancel: false, reason: '' };
@@ -304,6 +358,25 @@ ${messageData.notes ? `📝 Notas: ${messageData.notes}` : ''}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            {/* Customer Information Display */}
+            {order.profiles && (
+              <div className="flex items-center space-x-3">
+                <div className="h-5 w-5 bg-blue-100 rounded-full flex items-center justify-center">
+                  <span className="text-xs text-blue-600">👤</span>
+                </div>
+                <div>
+                  <p className={`font-medium ${classes.text}`}>
+                    Cliente: {order.profiles.first_name} {order.profiles.last_name}
+                  </p>
+                  {(order.profiles.phone || order.phone) && (
+                    <p className="text-sm text-gray-600">
+                      Tel: {order.profiles.phone || order.phone}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
             <div className="flex items-center space-x-3">
               <Clock className="h-5 w-5 text-gray-400" />
               <div>
@@ -413,14 +486,14 @@ ${messageData.notes ? `📝 Notas: ${messageData.notes}` : ''}
               {order.order_items?.map((item) => (
                 <div key={item.id} className={`flex justify-between ${classes.text}`}>
                   <span>{item.quantity}x {item.menu_item?.name}</span>
-                  <span className="font-semibold">{item.total_price} FCFA</span>
+                  <span className="font-semibold">{Math.round(item.total_price)} FCFA</span>
                 </div>
               ))}
               
               <div className="border-t pt-3">
                 <div className={`flex justify-between font-bold text-delivery-orange ${isMobile ? 'text-xl' : 'text-lg'}`}>
                   <span>{t('orderConfirmation.total')}</span>
-                  <span>{order.total_amount} FCFA</span>
+                  <span>{Math.round(order.total_amount)} FCFA</span>
                 </div>
               </div>
             </div>

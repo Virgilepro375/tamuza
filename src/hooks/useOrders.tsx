@@ -13,6 +13,7 @@ export interface Order {
   status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'cancelled';
   delivery_status?: 'pending' | 'assigned' | 'accepted' | 'picked_up' | 'en_route' | 'delivered' | 'cancelled';
   notes?: string;
+  phone?: string;
   deliverer_id?: string;
   estimated_delivery_time?: string;
   actual_delivery_time?: string;
@@ -64,6 +65,7 @@ export const useOrders = () => {
         .select(`
           *,
           restaurant:restaurants(name, phone, whatsapp_number),
+          profiles:user_id(first_name, last_name, phone, whatsapp_number),
           deliverer:deliverers(name, phone, whatsapp_number, vehicle, rating),
           order_items(
             id,
@@ -101,6 +103,7 @@ export const useOrders = () => {
         .select(`
           *,
           restaurant:restaurants(name, phone, whatsapp_number),
+          profiles:user_id(first_name, last_name, phone, whatsapp_number),
           deliverer:deliverers(name, phone, whatsapp_number, vehicle, rating),
           order_items(
             id,
