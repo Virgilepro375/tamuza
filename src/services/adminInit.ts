@@ -1,47 +1,59 @@
 
 import { supabase } from '@/integrations/supabase/client';
 import { createAdminUser } from './createAdminUser';
+import { generateEmailFromUsername } from '@/utils/authUtils';
 
 export const initializeAdmin = async () => {
   try {
-    console.log('Checking if admin user exists...');
+    console.log('Initializing admin user...');
     
-    // Vérifier si l'utilisateur admin existe déjà dans les profils
+    const adminUsername = 'admin';
+    const adminEmail = generateEmailFromUsername(adminUsername);
+    
+    // Check if admin profile exists and is properly configured
     const { data: existingAdmin, error: checkError } = await supabase
       .from('profiles')
       .select('*')
-      .eq('username', 'admin')
+      .eq('username', adminUsername)
       .eq('user_type', 'admin')
       .maybeSingle();
 
     if (checkError) {
       console.error('Error checking admin user:', checkError);
-      // Ne pas bloquer l'initialisation sur cette erreur
+      // Continue with creation attempt
     }
 
-    // Si l'admin existe déjà avec un profil valide
+    // If admin profile exists, verify the auth user can actually log in
     if (existingAdmin) {
-      console.log('Admin user already exists:', existingAdmin.username);
-      return true;
+      console.log('Admin profile exists, verifying login capability...');
+      
+      try {
+        const { data: testLogin, error: loginError } = await supabase.auth.signInWithPassword({
+          email: adminEmail,
+          password: 'admin123'
+        });
+        
+        if (testLogin.user && !loginError) {
+          console.log('Admin user is properly configured and can log in');
+          await supabase.auth.signOut(); // Sign out after test
+          return true;
+        } else {
+          console.log('Admin profile exists but login failed, recreating...');
+        }
+      } catch (error) {
+        console.log('Login test failed, will recreate admin user');
+      }
     }
 
-    // Essayer de créer l'utilisateur admin
-    console.log('Admin user not found, creating...');
+    // Create or recreate the admin user
+    console.log('Creating/recreating admin user...');
     const result = await createAdminUser();
     
     if (result.success) {
-      console.log('Admin user created successfully');
+      console.log('Admin user initialized successfully');
       return true;
     } else {
-      // Même si la création échoue, on considère que c'est OK si l'utilisateur existe déjà
-      if (result.error && (
-        result.error.code === 'user_already_exists' || 
-        result.error.message?.includes('User already registered')
-      )) {
-        console.log('Admin user already exists in auth, this is expected');
-        return true;
-      }
-      console.error('Failed to create admin user:', result.error);
+      console.error('Failed to initialize admin user:', result.error);
       return false;
     }
   } catch (error) {
