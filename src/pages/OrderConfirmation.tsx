@@ -125,17 +125,25 @@ const OrderConfirmation = () => {
         console.warn('No WhatsApp template found, using default message');
       }
 
-      // Créer la liste détaillée des articles
+      // Créer la liste détaillée des articles avec toutes les informations
       const itemsList = order.order_items?.map(item => 
-        `• ${item.menu_item?.name || 'Artículo'} x${item.quantity} - ${Math.round(item.total_price)} FCFA`
-      ).join('\n') || '';
+        `• ${item.menu_item?.name || 'Artículo'} x${item.quantity} - ${Math.round(item.unit_price)} FCFA c/u = ${Math.round(item.total_price)} FCFA`
+      ).join('\n') || 'Sin artículos especificados';
 
-      // Récupérer le nom et téléphone du client
+      // Récupérer le nom et téléphone du client avec toutes les sources possibles
       const customerName = order.profiles ? 
         `${order.profiles.first_name || ''} ${order.profiles.last_name || ''}`.trim() : 
-        (user?.user_metadata?.first_name || 'Cliente');
+        (user?.user_metadata?.first_name ? 
+          `${user.user_metadata.first_name} ${user.user_metadata.last_name || ''}`.trim() : 
+          'Cliente');
       
-      const customerPhone = order.profiles?.phone || order.phone || user?.phone || '';
+      // Prioriser le téléphone dans cet ordre : profiles.phone, order.phone, profiles.whatsapp_number, user.phone
+      const customerPhone = order.profiles?.phone || 
+                           order.phone || 
+                           order.profiles?.whatsapp_number || 
+                           user?.phone || 
+                           user?.user_metadata?.phone || 
+                           '';
 
       const messageData = {
         platformName: siteName || 'TAMUZA',
@@ -155,11 +163,11 @@ const OrderConfirmation = () => {
       if (template) {
         processedMessage = processTemplate(template.template_content, messageData);
       } else {
-        // Message amélioré avec toutes les informations
-        processedMessage = `🛒 Nuevo pedido desde ${messageData.platformName}
+        // Message amélioré avec TOUTES les informations requises en espagnol
+        processedMessage = `🛒 NUEVO PEDIDO desde ${messageData.platformName}
 
-📋 Pedido: ${messageData.orderNumber}
-📅 Fecha: ${new Date().toLocaleDateString('es-ES', { 
+📋 Número de pedido: ${messageData.orderNumber}
+📅 Fecha y hora: ${new Date().toLocaleDateString('es-ES', { 
   day: '2-digit', 
   month: '2-digit', 
   year: 'numeric',
@@ -167,21 +175,32 @@ const OrderConfirmation = () => {
   minute: '2-digit'
 })}
 
-👤 Cliente: ${messageData.customerName}
-📞 Teléfono: ${messageData.customerPhone}
+👤 INFORMACIÓN DEL CLIENTE:
+• Nombre: ${messageData.customerName}
+• Teléfono: ${messageData.customerPhone}
 
-🍽️ Artículos pedidos:
+🍽️ ARTÍCULOS PEDIDOS:
 ${messageData.itemsList}
 
-💰 Total: ${messageData.totalAmount} FCFA
-🚚 ${messageData.deliveryInfo}
-💳 Pago: ${messageData.paymentMethod}
+💰 RESUMEN DEL PEDIDO:
+• Subtotal artículos: ${Math.round(order.total_amount)} FCFA
+• Total a pagar: ${messageData.totalAmount} FCFA
+• Método de pago: ${messageData.paymentMethod}
 
-${messageData.notes ? `📝 Notas especiales: ${messageData.notes}` : ''}
+🚚 INFORMACIÓN DE ENTREGA:
+${messageData.deliveryInfo}
 
-Por favor, confirme la recepción de este pedido.
-¡Gracias!`;
+${messageData.notes ? `📝 NOTAS ESPECIALES:
+${messageData.notes}
+
+` : ''}¿Pueden confirmar la recepción de este pedido?
+¡Muchas gracias!
+
+---
+Pedido realizado a través de ${messageData.platformName}`;
       }
+
+      console.log('WhatsApp message generated:', processedMessage);
 
       // Record redirection
       await recordRedirection({
@@ -202,7 +221,7 @@ Por favor, confirme la recepción de este pedido.
 
       if (success) {
         console.log('WhatsApp redirection successful');
-        toast.success('Pedido enviado por WhatsApp');
+        toast.success('Pedido enviado por WhatsApp con todos los detalles');
       }
     } catch (error) {
       console.error('Error during WhatsApp confirmation:', error);
@@ -324,7 +343,7 @@ Por favor, confirme la recepción de este pedido.
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {/* Customer Information Display */}
+            {/* Customer Information Display - MEJORADO */}
             {order.profiles && (
               <div className="flex items-center space-x-3">
                 <div className="h-5 w-5 bg-blue-100 rounded-full flex items-center justify-center">
@@ -334,9 +353,10 @@ Por favor, confirme la recepción de este pedido.
                   <p className={`font-medium ${classes.text}`}>
                     Cliente: {order.profiles.first_name} {order.profiles.last_name}
                   </p>
-                  {(order.profiles.phone || order.phone) && (
+                  {/* Afficher le numéro de téléphone avec priorité */}
+                  {(order.profiles.phone || order.phone || order.profiles.whatsapp_number) && (
                     <p className="text-sm text-gray-600">
-                      Tel: {order.profiles.phone || order.phone}
+                      Tel: {order.profiles.phone || order.phone || order.profiles.whatsapp_number}
                     </p>
                   )}
                 </div>
@@ -371,7 +391,7 @@ Por favor, confirme la recepción de este pedido.
               </div>
             )}
 
-            {/* WhatsApp button - now with better debugging and fallback */}
+            {/* WhatsApp button - MEJORADO avec message détaillé */}
             {order.restaurant?.whatsapp_number && (
               <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
                 <div className="flex items-center space-x-3 mb-3">
@@ -386,7 +406,7 @@ Por favor, confirme la recepción de este pedido.
                       )}
                     </p>
                     <p className="text-sm text-green-600">
-                      Envía tu pedido directamente al restaurante
+                      Envía tu pedido completo con todos los detalles al restaurante
                     </p>
                   </div>
                 </div>
@@ -395,7 +415,7 @@ Por favor, confirme la recepción de este pedido.
                   className={`bg-green-600 hover:bg-green-700 text-white ${classes.button}`}
                 >
                   <MessageCircle className="h-4 w-4 mr-2" />
-                  Enviar por WhatsApp
+                  Enviar pedido completo por WhatsApp
                 </Button>
               </div>
             )}
@@ -436,7 +456,7 @@ Por favor, confirme la recepción de este pedido.
           </CardContent>
         </Card>
 
-        {/* Order details optimized for all devices */}
+        {/* Order details optimized for all devices - MEJORADO */}
         <Card className={classes.card}>
           <CardHeader>
             <CardTitle className={isMobile ? 'text-lg' : ''}>{t('orderConfirmation.orderDetails')}</CardTitle>
@@ -449,9 +469,15 @@ Por favor, confirme la recepción de este pedido.
                 </div>
               )}
               
+              {/* Affichage amélioré des articles avec plus de détails */}
               {order.order_items?.map((item) => (
-                <div key={item.id} className={`flex justify-between ${classes.text}`}>
-                  <span>{item.quantity}x {item.menu_item?.name}</span>
+                <div key={item.id} className={`flex justify-between items-start ${classes.text} py-2 border-b border-gray-100 last:border-b-0`}>
+                  <div className="flex-1">
+                    <span className="font-medium">{item.quantity}x {item.menu_item?.name}</span>
+                    <div className="text-sm text-gray-500">
+                      {Math.round(item.unit_price)} FCFA c/u
+                    </div>
+                  </div>
                   <span className="font-semibold">{Math.round(item.total_price)} FCFA</span>
                 </div>
               ))}
