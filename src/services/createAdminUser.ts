@@ -27,7 +27,7 @@ export const createAdminUser = async () => {
       console.log('No existing admin user or wrong password, proceeding with creation');
     }
     
-    // Create the admin user with the same logic as restaurants
+    // Create the admin user with the consistent domain
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: adminEmail,
       password: adminPassword,

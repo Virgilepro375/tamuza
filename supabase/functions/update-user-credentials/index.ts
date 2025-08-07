@@ -35,8 +35,10 @@ serve(async (req) => {
     }
     
     if (newEmail) {
-      updates.email = newEmail
-      console.log('New email will be set:', newEmail)
+      // Ensure the email uses the consistent domain
+      const emailToUse = newEmail.includes('@') ? newEmail : `${newEmail}@fooddelivery.com`
+      updates.email = emailToUse
+      console.log('New email will be set:', emailToUse)
     }
 
     if (Object.keys(updates).length === 0) {

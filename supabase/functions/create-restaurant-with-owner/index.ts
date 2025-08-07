@@ -1,3 +1,4 @@
+
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const corsHeaders = {
@@ -290,10 +291,12 @@ Deno.serve(async (req) => {
 
     const password = requestData.owner_password || Math.random().toString(36).slice(-8)
     
-    console.log('Creating user account with email:', `${requestData.owner_username}@fooddelivery.local`)
+    // Use consistent domain: @fooddelivery.com
+    const userEmail = `${requestData.owner_username}@fooddelivery.com`
+    console.log('Creating user account with email:', userEmail)
     
     const { data: newUser, error: createUserError } = await supabaseAdmin.auth.admin.createUser({
-      email: `${requestData.owner_username}@fooddelivery.local`,
+      email: userEmail,
       password: password,
       email_confirm: true,
       user_metadata: {
@@ -410,7 +413,7 @@ Deno.serve(async (req) => {
         owner: {
           id: newUser.user.id,
           username: requestData.owner_username,
-          email: `${requestData.owner_username}@fooddelivery.local`,
+          email: userEmail,
           temporary_password: password
         }
       }),
