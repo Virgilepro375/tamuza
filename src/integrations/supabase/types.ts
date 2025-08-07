@@ -432,6 +432,7 @@ export type Database = {
           name: string
           notification_preferences: Json | null
           owner_id: string | null
+          payment_methods: Json | null
           phone: string | null
           updated_at: string | null
           whatsapp_auto_redirect: boolean | null
@@ -453,6 +454,7 @@ export type Database = {
           name: string
           notification_preferences?: Json | null
           owner_id?: string | null
+          payment_methods?: Json | null
           phone?: string | null
           updated_at?: string | null
           whatsapp_auto_redirect?: boolean | null
@@ -474,6 +476,7 @@ export type Database = {
           name?: string
           notification_preferences?: Json | null
           owner_id?: string | null
+          payment_methods?: Json | null
           phone?: string | null
           updated_at?: string | null
           whatsapp_auto_redirect?: boolean | null

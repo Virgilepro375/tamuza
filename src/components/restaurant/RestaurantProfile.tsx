@@ -13,6 +13,7 @@ import { useParams } from 'react-router-dom';
 import { useLanguage } from '@/hooks/useLanguage';
 import { toast } from 'sonner';
 import { ImageUpload } from '@/components/ImageUpload';
+import { PaymentMethodManager } from '@/components/PaymentMethodManager';
 
 interface Restaurant {
   id: string;
@@ -233,10 +234,11 @@ export function RestaurantProfile() {
       </div>
 
       <Tabs defaultValue="restaurant" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="restaurant">{t('navigation.restaurants')}</TabsTrigger>
           <TabsTrigger value="owner">{t('restaurant.owner')}</TabsTrigger>
           <TabsTrigger value="hours">{t('restaurant.hours')}</TabsTrigger>
+          <TabsTrigger value="payments">Métodos de Pago</TabsTrigger>
         </TabsList>
 
         <TabsContent value="restaurant" className="space-y-6">
@@ -462,6 +464,10 @@ export function RestaurantProfile() {
               </Button>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="payments" className="space-y-6">
+          <PaymentMethodManager restaurantId={restaurantId!} />
         </TabsContent>
       </Tabs>
     </div>

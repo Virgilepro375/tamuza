@@ -21,6 +21,7 @@ interface RestaurantOrder {
   status: string;
   notes?: string;
   created_at: string;
+  phone?: string;
   profiles?: {
     first_name?: string;
     last_name?: string;
@@ -449,12 +450,10 @@ export function RestaurantOrders() {
                       {selectedOrder.profiles?.first_name || 'Nombre'} {selectedOrder.profiles?.last_name || 'Apellido'}
                     </span>
                   </div>
-                  {selectedOrder.profiles?.phone && (
-                    <div className="flex items-center gap-2 mb-1">
-                      <Phone className="h-4 w-4 text-gray-400" />
-                      <span className="text-sm">{selectedOrder.profiles.phone}</span>
-                    </div>
-                  )}
+                  <div className="flex items-center gap-2 mb-1">
+                    <Phone className="h-4 w-4 text-gray-400" />
+                    <span className="text-sm">{selectedOrder.profiles?.phone || selectedOrder.phone || 'No disponible'}</span>
+                  </div>
                   {selectedOrder.delivery_address && (
                     <div className="flex items-center gap-2">
                       <MapPin className="h-4 w-4 text-gray-400" />

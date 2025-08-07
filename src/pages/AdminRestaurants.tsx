@@ -290,6 +290,10 @@ const AdminRestaurants = () => {
                                   <Eye className="h-4 w-4 mr-2" />
                                   Voir statistiques
                                 </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => navigate(`/restaurant-dashboard/${restaurant.id}`)}>
+                                  <Eye className="h-4 w-4 mr-2" />
+                                  Accéder au dashboard
+                                </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleEdit(restaurant)}>
                                   <Edit className="h-4 w-4 mr-2" />
                                   Modifier
