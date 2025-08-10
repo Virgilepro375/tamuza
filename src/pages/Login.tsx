@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Lock, LogIn, User, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,12 +21,21 @@ const Login = () => {
   const { toast } = useToast();
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [nextParam, setNextParam] = useState<string | null>(null);
+
+  useEffect(() => {
+    const initialUsername = searchParams.get('username');
+    const next = searchParams.get('next');
+    if (initialUsername) setUsername(initialUsername.toLowerCase());
+    if (next) setNextParam(next);
+  }, [searchParams]);
 
   useEffect(() => {
     if (user) {
-      navigate('/');
+      navigate(nextParam || '/');
     }
-  }, [user, navigate]);
+  }, [user, navigate, nextParam]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,7 +88,7 @@ const Login = () => {
           description: t('login.successMessage')
         });
         setTimeout(() => {
-          navigate('/');
+          navigate(nextParam || '/');
         }, 1000);
       }
     } catch (error) {

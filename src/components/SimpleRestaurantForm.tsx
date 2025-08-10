@@ -14,7 +14,17 @@ import { validateUsername, generateEmailFromUsername } from '@/utils/authUtils';
 import { generatePassword } from '@/utils/passwordGenerator';
 import { ImageUpload } from '@/components/ImageUpload';
 import { Category } from '@/types';
-
+import { Link } from 'react-router-dom';
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from '@/components/ui/alert-dialog';
 interface SimpleRestaurantFormProps {
   categories: Category[];
   onSuccess: () => void;
@@ -49,7 +59,8 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [usernameStatus, setUsernameStatus] = useState({ isValid: false, isAvailable: false });
-
+  const [successOpen, setSuccessOpen] = useState(false);
+  const [createdCredentials, setCreatedCredentials] = useState<{ username: string; password: string } | null>(null);
   const generateNewPassword = () => {
     const newPassword = generatePassword();
     setManagerData(prev => ({ ...prev, password: newPassword }));
@@ -242,7 +253,8 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
         toast.success('Restaurant et compte manager créés avec succès!');
       }
 
-      onSuccess();
+      setCreatedCredentials({ username: managerData.username, password: managerData.password });
+      setSuccessOpen(true);
 
     } catch (error: any) {
       console.error('Error in form submission:', error);
@@ -522,6 +534,33 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
           </CardContent>
         </Card>
       </div>
+
+      <AlertDialog open={successOpen} onOpenChange={setSuccessOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Restaurant créé avec succès</AlertDialogTitle>
+            <AlertDialogDescription>
+              Le compte manager a été créé. Utilisez les identifiants ci-dessous pour vous connecter.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          {createdCredentials && (
+            <div className="space-y-1">
+              <p className="text-sm">Nom d'utilisateur : <span className="font-semibold">{createdCredentials.username}</span></p>
+              <p className="text-sm">Mot de passe : <span className="font-semibold">{createdCredentials.password}</span></p>
+            </div>
+          )}
+
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => onSuccess()}>Terminer</AlertDialogCancel>
+            <Link to={`/login?username=${createdCredentials?.username || ''}&next=/restaurant-dashboard`}>
+              <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
+                Se connecter au dashboard
+              </Button>
+            </Link>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   );
 };
