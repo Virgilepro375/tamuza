@@ -398,6 +398,7 @@ const translations: Translations = {
     "common.error": "Erreur",
     "common.loading": "Chargement...",
     "common.save": "Enregistrer",
+    "common.cancel": "Annuler",
     "orderTracking.title": "Suivi de commande",
     "orderTracking.backToProfile": "Retour au profil",
     "orderTracking.orderNumber": "Commande",
@@ -813,6 +814,7 @@ const translations: Translations = {
     "common.error": "Error",
     "common.loading": "Cargando...",
     "common.save": "Guardar",
+    "common.cancel": "Cancelar",
     "orderTracking.title": "Seguimiento de pedido",
     "orderTracking.backToProfile": "Volver al perfil",
     "orderTracking.orderNumber": "Pedido",
@@ -1228,6 +1230,7 @@ const translations: Translations = {
     "common.error": "Error",
     "common.loading": "Loading...",
     "common.save": "Save",
+    "common.cancel": "Cancel",
     "orderTracking.title": "Order Tracking",
     "orderTracking.backToProfile": "Back to profile",
     "orderTracking.orderNumber": "Order",
@@ -1332,7 +1335,15 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
 export const useLanguage = (): LanguageContextType => {
   const context = useContext(LanguageContext);
   if (context === undefined) {
-    throw new Error('useLanguage must be used within a LanguageProvider');
+    // Fallback to avoid runtime crash if provider isn't mounted
+    const setLanguage = (lng: string) => i18n.changeLanguage(lng);
+    return {
+      language: i18n.language,
+      setLanguage,
+      setLocale: setLanguage,
+      toggleLanguage: setLanguage,
+      t: (key: string) => i18n.t(key),
+    };
   }
   return context;
 };
