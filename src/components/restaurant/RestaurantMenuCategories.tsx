@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Plus, Edit, Trash2, GripVertical } from 'lucide-react';
-import { useRestaurantCategories } from '@/hooks/useRestaurantCategories';
+import { useRestaurantMenuCategories } from '@/hooks/useRestaurantMenuCategories';
 import { toast } from 'sonner';
 
 interface RestaurantMenuCategoriesProps {
@@ -15,7 +15,7 @@ interface RestaurantMenuCategoriesProps {
 }
 
 export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategoriesProps) {
-  const { categories, isLoading, addCategory, updateCategory, deleteCategory } = useRestaurantCategories();
+  const { categories, isLoading, addCategory, updateCategory, deleteCategory } = useRestaurantMenuCategories(restaurantId);
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [editingCategory, setEditingCategory] = useState<any>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -33,19 +33,19 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
 
     try {
       setSubmitting(true);
-      console.log('Ajout de catégorie:', newCategory);
+      console.log('Ajout de catégorie de menu:', newCategory);
       
       await addCategory({
         name: newCategory.name.trim(),
         description: newCategory.description.trim() || undefined
       });
       
-      toast.success('Catégorie ajoutée avec succès');
+      toast.success('Catégorie de menu ajoutée avec succès');
       setIsAddingCategory(false);
       setNewCategory({ name: '', description: '' });
     } catch (error) {
       console.error('Erreur détaillée lors de l\'ajout:', error);
-      toast.error('Erreur lors de l\'ajout de la catégorie');
+      toast.error('Erreur lors de l\'ajout de la catégorie de menu');
     } finally {
       setSubmitting(false);
     }
@@ -64,24 +64,24 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
         description: editingCategory.description?.trim() || undefined
       });
 
-      toast.success('Catégorie modifiée avec succès');
+      toast.success('Catégorie de menu modifiée avec succès');
       setEditingCategory(null);
     } catch (error) {
       console.error('Erreur lors de la modification:', error);
-      toast.error('Erreur lors de la modification de la catégorie');
+      toast.error('Erreur lors de la modification de la catégorie de menu');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDeleteCategory = async (id: string) => {
-    if (window.confirm('Êtes-vous sûr de vouloir supprimer cette catégorie ?')) {
+    if (window.confirm('Êtes-vous sûr de vouloir supprimer cette catégorie de menu ?')) {
       try {
         await deleteCategory(id);
-        toast.success('Catégorie supprimée avec succès');
+        toast.success('Catégorie de menu supprimée avec succès');
       } catch (error) {
         console.error('Erreur lors de la suppression:', error);
-        toast.error('Erreur lors de la suppression de la catégorie');
+        toast.error('Erreur lors de la suppression de la catégorie de menu');
       }
     }
   };
@@ -100,7 +100,7 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
       <div className="w-64 space-y-4">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Gestion du Menu</CardTitle>
+            <CardTitle className="text-lg">Gestion des Catégories</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="space-y-2">
@@ -120,7 +120,7 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
               <h4 className="font-medium text-sm">Statistiques</h4>
               <div className="text-sm text-gray-600">
                 <p>Total catégories: {categories.length}</p>
-                <p>Catégories actives: {categories.filter(c => c.name).length}</p>
+                <p>Catégories actives: {categories.filter(c => c.is_active).length}</p>
               </div>
             </div>
             
@@ -156,7 +156,7 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
                 </DialogTrigger>
                 <DialogContent className="max-w-md">
                   <DialogHeader>
-                    <DialogTitle>Ajouter une catégorie</DialogTitle>
+                    <DialogTitle>Ajouter une catégorie de menu</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4">
                     <div>
@@ -232,7 +232,7 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
 
             {categories.length === 0 && (
               <div className="text-center py-8">
-                <p className="text-gray-500 mb-4">Aucune catégorie créée</p>
+                <p className="text-gray-500 mb-4">Aucune catégorie de menu créée</p>
                 <Button onClick={() => setIsAddingCategory(true)}>
                   <Plus className="h-4 w-4 mr-2" />
                   Créer votre première catégorie
@@ -248,7 +248,7 @@ export function RestaurantMenuCategories({ restaurantId }: RestaurantMenuCategor
         <Dialog open={!!editingCategory} onOpenChange={() => setEditingCategory(null)}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Modifier la catégorie</DialogTitle>
+              <DialogTitle>Modifier la catégorie de menu</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div>

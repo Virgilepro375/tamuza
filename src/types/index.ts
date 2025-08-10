@@ -1,5 +1,4 @@
 
-
 export interface Order {
   id: string;
   user_id: string;
@@ -38,6 +37,7 @@ export interface MenuItem {
   description?: string;
   price: number;
   category?: string; // This matches the database column
+  restaurant_category_id?: string; // New field for restaurant-specific categories
   image_url?: string;
   is_available: boolean;
   created_at: string;
@@ -51,3 +51,13 @@ export interface Category {
   created_at?: string;
 }
 
+export interface RestaurantMenuCategory {
+  id: string;
+  restaurant_id: string;
+  name: string;
+  description?: string;
+  display_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}

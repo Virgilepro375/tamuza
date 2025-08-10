@@ -201,6 +201,7 @@ export type Database = {
           is_available: boolean | null
           name: string
           price: number
+          restaurant_category_id: string | null
           restaurant_id: string | null
         }
         Insert: {
@@ -212,6 +213,7 @@ export type Database = {
           is_available?: boolean | null
           name: string
           price: number
+          restaurant_category_id?: string | null
           restaurant_id?: string | null
         }
         Update: {
@@ -223,9 +225,17 @@ export type Database = {
           is_available?: boolean | null
           name?: string
           price?: number
+          restaurant_category_id?: string | null
           restaurant_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "fk_menu_items_restaurant_category"
+            columns: ["restaurant_category_id"]
+            isOneToOne: false
+            referencedRelation: "restaurant_menu_categories"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "menu_items_restaurant_id_fkey"
             columns: ["restaurant_id"]
@@ -415,6 +425,47 @@ export type Database = {
           whatsapp_number?: string | null
         }
         Relationships: []
+      }
+      restaurant_menu_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          display_order: number | null
+          id: string
+          is_active: boolean | null
+          name: string
+          restaurant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          restaurant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          restaurant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_restaurant_menu_categories_restaurant"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       restaurants: {
         Row: {

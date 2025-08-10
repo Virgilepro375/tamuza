@@ -1,5 +1,4 @@
 
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { MenuItem } from '@/types';
@@ -111,4 +110,3 @@ export const useMenuItems = (restaurantId: string) => {
     refetch: fetchMenuItems
   };
 };
-

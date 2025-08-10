@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Plus, Edit, Trash2, Search } from 'lucide-react';
 import { useMenuItems } from '@/hooks/useMenuItems';
-import { useRestaurantCategories } from '@/hooks/useRestaurantCategories';
+import { useRestaurantMenuCategories } from '@/hooks/useRestaurantMenuCategories';
 import { ImageUpload } from '@/components/ImageUpload';
 import { RestaurantMenuCategories } from '@/components/restaurant/RestaurantMenuCategories';
 import { RestaurantStatusToggle } from '@/components/restaurant/RestaurantStatusToggle';
@@ -23,7 +23,7 @@ export function RestaurantMenu() {
   const { id } = useParams();
   const { t } = useLanguage();
   const { menuItems, loading, error, addMenuItem, updateMenuItem, deleteMenuItem } = useMenuItems(id || '');
-  const { categories } = useRestaurantCategories();
+  const { categories: menuCategories } = useRestaurantMenuCategories(id || '');
   
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -34,19 +34,9 @@ export function RestaurantMenu() {
     name: '',
     description: '',
     price: '',
-    category: '',
+    restaurant_category_id: '',
     image_url: ''
   });
-
-  // Grouper les éléments par catégorie
-  const groupedItems = menuItems.reduce((acc, item) => {
-    const categoryName = item.category || t('menu.others');
-    if (!acc[categoryName]) {
-      acc[categoryName] = [];
-    }
-    acc[categoryName].push(item);
-    return acc;
-  }, {} as Record<string, typeof menuItems>);
 
   const handleAddItem = async () => {
     try {
@@ -64,7 +54,7 @@ export function RestaurantMenu() {
         name: newItem.name,
         description: newItem.description || undefined,
         price: parseFloat(newItem.price),
-        category: newItem.category || undefined,
+        restaurant_category_id: newItem.restaurant_category_id || undefined,
         image_url: newItem.image_url || undefined,
         is_available: true,
         restaurant_id: id
@@ -72,7 +62,7 @@ export function RestaurantMenu() {
 
       toast.success(t('menu.dishAdded'));
       setIsAddingItem(false);
-      setNewItem({ name: '', description: '', price: '', category: '', image_url: '' });
+      setNewItem({ name: '', description: '', price: '', restaurant_category_id: '', image_url: '' });
     } catch (error) {
       console.error('Error adding item:', error);
       toast.error(t('menu.addError'));
@@ -112,14 +102,28 @@ export function RestaurantMenu() {
     }
   };
 
+  // Grouper les éléments par catégorie
+  const groupedItems = menuItems.reduce((acc, item) => {
+    // Trouver la catégorie par restaurant_category_id
+    const category = menuCategories.find(cat => cat.id === item.restaurant_category_id);
+    const categoryName = category ? category.name : t('menu.others');
+    
+    if (!acc[categoryName]) {
+      acc[categoryName] = [];
+    }
+    acc[categoryName].push(item);
+    return acc;
+  }, {} as Record<string, typeof menuItems>);
+
   const filteredItems = menuItems.filter(item => {
     const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
+    const category = menuCategories.find(cat => cat.id === item.restaurant_category_id);
+    const categoryName = category ? category.name : 'others';
+    const matchesCategory = selectedCategory === 'all' || categoryName === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
-  // Get unique categories from menu items
-  const menuCategories = Array.from(new Set(menuItems.map(item => item.category).filter(Boolean)));
+  const categoriesWithItems = Object.keys(groupedItems);
 
   if (loading) {
     return (
@@ -212,12 +216,21 @@ export function RestaurantMenu() {
                   </div>
                   <div>
                     <Label htmlFor="itemCategory">{t('menu.category')}</Label>
-                    <Input 
-                      id="itemCategory" 
-                      placeholder="Ex: Plats principaux"
-                      value={newItem.category}
-                      onChange={(e) => setNewItem({...newItem, category: e.target.value})}
-                    />
+                    <Select 
+                      value={newItem.restaurant_category_id} 
+                      onValueChange={(value) => setNewItem({...newItem, restaurant_category_id: value})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionner une catégorie" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {menuCategories.map((category) => (
+                          <SelectItem key={category.id} value={category.id}>
+                            {category.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div>
                     <Label>{t('menu.dishImage')}</Label>
@@ -260,11 +273,11 @@ export function RestaurantMenu() {
               </Button>
               {menuCategories.map((category) => (
                 <Button
-                  key={category}
-                  variant={selectedCategory === category ? 'default' : 'outline'}
-                  onClick={() => setSelectedCategory(category)}
+                  key={category.id}
+                  variant={selectedCategory === category.name ? 'default' : 'outline'}
+                  onClick={() => setSelectedCategory(category.name)}
                 >
-                  {category}
+                  {category.name}
                 </Button>
               ))}
             </div>
@@ -272,13 +285,18 @@ export function RestaurantMenu() {
 
           {/* Menu Items organized by category */}
           <div className="space-y-6">
-            {menuCategories.map((category) => {
-              const categoryItems = filteredItems.filter(item => item.category === category);
+            {categoriesWithItems.map((categoryName) => {
+              const categoryItems = groupedItems[categoryName].filter(item => {
+                const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
+                const matchesCategory = selectedCategory === 'all' || categoryName === selectedCategory;
+                return matchesSearch && matchesCategory;
+              });
+              
               if (categoryItems.length === 0) return null;
               
               return (
-                <div key={category}>
-                  <h3 className="text-xl font-semibold mb-4">{category}</h3>
+                <div key={categoryName}>
+                  <h3 className="text-xl font-semibold mb-4">{categoryName}</h3>
                   <div className="space-y-4">
                     {categoryItems.map((item) => (
                       <Card key={item.id}>
@@ -331,67 +349,6 @@ export function RestaurantMenu() {
                 </div>
               );
             })}
-
-            {/* Items without category */}
-            {(() => {
-              const uncategorizedItems = filteredItems.filter(item => !item.category);
-              if (uncategorizedItems.length === 0) return null;
-              
-              return (
-                <div>
-                  <h3 className="text-xl font-semibold mb-4">{t('menu.others')}</h3>
-                  <div className="space-y-4">
-                    {uncategorizedItems.map((item) => (
-                      <Card key={item.id}>
-                        <CardContent className="p-6">
-                          <div className="flex items-center gap-4">
-                            <img
-                              src={item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'}
-                              alt={item.name}
-                              className="w-20 h-20 object-cover rounded-lg"
-                            />
-                            <div className="flex-1">
-                              <div className="flex items-start justify-between">
-                                <div>
-                                  <h3 className="font-semibold text-lg">{item.name}</h3>
-                                  <p className="text-gray-600 text-sm mb-2">{item.description || t('menu.description')}</p>
-                                  <div className="flex items-center gap-2">
-                                    <span className="font-bold text-lg">{item.price.toLocaleString()} FCFA</span>
-                                    <Badge 
-                                      variant={item.is_available ? 'default' : 'destructive'}
-                                      className="cursor-pointer"
-                                      onClick={() => toggleAvailability(item)}
-                                    >
-                                      {item.is_available ? t('menu.available') : t('menu.unavailable')}
-                                    </Badge>
-                                  </div>
-                                </div>
-                                <div className="flex gap-2">
-                                  <Button 
-                                    size="sm" 
-                                    variant="outline"
-                                    onClick={() => setEditingItem(item)}
-                                  >
-                                    <Edit className="h-4 w-4" />
-                                  </Button>
-                                  <Button 
-                                    size="sm" 
-                                    variant="outline"
-                                    onClick={() => handleDeleteItem(item.id)}
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
           </div>
 
           {filteredItems.length === 0 && (
