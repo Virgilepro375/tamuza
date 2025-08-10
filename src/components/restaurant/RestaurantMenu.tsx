@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Plus, Edit, Trash2, Search } from 'lucide-react';
 import { useMenuItems } from '@/hooks/useMenuItems';
@@ -15,18 +16,19 @@ import { useRestaurantCategories } from '@/hooks/useRestaurantCategories';
 import { ImageUpload } from '@/components/ImageUpload';
 import { RestaurantMenuCategories } from '@/components/restaurant/RestaurantMenuCategories';
 import { RestaurantStatusToggle } from '@/components/restaurant/RestaurantStatusToggle';
+import { useLanguage } from '@/hooks/useLanguage';
 import { toast } from 'sonner';
 
 export function RestaurantMenu() {
   const { id } = useParams();
+  const { t } = useLanguage();
   const { menuItems, loading, error, addMenuItem, updateMenuItem, deleteMenuItem } = useMenuItems(id || '');
   const { categories } = useRestaurantCategories();
   
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [isAddingItem, setIsAddingItem] = useState(false);
-  const [editingItem, setEditingItem] = useState<any>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
   
   const [newItem, setNewItem] = useState({
     name: '',
@@ -36,19 +38,27 @@ export function RestaurantMenu() {
     image_url: ''
   });
 
+  // Grouper les éléments par catégorie
+  const groupedItems = menuItems.reduce((acc, item) => {
+    const categoryName = item.category || t('menu.others');
+    if (!acc[categoryName]) {
+      acc[categoryName] = [];
+    }
+    acc[categoryName].push(item);
+    return acc;
+  }, {} as Record<string, typeof menuItems>);
+
   const handleAddItem = async () => {
     try {
       if (!newItem.name || !newItem.price) {
-        toast.error('Le nom et le prix du plat sont obligatoires');
+        toast.error(t('menu.fillRequired'));
         return;
       }
 
       if (!id) {
-        toast.error('ID du restaurant manquant');
+        toast.error(t('menu.restaurantIdMissing'));
         return;
       }
-
-      setSubmitting(true);
 
       await addMenuItem({
         name: newItem.name,
@@ -60,41 +70,34 @@ export function RestaurantMenu() {
         restaurant_id: id
       });
 
-      toast.success('Plat ajouté avec succès');
+      toast.success(t('menu.dishAdded'));
       setIsAddingItem(false);
       setNewItem({ name: '', description: '', price: '', category: '', image_url: '' });
     } catch (error) {
-      console.error('Erreur lors de l\'ajout du plat:', error);
-      toast.error('Erreur lors de l\'ajout du plat');
-    } finally {
-      setSubmitting(false);
+      console.error('Error adding item:', error);
+      toast.error(t('menu.addError'));
     }
   };
 
-  const handleUpdateItem = async () => {
-    if (!editingItem) return;
-    
+  const handleUpdateItem = async (id: string, updates: any) => {
     try {
-      setSubmitting(true);
-      await updateMenuItem(editingItem.id, editingItem);
-      toast.success('Plat modifié avec succès');
+      await updateMenuItem(id, updates);
+      toast.success(t('menu.dishUpdated'));
       setEditingItem(null);
     } catch (error) {
-      console.error('Erreur lors de la modification:', error);
-      toast.error('Erreur lors de la modification du plat');
-    } finally {
-      setSubmitting(false);
+      console.error('Error updating item:', error);
+      toast.error(t('menu.updateError'));
     }
   };
 
-  const handleDeleteItem = async (itemId: string) => {
-    if (window.confirm('Êtes-vous sûr de vouloir supprimer ce plat ?')) {
+  const handleDeleteItem = async (id: string) => {
+    if (window.confirm(t('menu.deleteConfirm'))) {
       try {
-        await deleteMenuItem(itemId);
-        toast.success('Plat supprimé avec succès');
+        await deleteMenuItem(id);
+        toast.success(t('menu.dishDeleted'));
       } catch (error) {
-        console.error('Erreur lors de la suppression:', error);
-        toast.error('Erreur lors de la suppression du plat');
+        console.error('Error deleting item:', error);
+        toast.error(t('menu.deleteError'));
       }
     }
   };
@@ -102,10 +105,10 @@ export function RestaurantMenu() {
   const toggleAvailability = async (item: any) => {
     try {
       await updateMenuItem(item.id, { is_available: !item.is_available });
-      toast.success(item.is_available ? 'Plat désactivé' : 'Plat activé');
+      toast.success(item.is_available ? t('menu.dishDeactivated') : t('menu.dishActivated'));
     } catch (error) {
-      console.error('Erreur lors du changement de disponibilité:', error);
-      toast.error('Erreur lors du changement de disponibilité');
+      console.error('Error toggling availability:', error);
+      toast.error(t('menu.availabilityError'));
     }
   };
 
@@ -115,14 +118,15 @@ export function RestaurantMenu() {
     return matchesSearch && matchesCategory;
   });
 
+  // Get unique categories from menu items
   const menuCategories = Array.from(new Set(menuItems.map(item => item.category).filter(Boolean)));
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-2 text-gray-600">Chargement du menu...</p>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-delivery-orange mx-auto"></div>
+          <p className="mt-2 text-gray-600">{t('menu.loading')}</p>
         </div>
       </div>
     );
@@ -132,7 +136,7 @@ export function RestaurantMenu() {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center text-red-600">
-          <p>Erreur de chargement</p>
+          <p>{t('common.error')}</p>
           <p className="text-sm">{error}</p>
         </div>
       </div>
@@ -143,13 +147,15 @@ export function RestaurantMenu() {
     <div className="space-y-6">
       <Tabs defaultValue="menu" className="w-full">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="status">Statut du Restaurant</TabsTrigger>
-          <TabsTrigger value="menu">Gestion du Menu</TabsTrigger>
-          <TabsTrigger value="categories">Catégories</TabsTrigger>
+          <TabsTrigger value="status">{t('restaurant.status')}</TabsTrigger>
+          <TabsTrigger value="menu">{t('restaurant.menu')}</TabsTrigger>
+          <TabsTrigger value="categories">{t('admin.categories')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="status">
-          <RestaurantStatusToggle restaurantId={id || ''} />
+          <RestaurantStatusToggle 
+            restaurantId={id || ''}
+          />
         </TabsContent>
 
         <TabsContent value="categories">
@@ -160,65 +166,61 @@ export function RestaurantMenu() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-              <h2 className="text-2xl font-bold">Gestion du Menu</h2>
-              <p className="text-gray-600">Gérez les plats de votre restaurant</p>
+              <h2 className="text-2xl font-bold">{t('menu.manage')}</h2>
+              <p className="text-gray-600">{t('menu.manageDesc')}</p>
             </div>
             <Dialog open={isAddingItem} onOpenChange={setIsAddingItem}>
               <DialogTrigger asChild>
                 <Button>
                   <Plus className="h-4 w-4 mr-2" />
-                  Ajouter un plat
+                  {t('menu.addDish')}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
-                  <DialogTitle>Ajouter un plat</DialogTitle>
+                  <DialogTitle>{t('menu.addDish')}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4">
                   <div>
-                    <Label htmlFor="itemName">Nom du plat *</Label>
+                    <Label htmlFor="itemName">{t('menu.dishName')} *</Label>
                     <Input 
                       id="itemName" 
                       placeholder="Ex: Pizza Margherita"
                       value={newItem.name}
                       onChange={(e) => setNewItem({...newItem, name: e.target.value})}
-                      disabled={submitting}
                     />
                   </div>
                   <div>
-                    <Label htmlFor="itemDescription">Description</Label>
+                    <Label htmlFor="itemDescription">{t('menu.dishDescription')}</Label>
                     <Textarea 
                       id="itemDescription" 
-                      placeholder="Description du plat..."
+                      placeholder={t('menu.description') + '...'}
                       value={newItem.description}
                       onChange={(e) => setNewItem({...newItem, description: e.target.value})}
-                      disabled={submitting}
                     />
                   </div>
                   <div>
-                    <Label htmlFor="itemPrice">Prix (FCFA) *</Label>
+                    <Label htmlFor="itemPrice">{t('menu.dishPrice')} (FCFA) *</Label>
                     <Input 
                       id="itemPrice" 
                       type="number" 
-                      step="1" 
+                      step="0.01" 
                       placeholder="2500"
                       value={newItem.price}
                       onChange={(e) => setNewItem({...newItem, price: e.target.value})}
-                      disabled={submitting}
                     />
                   </div>
                   <div>
-                    <Label htmlFor="itemCategory">Catégorie</Label>
+                    <Label htmlFor="itemCategory">{t('menu.dishCategory')}</Label>
                     <Input 
                       id="itemCategory" 
-                      placeholder="Ex: Plats principaux"
+                      placeholder="Ex: Platos principales"
                       value={newItem.category}
                       onChange={(e) => setNewItem({...newItem, category: e.target.value})}
-                      disabled={submitting}
                     />
                   </div>
                   <div>
-                    <Label>Image du plat</Label>
+                    <Label>{t('menu.dishImage')}</Label>
                     <ImageUpload
                       value={newItem.image_url}
                       onChange={(url) => setNewItem({...newItem, image_url: url})}
@@ -226,18 +228,11 @@ export function RestaurantMenu() {
                     />
                   </div>
                   <div className="flex justify-end gap-2">
-                    <Button 
-                      variant="outline" 
-                      onClick={() => setIsAddingItem(false)}
-                      disabled={submitting}
-                    >
-                      Annuler
+                    <Button variant="outline" onClick={() => setIsAddingItem(false)}>
+                      {t('common.cancel')}
                     </Button>
-                    <Button 
-                      onClick={handleAddItem}
-                      disabled={submitting || !newItem.name || !newItem.price}
-                    >
-                      {submitting ? 'Ajout...' : 'Ajouter'}
+                    <Button onClick={handleAddItem}>
+                      {t('menu.addDish')}
                     </Button>
                   </div>
                 </div>
@@ -250,7 +245,7 @@ export function RestaurantMenu() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
-                placeholder="Rechercher un plat..."
+                placeholder={t('menu.searchDish')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -261,7 +256,7 @@ export function RestaurantMenu() {
                 variant={selectedCategory === 'all' ? 'default' : 'outline'}
                 onClick={() => setSelectedCategory('all')}
               >
-                Tous
+                {t('restaurants.all')}
               </Button>
               {menuCategories.map((category) => (
                 <Button
@@ -298,7 +293,7 @@ export function RestaurantMenu() {
                               <div className="flex items-start justify-between">
                                 <div>
                                   <h3 className="font-semibold text-lg">{item.name}</h3>
-                                  <p className="text-gray-600 text-sm mb-2">{item.description || 'Aucune description'}</p>
+                                  <p className="text-gray-600 text-sm mb-2">{item.description || t('menu.description')}</p>
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-lg">{item.price.toLocaleString()} FCFA</span>
                                     <Badge 
@@ -306,7 +301,7 @@ export function RestaurantMenu() {
                                       className="cursor-pointer"
                                       onClick={() => toggleAvailability(item)}
                                     >
-                                      {item.is_available ? 'Disponible' : 'Indisponible'}
+                                      {item.is_available ? t('menu.available') : t('menu.unavailable')}
                                     </Badge>
                                   </div>
                                 </div>
@@ -314,7 +309,7 @@ export function RestaurantMenu() {
                                   <Button 
                                     size="sm" 
                                     variant="outline"
-                                    onClick={() => setEditingItem({...item})}
+                                    onClick={() => setEditingItem(item)}
                                   >
                                     <Edit className="h-4 w-4" />
                                   </Button>
@@ -344,7 +339,7 @@ export function RestaurantMenu() {
               
               return (
                 <div>
-                  <h3 className="text-xl font-semibold mb-4">Autres</h3>
+                  <h3 className="text-xl font-semibold mb-4">{t('menu.others')}</h3>
                   <div className="space-y-4">
                     {uncategorizedItems.map((item) => (
                       <Card key={item.id}>
@@ -359,7 +354,7 @@ export function RestaurantMenu() {
                               <div className="flex items-start justify-between">
                                 <div>
                                   <h3 className="font-semibold text-lg">{item.name}</h3>
-                                  <p className="text-gray-600 text-sm mb-2">{item.description || 'Aucune description'}</p>
+                                  <p className="text-gray-600 text-sm mb-2">{item.description || t('menu.description')}</p>
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-lg">{item.price.toLocaleString()} FCFA</span>
                                     <Badge 
@@ -367,7 +362,7 @@ export function RestaurantMenu() {
                                       className="cursor-pointer"
                                       onClick={() => toggleAvailability(item)}
                                     >
-                                      {item.is_available ? 'Disponible' : 'Indisponible'}
+                                      {item.is_available ? t('menu.available') : t('menu.unavailable')}
                                     </Badge>
                                   </div>
                                 </div>
@@ -375,7 +370,7 @@ export function RestaurantMenu() {
                                   <Button 
                                     size="sm" 
                                     variant="outline"
-                                    onClick={() => setEditingItem({...item})}
+                                    onClick={() => setEditingItem(item)}
                                   >
                                     <Edit className="h-4 w-4" />
                                   </Button>
@@ -402,87 +397,13 @@ export function RestaurantMenu() {
           {filteredItems.length === 0 && (
             <Card>
               <CardContent className="p-12 text-center">
-                <p className="text-gray-500 mb-4">Aucun plat trouvé</p>
+                <p className="text-gray-500 mb-4">{t('menu.noDishes')}</p>
                 <Button onClick={() => setIsAddingItem(true)}>
                   <Plus className="h-4 w-4 mr-2" />
-                  Ajouter votre premier plat
+                  {t('menu.addFirstDish')}
                 </Button>
               </CardContent>
             </Card>
-          )}
-
-          {/* Edit Item Dialog */}
-          {editingItem && (
-            <Dialog open={!!editingItem} onOpenChange={() => setEditingItem(null)}>
-              <DialogContent className="max-w-md">
-                <DialogHeader>
-                  <DialogTitle>Modifier le plat</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="editItemName">Nom du plat *</Label>
-                    <Input 
-                      id="editItemName" 
-                      value={editingItem.name}
-                      onChange={(e) => setEditingItem({...editingItem, name: e.target.value})}
-                      disabled={submitting}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="editItemDescription">Description</Label>
-                    <Textarea 
-                      id="editItemDescription" 
-                      value={editingItem.description || ''}
-                      onChange={(e) => setEditingItem({...editingItem, description: e.target.value})}
-                      disabled={submitting}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="editItemPrice">Prix (FCFA) *</Label>
-                    <Input 
-                      id="editItemPrice" 
-                      type="number" 
-                      step="1" 
-                      value={editingItem.price}
-                      onChange={(e) => setEditingItem({...editingItem, price: parseFloat(e.target.value)})}
-                      disabled={submitting}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="editItemCategory">Catégorie</Label>
-                    <Input 
-                      id="editItemCategory" 
-                      value={editingItem.category || ''}
-                      onChange={(e) => setEditingItem({...editingItem, category: e.target.value})}
-                      disabled={submitting}
-                    />
-                  </div>
-                  <div>
-                    <Label>Image du plat</Label>
-                    <ImageUpload
-                      value={editingItem.image_url || ''}
-                      onChange={(url) => setEditingItem({...editingItem, image_url: url})}
-                      bucketName="restaurant-images"
-                    />
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <Button 
-                      variant="outline" 
-                      onClick={() => setEditingItem(null)}
-                      disabled={submitting}
-                    >
-                      Annuler
-                    </Button>
-                    <Button 
-                      onClick={handleUpdateItem}
-                      disabled={submitting || !editingItem.name || !editingItem.price}
-                    >
-                      {submitting ? 'Modification...' : 'Modifier'}
-                    </Button>
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
           )}
         </TabsContent>
       </Tabs>
