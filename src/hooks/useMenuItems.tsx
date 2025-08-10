@@ -1,5 +1,4 @@
 
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { MenuItem } from '@/types';
@@ -44,11 +43,17 @@ export const useMenuItems = (restaurantId: string) => {
     try {
       const { data, error } = await supabase
         .from('menu_items')
-        .insert([item])
+        .insert([{
+          ...item,
+          restaurant_id: restaurantId // S'assurer que l'ID restaurant est défini
+        }])
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error adding menu item:', error);
+        throw error;
+      }
 
       setMenuItems(prev => [...prev, data as MenuItem]);
       return data;
@@ -68,7 +73,10 @@ export const useMenuItems = (restaurantId: string) => {
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error updating menu item:', error);
+        throw error;
+      }
 
       setMenuItems(prev => prev.map(item => 
         item.id === id ? { ...item, ...data } as MenuItem : item
@@ -88,7 +96,10 @@ export const useMenuItems = (restaurantId: string) => {
         .eq('id', id)
         .eq('restaurant_id', restaurantId);
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error deleting menu item:', error);
+        throw error;
+      }
 
       setMenuItems(prev => prev.filter(item => item.id !== id));
     } catch (err: any) {
@@ -111,4 +122,3 @@ export const useMenuItems = (restaurantId: string) => {
     refetch: fetchMenuItems
   };
 };
-
