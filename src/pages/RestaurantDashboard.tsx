@@ -15,6 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
 import { toast } from 'sonner';
+import { RestaurantSidebarNav } from '@/components/restaurant/RestaurantSidebarNav';
 
 interface Restaurant {
   id: string;
@@ -213,58 +214,65 @@ const RestaurantDashboard = () => {
 
       {/* Main Content */}
       <main className="p-6">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-6 mb-6">
-            <TabsTrigger value="overview" className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4" />
-              {t('restaurant.overview')}
-            </TabsTrigger>
-            <TabsTrigger value="menu" className="flex items-center gap-2">
-              <Utensils className="h-4 w-4" />
-              {t('restaurant.menu')}
-            </TabsTrigger>
-            <TabsTrigger value="orders" className="flex items-center gap-2">
-              <ShoppingCart className="h-4 w-4" />
-              {t('restaurant.orders')}
-            </TabsTrigger>
-            <TabsTrigger value="reviews" className="flex items-center gap-2">
-              <Star className="h-4 w-4" />
-              {t('restaurant.reviews')}
-            </TabsTrigger>
-            <TabsTrigger value="reports" className="flex items-center gap-2">
-              <FileText className="h-4 w-4" />
-              {t('restaurant.reports')}
-            </TabsTrigger>
-            <TabsTrigger value="profile" className="flex items-center gap-2">
-              <Settings className="h-4 w-4" />
-              {t('restaurant.profile')}
-            </TabsTrigger>
-          </TabsList>
+        <div className="flex gap-6">
+          <div className="hidden md:block w-60 shrink-0">
+            <RestaurantSidebarNav activeTab={activeTab} onChange={setActiveTab} />
+          </div>
+          <div className="flex-1">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <TabsList className="grid w-full grid-cols-6 mb-6 md:hidden">
+                <TabsTrigger value="overview" className="flex items-center gap-2">
+                  <BarChart3 className="h-4 w-4" />
+                  {t('restaurant.overview')}
+                </TabsTrigger>
+                <TabsTrigger value="menu" className="flex items-center gap-2">
+                  <Utensils className="h-4 w-4" />
+                  {t('restaurant.menu')}
+                </TabsTrigger>
+                <TabsTrigger value="orders" className="flex items-center gap-2">
+                  <ShoppingCart className="h-4 w-4" />
+                  {t('restaurant.orders')}
+                </TabsTrigger>
+                <TabsTrigger value="reviews" className="flex items-center gap-2">
+                  <Star className="h-4 w-4" />
+                  {t('restaurant.reviews')}
+                </TabsTrigger>
+                <TabsTrigger value="reports" className="flex items-center gap-2">
+                  <FileText className="h-4 w-4" />
+                  {t('restaurant.reports')}
+                </TabsTrigger>
+                <TabsTrigger value="profile" className="flex items-center gap-2">
+                  <Settings className="h-4 w-4" />
+                  {t('restaurant.profile')}
+                </TabsTrigger>
+              </TabsList>
 
-          <TabsContent value="overview">
-            <RestaurantOverview />
-          </TabsContent>
+              <TabsContent value="overview">
+                <RestaurantOverview />
+              </TabsContent>
 
-          <TabsContent value="menu">
-            <RestaurantMenu />
-          </TabsContent>
+              <TabsContent value="menu">
+                <RestaurantMenu />
+              </TabsContent>
 
-          <TabsContent value="orders">
-            <RestaurantOrders />
-          </TabsContent>
+              <TabsContent value="orders">
+                <RestaurantOrders />
+              </TabsContent>
 
-          <TabsContent value="reviews">
-            <RestaurantReviews />
-          </TabsContent>
+              <TabsContent value="reviews">
+                <RestaurantReviews />
+              </TabsContent>
 
-          <TabsContent value="reports">
-            <RestaurantReports />
-          </TabsContent>
+              <TabsContent value="reports">
+                <RestaurantReports />
+              </TabsContent>
 
-          <TabsContent value="profile">
-            <RestaurantProfile />
-          </TabsContent>
-        </Tabs>
+              <TabsContent value="profile">
+                <RestaurantProfile />
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>
       </main>
     </div>
   );

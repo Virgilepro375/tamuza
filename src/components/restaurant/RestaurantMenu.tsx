@@ -182,7 +182,7 @@ export function RestaurantMenu() {
                 </DialogHeader>
                 <div className="space-y-4">
                   <div>
-                    <Label htmlFor="itemName">{t('menu.dishName')} *</Label>
+                    <Label htmlFor="itemName">{t('menu.name')} *</Label>
                     <Input 
                       id="itemName" 
                       placeholder="Ex: Pizza Margherita"
@@ -191,16 +191,16 @@ export function RestaurantMenu() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="itemDescription">{t('menu.dishDescription')}</Label>
+                    <Label htmlFor="itemDescription">{t('menu.descriptionLabel')}</Label>
                     <Textarea 
                       id="itemDescription" 
-                      placeholder={t('menu.description') + '...'}
+                      placeholder={t('menu.descriptionLabel') + '...'}
                       value={newItem.description}
                       onChange={(e) => setNewItem({...newItem, description: e.target.value})}
                     />
                   </div>
                   <div>
-                    <Label htmlFor="itemPrice">{t('menu.dishPrice')} (FCFA) *</Label>
+                    <Label htmlFor="itemPrice">{t('menu.price')} (FCFA) *</Label>
                     <Input 
                       id="itemPrice" 
                       type="number" 
@@ -211,10 +211,10 @@ export function RestaurantMenu() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="itemCategory">{t('menu.dishCategory')}</Label>
+                    <Label htmlFor="itemCategory">{t('menu.category')}</Label>
                     <Input 
                       id="itemCategory" 
-                      placeholder="Ex: Platos principales"
+                      placeholder="Ex: Plats principaux"
                       value={newItem.category}
                       onChange={(e) => setNewItem({...newItem, category: e.target.value})}
                     />
