@@ -26,7 +26,7 @@ export function MenuSidebar({
             Gestion du Menu
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent>
           <div className="space-y-2">
             <h4 className="font-medium text-sm">Actions rapides</h4>
             <Button 
@@ -49,7 +49,7 @@ export function MenuSidebar({
             </Button>
           </div>
           
-          <div className="space-y-2">
+          <div className="space-y-2 mt-4">
             <h4 className="font-medium text-sm">Statistiques</h4>
             <div className="text-sm text-gray-600">
               <p>Total plats: {menuItemsCount}</p>
@@ -57,7 +57,7 @@ export function MenuSidebar({
             </div>
           </div>
           
-          <div className="space-y-2">
+          <div className="space-y-2 mt-4">
             <h4 className="font-medium text-sm flex items-center gap-1">
               <Info className="h-3 w-3" />
               Conseils
