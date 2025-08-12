@@ -124,10 +124,12 @@ const RestaurantDetail = () => {
 
   const categoryNames = Object.keys(menuCategories);
 
-  // Définir la catégorie sélectionnée par défaut
+  // Définir la catégorie sélectionnée par défaut - s'assurer qu'elle est définie
   useEffect(() => {
     if (categoryNames.length > 0 && !selectedCategory) {
-      setSelectedCategory(categoryNames[0]);
+      const firstCategory = categoryNames[0];
+      setSelectedCategory(firstCategory);
+      console.log('Setting default category:', firstCategory);
     }
   }, [categoryNames, selectedCategory]);
 
@@ -242,7 +244,11 @@ const RestaurantDetail = () => {
       {/* Menu */}
       <div className="max-w-7xl mx-auto px-4 py-8">
         {categoryNames.length > 0 ? (
-          <Tabs value={selectedCategory || categoryNames[0]} onValueChange={setSelectedCategory}>
+          <Tabs 
+            value={selectedCategory || categoryNames[0]} 
+            onValueChange={setSelectedCategory}
+            defaultValue={categoryNames[0]}
+          >
             <TabsList className="grid w-full mb-8" style={{ gridTemplateColumns: `repeat(${categoryNames.length}, 1fr)` }}>
               {categoryNames.map((category) => (
                 <TabsTrigger key={category} value={category}>
