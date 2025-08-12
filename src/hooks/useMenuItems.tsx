@@ -18,11 +18,14 @@ export const useMenuItems = (restaurantId: string) => {
     try {
       setLoading(true);
       setError(null);
+      
+      console.log('Fetching menu items for restaurant dashboard:', restaurantId);
 
       const { data, error: fetchError } = await supabase
         .from('menu_items')
         .select('*')
         .eq('restaurant_id', restaurantId)
+        // Pas de filtre sur is_available pour le dashboard - on veut voir tous les plats
         .order('name', { ascending: true });
 
       if (fetchError) {
@@ -30,6 +33,7 @@ export const useMenuItems = (restaurantId: string) => {
         throw fetchError;
       }
 
+      console.log('Dashboard menu items fetched:', data?.length || 0, 'items');
       setMenuItems(data || []);
     } catch (err: any) {
       console.error('Error fetching menu items:', err);
