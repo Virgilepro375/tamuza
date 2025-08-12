@@ -9,7 +9,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Plus, Edit, Trash2, Search } from 'lucide-react';
 import { useMenuItems } from '@/hooks/useMenuItems';
 import { useRestaurantMenuCategories } from '@/hooks/useRestaurantMenuCategories';
-import { RestaurantMenuCategories } from '@/components/restaurant/RestaurantMenuCategories';
 import { RestaurantStatusToggle } from '@/components/restaurant/RestaurantStatusToggle';
 import { MenuItemForm } from '@/components/restaurant/menu/MenuItemForm';
 import { MenuSidebar } from '@/components/restaurant/menu/MenuSidebar';
@@ -19,8 +18,8 @@ import { toast } from 'sonner';
 export function RestaurantMenu() {
   const { id } = useParams();
   const { t } = useLanguage();
-  const { menuItems, loading, error, addMenuItem, updateMenuItem, deleteMenuItem } = useMenuItems(id || '');
-  const { categories: menuCategories } = useRestaurantMenuCategories(id || '');
+  const { menuItems, loading, error, addMenuItem, updateMenuItem, deleteMenuItem, refetch } = useMenuItems(id || '');
+  const { categories: menuCategories, refetch: refetchCategories } = useRestaurantMenuCategories(id || '');
   
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -66,6 +65,10 @@ export function RestaurantMenu() {
       toast.success(t('menu.dishAdded'));
       setIsAddingItem(false);
       setNewItem({ name: '', description: '', price: '', restaurant_category_id: '', image_url: '' });
+      
+      // Refetch data to ensure updates are reflected
+      refetch();
+      refetchCategories();
     } catch (error) {
       console.error('Error adding item:', error);
       toast.error(t('menu.addError'));
@@ -78,6 +81,7 @@ export function RestaurantMenu() {
     try {
       await updateMenuItem(id, updates);
       toast.success(t('menu.dishUpdated'));
+      refetch(); // Refetch to ensure updates are reflected
     } catch (error) {
       console.error('Error updating item:', error);
       toast.error(t('menu.updateError'));
@@ -89,6 +93,7 @@ export function RestaurantMenu() {
       try {
         await deleteMenuItem(id);
         toast.success(t('menu.dishDeleted'));
+        refetch(); // Refetch to ensure updates are reflected
       } catch (error) {
         console.error('Error deleting item:', error);
         toast.error(t('menu.deleteError'));
@@ -100,6 +105,7 @@ export function RestaurantMenu() {
     try {
       await updateMenuItem(item.id, { is_available: !item.is_available });
       toast.success(item.is_available ? t('menu.dishDeactivated') : t('menu.dishActivated'));
+      refetch(); // Refetch to ensure updates are reflected
     } catch (error) {
       console.error('Error toggling availability:', error);
       toast.error(t('menu.availabilityError'));
@@ -153,20 +159,15 @@ export function RestaurantMenu() {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="menu" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="status">{t('restaurant.status')}</TabsTrigger>
           <TabsTrigger value="menu">{t('restaurant.menu')}</TabsTrigger>
-          <TabsTrigger value="categories">{t('admin.categories')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="status">
           <RestaurantStatusToggle 
             restaurantId={id || ''}
           />
-        </TabsContent>
-
-        <TabsContent value="categories">
-          <RestaurantMenuCategories restaurantId={id || ''} />
         </TabsContent>
 
         <TabsContent value="menu" className="space-y-6">
@@ -177,8 +178,8 @@ export function RestaurantMenu() {
               categoriesCount={menuCategories.length}
               onAddItem={() => setIsAddingItem(true)}
               onAddCategory={() => {
-                // Cette fonction sera gérée dans l'onglet catégories
-                toast.info('Utilisez l\'onglet "Catégories" pour ajouter une nouvelle catégorie');
+                // Cette fonction sera gérée dans une autre interface
+                toast.info(t('menu.useCategoriesTab'));
               }}
             />
 
