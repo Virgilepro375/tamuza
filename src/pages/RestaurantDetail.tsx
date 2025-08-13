@@ -98,18 +98,18 @@ const RestaurantDetail = () => {
     if (!restaurant) return;
     
     addToCart(item, restaurant.name, restaurant.id);
-    toast.success(`${item.name} ${t('cart.addedToCart')}`);
+    toast.success(`${item.name} ajouté au panier`);
   };
 
   const handleRemoveFromCart = (item: MenuItem) => {
     removeFromCart(item.id);
-    toast.success(`${item.name} ${t('cart.removedFromCart')}`);
+    toast.success(`${item.name} retiré du panier`);
   };
 
   const menuCategories = menuItems.reduce((acc, item) => {
     const categoryName = item.restaurant_category_id 
-      ? categoryById[item.restaurant_category_id] ?? t('menu.other') 
-      : t('menu.other');
+      ? categoryById[item.restaurant_category_id] ?? 'Autres' 
+      : 'Autres';
     
     if (!acc[categoryName]) {
       acc[categoryName] = [];
@@ -134,8 +134,8 @@ const RestaurantDetail = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-xl font-semibold mb-2">{t('common.loading')}</h2>
-          <p className="text-gray-600">{t('restaurant.loadingInfo')}</p>
+          <h2 className="text-xl font-semibold mb-2">Chargement...</h2>
+          <p className="text-gray-600">Chargement des informations du restaurant</p>
         </div>
       </div>
     );
@@ -145,10 +145,10 @@ const RestaurantDetail = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-xl font-semibold mb-2">{t('restaurant.notFound')}</h2>
-          <p className="text-gray-600 mb-4">{t('restaurant.notFoundDesc')}</p>
+          <h2 className="text-xl font-semibold mb-2">Restaurant introuvable</h2>
+          <p className="text-gray-600 mb-4">Le restaurant demandé n'existe pas ou n'est plus disponible</p>
           <Link to="/">
-            <Button>{t('common.backToHome')}</Button>
+            <Button>Retour à l'accueil</Button>
           </Link>
         </div>
       </div>
@@ -159,10 +159,10 @@ const RestaurantDetail = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-xl font-semibold mb-2">{t('common.error')}</h2>
+          <h2 className="text-xl font-semibold mb-2">Erreur</h2>
           <p className="text-gray-600 mb-4">{menuError}</p>
           <Link to="/">
-            <Button>{t('common.backToHome')}</Button>
+            <Button>Retour à l'accueil</Button>
           </Link>
         </div>
       </div>
@@ -179,7 +179,7 @@ const RestaurantDetail = () => {
               <Link to="/">
                 <Button variant="outline" className="mr-4">
                   <ArrowLeft className="h-4 w-4 mr-2" />
-                  {t('common.back')}
+                  Retour
                 </Button>
               </Link>
             </div>
@@ -187,7 +187,7 @@ const RestaurantDetail = () => {
               <Link to="/cart">
                 <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
                   <ShoppingCart className="h-4 w-4 mr-2" />
-                  {t('cart.title')} ({getCartItemsCount()}) - {getCartTotal().toLocaleString()} {t('unit.fcfa')}
+                  Panier ({getCartItemsCount()}) - {getCartTotal().toLocaleString()} FCFA
                 </Button>
               </Link>
             )}
@@ -212,7 +212,7 @@ const RestaurantDetail = () => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
               <h1 className="text-3xl font-bold mb-2">{restaurant.name}</h1>
-              <p className="text-gray-600 mb-4">{restaurant.description || t('restaurant.qualityRestaurant')}</p>
+              <p className="text-gray-600 mb-4">{restaurant.description || 'Restaurant de qualité'}</p>
               <div className="flex items-center space-x-4 mb-4">
                 <div className="flex items-center">
                   <Star className="h-4 w-4 text-yellow-400 fill-current mr-1" />
@@ -220,7 +220,7 @@ const RestaurantDetail = () => {
                 </div>
                 <div className="flex items-center">
                   <Clock className="h-4 w-4 text-gray-400 mr-1" />
-                  <span>{restaurant.delivery_time || 30} {t('time.minutes')}</span>
+                  <span>{restaurant.delivery_time || 30} min</span>
                 </div>
                 <div className="flex items-center">
                   <MapPin className="h-4 w-4 text-gray-400 mr-1" />
@@ -229,10 +229,10 @@ const RestaurantDetail = () => {
               </div>
               <div className="flex space-x-2">
                 <Badge variant="secondary">
-                  {t('restaurant.delivery')} {restaurant.delivery_fee?.toLocaleString()} {t('unit.fcfa')}
+                  Livraison {restaurant.delivery_fee?.toLocaleString()} FCFA
                 </Badge>
                 <Badge variant="outline">
-                  {t('restaurant.minOrder')} {restaurant.minimum_order?.toLocaleString()} {t('unit.fcfa')}
+                  Commande minimum {restaurant.minimum_order?.toLocaleString()} FCFA
                 </Badge>
               </div>
             </div>
@@ -272,10 +272,10 @@ const RestaurantDetail = () => {
                         </div>
                         <CardContent className="p-4">
                           <h3 className="font-bold text-lg mb-2">{item.name}</h3>
-                          <p className="text-gray-600 text-sm mb-3">{item.description || t('menu.deliciousDish')}</p>
+                          <p className="text-gray-600 text-sm mb-3">{item.description || 'Plat délicieux'}</p>
                           <div className="flex justify-between items-center">
                             <span className="font-bold text-delivery-orange">
-                              {item.price.toLocaleString()} {t('unit.fcfa')}
+                              {item.price.toLocaleString()} FCFA
                             </span>
                             <div className="flex items-center space-x-2">
                               {quantity > 0 && (
@@ -309,8 +309,8 @@ const RestaurantDetail = () => {
           </Tabs>
         ) : (
           <div className="text-center py-20">
-            <h2 className="text-2xl font-semibold mb-4">{t('menu.inPreparation')}</h2>
-            <p className="text-gray-600">{t('menu.noItemsYet')}</p>
+            <h2 className="text-2xl font-semibold mb-4">Menu en cours de préparation</h2>
+            <p className="text-gray-600">Ce restaurant n'a pas encore ajouté d'éléments à son menu</p>
           </div>
         )}
       </div>
@@ -321,7 +321,7 @@ const RestaurantDetail = () => {
           <Link to="/cart">
             <Button className="bg-delivery-orange hover:bg-delivery-orange-hover shadow-lg">
               <ShoppingCart className="h-4 w-4 mr-2" />
-              {getCartItemsCount()} {t('cart.items')} - {getCartTotal().toLocaleString()} {t('unit.fcfa')}
+              {getCartItemsCount()} articles - {getCartTotal().toLocaleString()} FCFA
             </Button>
           </Link>
         </div>
