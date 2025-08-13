@@ -243,6 +243,13 @@ export type Database = {
             referencedRelation: "restaurants"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "menu_items_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       order_items: {
@@ -358,6 +365,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "orders_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants_public"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "orders_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
@@ -463,6 +477,13 @@ export type Database = {
             columns: ["restaurant_id"]
             isOneToOne: false
             referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_restaurant_menu_categories_restaurant"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants_public"
             referencedColumns: ["id"]
           },
         ]
@@ -600,6 +621,13 @@ export type Database = {
             referencedRelation: "restaurants"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "reviews_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       schedules: {
@@ -639,6 +667,13 @@ export type Database = {
             columns: ["restaurant_id"]
             isOneToOne: false
             referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "schedules_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants_public"
             referencedColumns: ["id"]
           },
         ]
@@ -797,6 +832,13 @@ export type Database = {
             referencedRelation: "restaurants"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "whatsapp_redirections_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       whatsapp_templates: {
@@ -835,11 +877,79 @@ export type Database = {
             referencedRelation: "restaurants"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "whatsapp_templates_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
     }
     Views: {
-      [_ in never]: never
+      restaurants_public: {
+        Row: {
+          address: string | null
+          category_id: string | null
+          created_at: string | null
+          delivery_fee: number | null
+          delivery_time: number | null
+          description: string | null
+          id: string | null
+          image_url: string | null
+          is_open: boolean | null
+          minimum_order: number | null
+          name: string | null
+          payment_methods: Json | null
+          updated_at: string | null
+          whatsapp_auto_redirect: boolean | null
+          whatsapp_enabled: boolean | null
+        }
+        Insert: {
+          address?: string | null
+          category_id?: string | null
+          created_at?: string | null
+          delivery_fee?: number | null
+          delivery_time?: number | null
+          description?: string | null
+          id?: string | null
+          image_url?: string | null
+          is_open?: boolean | null
+          minimum_order?: number | null
+          name?: string | null
+          payment_methods?: Json | null
+          updated_at?: string | null
+          whatsapp_auto_redirect?: boolean | null
+          whatsapp_enabled?: boolean | null
+        }
+        Update: {
+          address?: string | null
+          category_id?: string | null
+          created_at?: string | null
+          delivery_fee?: number | null
+          delivery_time?: number | null
+          description?: string | null
+          id?: string | null
+          image_url?: string | null
+          is_open?: boolean | null
+          minimum_order?: number | null
+          name?: string | null
+          payment_methods?: Json | null
+          updated_at?: string | null
+          whatsapp_auto_redirect?: boolean | null
+          whatsapp_enabled?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "restaurants_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       assign_deliverer_to_order: {
