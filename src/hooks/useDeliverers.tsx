@@ -37,16 +37,19 @@ export const useDeliverers = () => {
       let query;
       
       if (isAdmin) {
-        // Admins can see all deliverer details
+        // Admins can see all deliverer details through the main table
         query = supabase
           .from('deliverers')
           .select('*')
           .order('created_at', { ascending: false });
       } else {
-        // Non-admins can only see basic availability info through the public view
+        // Non-admins can only see limited availability info due to RLS policies
+        // The RLS policy "Public can view delivery availability only" restricts what they can see
         query = supabase
-          .from('deliverers_public')
-          .select('*');
+          .from('deliverers')
+          .select('id, zone, vehicle, is_available, status, rating, deliveries_count, created_at, updated_at')
+          .eq('is_available', true)
+          .eq('status', 'online');
       }
 
       const { data, error } = await query;
@@ -55,17 +58,17 @@ export const useDeliverers = () => {
 
       console.log('Livreurs récupérés:', data?.length || 0, 'deliverers');
       
-      // For public view, we need to map the limited data to the expected interface
+      // For non-admin users, we need to map the limited data to the expected interface
       const typedData = (data || []).map(item => ({
         ...item,
         status: item.status as 'online' | 'busy' | 'offline',
-        // Fill in missing fields for public view with safe defaults
-        name: item.name || 'Livreur disponible',
-        phone: item.phone || '',
-        whatsapp_number: item.whatsapp_number || '',
+        // Fill in missing fields for non-admin view with safe defaults
+        name: isAdmin ? item.name : 'Livreur disponible',
+        phone: isAdmin ? item.phone : '',
+        whatsapp_number: isAdmin ? item.whatsapp_number : '',
         rating: item.rating || 5.0,
         deliveries_count: item.deliveries_count || 0,
-        user_id: item.user_id || undefined,
+        user_id: isAdmin ? item.user_id : undefined,
         created_at: item.created_at || new Date().toISOString(),
         updated_at: item.updated_at || new Date().toISOString()
       }));
