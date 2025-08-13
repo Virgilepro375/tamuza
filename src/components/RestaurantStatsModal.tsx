@@ -8,6 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { DollarSign, ShoppingCart, Users, TrendingUp, Package } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { useAuth } from '@/hooks/useAuth';
 
 interface RestaurantStatsModalProps {
   open: boolean;
@@ -22,10 +23,37 @@ export function RestaurantStatsModal({
   restaurantId, 
   restaurantName 
 }: RestaurantStatsModalProps) {
+  const { user } = useAuth();
+  
   const { data: stats, isLoading } = useQuery({
-    queryKey: ['restaurant-stats', restaurantId],
+    queryKey: ['restaurant-stats', restaurantId, user?.id],
     queryFn: async () => {
-      // Récupérer les commandes du restaurant
+      // First verify the user has access to this restaurant's data
+      const { data: restaurant, error: restaurantError } = await supabase
+        .from('restaurants')
+        .select('owner_id')
+        .eq('id', restaurantId)
+        .single();
+
+      if (restaurantError || !restaurant) {
+        throw new Error('Restaurant not found or access denied');
+      }
+
+      // For security, only allow restaurant owners and admins to see detailed stats
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('user_type')
+        .eq('id', user?.id || '')
+        .single();
+
+      const isAdmin = profile?.user_type === 'admin';
+      const isOwner = restaurant.owner_id === user?.id;
+
+      if (!isAdmin && !isOwner) {
+        throw new Error('Unauthorized access to restaurant statistics');
+      }
+
+      // Fetch orders for this restaurant (with proper RLS in place)
       const { data: orders, error } = await supabase
         .from('orders')
         .select(`
@@ -57,7 +85,7 @@ export function RestaurantStatsModal({
       
       const averageBasket = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
-      // Revenus du jour
+      // Today's revenue
       const today = new Date().toISOString().split('T')[0];
       const todayOrders = orders?.filter(order => 
         order.created_at?.startsWith(today) && order.status !== 'cancelled'
@@ -76,7 +104,7 @@ export function RestaurantStatsModal({
         recentOrders: orders?.slice(0, 10) || []
       };
     },
-    enabled: open && !!restaurantId
+    enabled: open && !!restaurantId && !!user?.id
   });
 
   return (
@@ -89,7 +117,7 @@ export function RestaurantStatsModal({
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-delivery-orange mx-auto"></div>
               <p className="mt-2 text-gray-600">Cargando estadísticas...</p>
             </div>
           </div>
@@ -170,7 +198,7 @@ export function RestaurantStatsModal({
               </Card>
             </div>
 
-            {/* Pedidos recientes */}
+            {/* Recent orders */}
             <Card>
               <CardHeader>
                 <CardTitle>Pedidos Recientes</CardTitle>

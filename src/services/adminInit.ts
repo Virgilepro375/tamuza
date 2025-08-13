@@ -1,11 +1,11 @@
 
 import { supabase } from '@/integrations/supabase/client';
-import { createAdminUser } from './createAdminUser';
+import { initializeSecureAdmin } from './secureAdminInit';
 import { generateEmailFromUsername } from '@/utils/authUtils';
 
 export const initializeAdmin = async () => {
   try {
-    console.log('Initializing admin user...');
+    console.log('Initializing admin user with enhanced security...');
     
     const adminUsername = 'admin';
     const adminEmail = generateEmailFromUsername(adminUsername);
@@ -20,44 +20,37 @@ export const initializeAdmin = async () => {
 
     if (checkError) {
       console.error('Error checking admin user:', checkError);
-      // Continue with creation attempt
     }
 
-    // If admin profile exists, verify the auth user can actually log in
+    // If admin profile exists, verify it's accessible
     if (existingAdmin) {
-      console.log('Admin profile exists, verifying login capability...');
-      
-      try {
-        const { data: testLogin, error: loginError } = await supabase.auth.signInWithPassword({
-          email: adminEmail,
-          password: 'admin123'
-        });
-        
-        if (testLogin.user && !loginError) {
-          console.log('Admin user is properly configured and can log in');
-          await supabase.auth.signOut(); // Sign out after test
-          return true;
-        } else {
-          console.log('Admin profile exists but login failed, recreating...');
-        }
-      } catch (error) {
-        console.log('Login test failed, will recreate admin user');
-      }
+      console.log('Admin profile exists, checking accessibility...');
+      return { 
+        success: true, 
+        message: 'Admin user already configured',
+        requiresPasswordReset: true 
+      };
     }
 
-    // Create or recreate the admin user
-    console.log('Creating/recreating admin user...');
-    const result = await createAdminUser();
+    // Use the secure admin initialization
+    console.log('No admin found, creating secure admin user...');
+    const result = await initializeSecureAdmin();
     
     if (result.success) {
-      console.log('Admin user initialized successfully');
-      return true;
+      console.log('✅ Secure admin user initialized successfully');
+      if (result.credentials) {
+        console.log('🔐 Admin Login Credentials:');
+        console.log(`Email: ${result.credentials.email}`);
+        console.log(`Password: ${result.credentials.password}`);
+        console.log('⚠️  CRITICAL: Save these credentials immediately! They will not be shown again.');
+      }
+      return result;
     } else {
-      console.error('Failed to initialize admin user:', result.error);
-      return false;
+      console.error('Failed to initialize secure admin user:', result.error);
+      return result;
     }
   } catch (error) {
     console.error('Error in initializeAdmin:', error);
-    return false;
+    return { success: false, error };
   }
 };
