@@ -48,7 +48,6 @@ const RestaurantDetail = () => {
     try {
       setLoading(true);
       
-      // Récupérer les données du restaurant
       const { data: restaurantData, error: restaurantError } = await supabase
         .from('restaurants')
         .select('*')
@@ -84,7 +83,6 @@ const RestaurantDetail = () => {
         return;
       }
 
-      // Créer un mapping ID → nom de catégorie
       const categoryMap: Record<string, string> = {};
       categoriesData?.forEach(category => {
         categoryMap[category.id] = category.name;
@@ -126,10 +124,12 @@ const RestaurantDetail = () => {
 
   // Définir la catégorie sélectionnée par défaut - s'assurer qu'elle est définie
   useEffect(() => {
-    if (categoryNames.length > 0 && !selectedCategory) {
+    if (categoryNames.length > 0) {
       const firstCategory = categoryNames[0];
-      setSelectedCategory(firstCategory);
-      console.log('Setting default category:', firstCategory);
+      if (!selectedCategory || !categoryNames.includes(selectedCategory)) {
+        setSelectedCategory(firstCategory);
+        console.log('Setting default category:', firstCategory);
+      }
     }
   }, [categoryNames, selectedCategory]);
 
@@ -245,9 +245,9 @@ const RestaurantDetail = () => {
       <div className="max-w-7xl mx-auto px-4 py-8">
         {categoryNames.length > 0 ? (
           <Tabs 
-            value={selectedCategory || categoryNames[0]} 
+            value={selectedCategory} 
             onValueChange={setSelectedCategory}
-            defaultValue={categoryNames[0]}
+            className="w-full"
           >
             <TabsList className="grid w-full mb-8" style={{ gridTemplateColumns: `repeat(${categoryNames.length}, 1fr)` }}>
               {categoryNames.map((category) => (
