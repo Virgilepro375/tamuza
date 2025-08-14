@@ -11,6 +11,7 @@ import { useMenuItems } from '@/hooks/useMenuItems';
 import { useRestaurantMenuCategories } from '@/hooks/useRestaurantMenuCategories';
 import { RestaurantStatusToggle } from '@/components/restaurant/RestaurantStatusToggle';
 import { MenuItemForm } from '@/components/restaurant/menu/MenuItemForm';
+import { CategoryForm } from '@/components/restaurant/menu/CategoryForm';
 import { MenuSidebar } from '@/components/restaurant/menu/MenuSidebar';
 import { useLanguage } from '@/hooks/useLanguage';
 import { toast } from 'sonner';
@@ -24,6 +25,7 @@ export function RestaurantMenu() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [isAddingItem, setIsAddingItem] = useState(false);
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const [newItem, setNewItem] = useState({
@@ -112,17 +114,18 @@ export function RestaurantMenu() {
     }
   };
 
-  const handleAddCategory = async () => {
-    const categoryName = prompt(t('menu.enterCategoryName'));
-    if (!categoryName?.trim()) return;
-
+  const handleAddCategory = async (categoryData: { name: string; description?: string }) => {
     try {
-      await addCategory({ name: categoryName.trim() });
+      setIsSubmitting(true);
+      await addCategory(categoryData);
       toast.success(t('menu.categoryAdded'));
       refetchCategories();
     } catch (error) {
       console.error('Error adding category:', error);
       toast.error(t('menu.categoryAddError'));
+      throw error;
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -191,7 +194,7 @@ export function RestaurantMenu() {
               menuItemsCount={menuItems.length}
               categoriesCount={menuCategories.length}
               onAddItem={() => setIsAddingItem(true)}
-              onAddCategory={handleAddCategory}
+              onAddCategory={() => setIsAddingCategory(true)}
             />
 
             {/* Main Content */}
@@ -333,6 +336,14 @@ export function RestaurantMenu() {
         formData={newItem}
         onFormChange={handleFormChange}
         categories={menuCategories}
+        isSubmitting={isSubmitting}
+      />
+
+      {/* Category Form Modal */}
+      <CategoryForm
+        isOpen={isAddingCategory}
+        onClose={() => setIsAddingCategory(false)}
+        onSubmit={handleAddCategory}
         isSubmitting={isSubmitting}
       />
     </div>
