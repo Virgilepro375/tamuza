@@ -47,12 +47,12 @@ const Cart = () => {
   const [loading, setLoading] = useState(false);
   const [formErrors, setFormErrors] = useState<{[key: string]: string}>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { t, setLanguage } = useLanguage();
+  const { t, setLocale } = useLanguage();
 
   // Configure default language to Spanish
   useEffect(() => {
-    setLanguage('es');
-  }, [setLanguage]);
+    setLocale('es');
+  }, [setLocale]);
 
   useEffect(() => {
     if (cartItems.length > 0) {
