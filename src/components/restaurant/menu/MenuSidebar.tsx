@@ -26,12 +26,12 @@ export function MenuSidebar({
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
             <Utensils className="h-5 w-5" />
-            {t('menu.manageMenu')}
+            Gestionar menú
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-2">
-            <h4 className="font-medium text-sm">{t('menu.quickActions')}</h4>
+            <h4 className="font-medium text-sm">Acciones rápidas</h4>
             <Button 
               variant="outline" 
               size="sm" 
@@ -39,7 +39,7 @@ export function MenuSidebar({
               onClick={onAddItem}
             >
               <Plus className="h-4 w-4 mr-2" />
-              {t('menu.addDish')}
+              Añadir plato
             </Button>
             <Button 
               variant="outline" 
@@ -48,28 +48,28 @@ export function MenuSidebar({
               onClick={onAddCategory}
             >
               <Grid3X3 className="h-4 w-4 mr-2" />
-              {t('menu.addCategory')}
+              Añadir categoría
             </Button>
           </div>
           
           <div className="space-y-2 mt-4">
-            <h4 className="font-medium text-sm">{t('menu.statistics')}</h4>
+            <h4 className="font-medium text-sm">Estadísticas</h4>
             <div className="text-sm text-gray-600">
-              <p>{t('menu.totalDishes')}: {menuItemsCount}</p>
-              <p>{t('menu.categories')}: {categoriesCount}</p>
+              <p>Total de platos: {menuItemsCount}</p>
+              <p>Categorías: {categoriesCount}</p>
             </div>
           </div>
           
           <div className="space-y-2 mt-4">
             <h4 className="font-medium text-sm flex items-center gap-1">
               <Info className="h-3 w-3" />
-              {t('menu.tips')}
+              Consejos
             </h4>
             <div className="text-xs text-gray-500">
-              <p>• {t('menu.tip1')}</p>
-              <p>• {t('menu.tip2')}</p>
-              <p>• {t('menu.tip3')}</p>
-              <p>• {t('menu.tip4')}</p>
+              <p>• Añade imágenes atractivas a tus platos</p>
+              <p>• Mantén los precios actualizados</p>
+              <p>• Organiza tu menú por categorías</p>
+              <p>• Desactiva platos no disponibles</p>
             </div>
           </div>
         </CardContent>

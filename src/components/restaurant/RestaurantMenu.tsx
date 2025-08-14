@@ -12,7 +12,6 @@ import { useRestaurantMenuCategories } from '@/hooks/useRestaurantMenuCategories
 import { RestaurantStatusToggle } from '@/components/restaurant/RestaurantStatusToggle';
 import { MenuItemForm } from '@/components/restaurant/menu/MenuItemForm';
 import { MenuSidebar } from '@/components/restaurant/menu/MenuSidebar';
-import { CategoryManager } from '@/components/restaurant/menu/CategoryManager';
 import { useLanguage } from '@/hooks/useLanguage';
 import { toast } from 'sonner';
 
@@ -20,14 +19,12 @@ export function RestaurantMenu() {
   const { id } = useParams();
   const { t } = useLanguage();
   const { menuItems, loading, error, addMenuItem, updateMenuItem, deleteMenuItem, refetch } = useMenuItems(id || '');
-  const { categories: menuCategories, addCategory, refetch: refetchCategories } = useRestaurantMenuCategories(id || '');
+  const { categories: menuCategories, refetch: refetchCategories } = useRestaurantMenuCategories(id || '');
   
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [isAddingItem, setIsAddingItem] = useState(false);
-  const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isCategorySubmitting, setIsCategorySubmitting] = useState(false);
   
   const [newItem, setNewItem] = useState({
     name: '',
@@ -69,6 +66,7 @@ export function RestaurantMenu() {
       setIsAddingItem(false);
       setNewItem({ name: '', description: '', price: '', restaurant_category_id: '', image_url: '' });
       
+      // Refetch data to ensure updates are reflected
       refetch();
       refetchCategories();
     } catch (error) {
@@ -79,25 +77,11 @@ export function RestaurantMenu() {
     }
   };
 
-  const handleAddCategory = async (categoryData: { name: string; description?: string }) => {
-    try {
-      setIsCategorySubmitting(true);
-      await addCategory(categoryData);
-      toast.success(t('menu.categoryAdded'));
-      refetchCategories();
-    } catch (error) {
-      console.error('Error adding category:', error);
-      toast.error(t('menu.categoryAddError'));
-    } finally {
-      setIsCategorySubmitting(false);
-    }
-  };
-
   const handleUpdateItem = async (id: string, updates: any) => {
     try {
       await updateMenuItem(id, updates);
       toast.success(t('menu.dishUpdated'));
-      refetch();
+      refetch(); // Refetch to ensure updates are reflected
     } catch (error) {
       console.error('Error updating item:', error);
       toast.error(t('menu.updateError'));
@@ -109,7 +93,7 @@ export function RestaurantMenu() {
       try {
         await deleteMenuItem(id);
         toast.success(t('menu.dishDeleted'));
-        refetch();
+        refetch(); // Refetch to ensure updates are reflected
       } catch (error) {
         console.error('Error deleting item:', error);
         toast.error(t('menu.deleteError'));
@@ -121,7 +105,7 @@ export function RestaurantMenu() {
     try {
       await updateMenuItem(item.id, { is_available: !item.is_available });
       toast.success(item.is_available ? t('menu.dishDeactivated') : t('menu.dishActivated'));
-      refetch();
+      refetch(); // Refetch to ensure updates are reflected
     } catch (error) {
       console.error('Error toggling availability:', error);
       toast.error(t('menu.availabilityError'));
@@ -193,7 +177,10 @@ export function RestaurantMenu() {
               menuItemsCount={menuItems.length}
               categoriesCount={menuCategories.length}
               onAddItem={() => setIsAddingItem(true)}
-              onAddCategory={() => setIsAddingCategory(true)}
+              onAddCategory={() => {
+                // Cette fonction sera gérée dans une autre interface
+                toast.info(t('menu.useCategoriesTab'));
+              }}
             />
 
             {/* Main Content */}
@@ -336,14 +323,6 @@ export function RestaurantMenu() {
         onFormChange={handleFormChange}
         categories={menuCategories}
         isSubmitting={isSubmitting}
-      />
-
-      {/* Category Manager Modal */}
-      <CategoryManager
-        isOpen={isAddingCategory}
-        onClose={() => setIsAddingCategory(false)}
-        onSubmit={handleAddCategory}
-        isSubmitting={isCategorySubmitting}
       />
     </div>
   );
