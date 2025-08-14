@@ -27,12 +27,18 @@ export const useDeliverers = () => {
       setLoading(true);
       
       // Check if user is admin to determine access level
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('user_type')
-        .single();
-
-      const isAdmin = profile?.user_type === 'admin';
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      let isAdmin = false;
+      if (user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('user_type')
+          .eq('id', user.id)
+          .single();
+        
+        isAdmin = profile?.user_type === 'admin';
+      }
 
       let query;
       
@@ -44,7 +50,7 @@ export const useDeliverers = () => {
           .order('created_at', { ascending: false });
       } else {
         // Non-admins can only see limited availability info due to RLS policies
-        // The RLS policy "Public can view delivery availability only" restricts what they can see
+        // The new RLS policy "Limited public access to online deliverers" only shows online available deliverers
         query = supabase
           .from('deliverers')
           .select('id, zone, vehicle, is_available, status, rating, deliveries_count, created_at, updated_at')
@@ -54,7 +60,11 @@ export const useDeliverers = () => {
 
       const { data, error } = await query;
 
-      if (error) throw error;
+      if (error) {
+        console.error('Erreur lors de la récupération des livreurs:', error);
+        setDeliverers([]);
+        return;
+      }
 
       console.log('Livreurs récupérés:', data?.length || 0, 'deliverers');
       
@@ -63,9 +73,9 @@ export const useDeliverers = () => {
         ...item,
         status: item.status as 'online' | 'busy' | 'offline',
         // Fill in missing fields for non-admin view with safe defaults
-        name: isAdmin ? item.name : 'Livreur disponible',
-        phone: isAdmin ? item.phone : '',
-        whatsapp_number: isAdmin ? item.whatsapp_number : '',
+        name: isAdmin ? item.name || 'Livreur' : 'Livreur disponible',
+        phone: isAdmin ? item.phone || '' : '',
+        whatsapp_number: isAdmin ? item.whatsapp_number || '' : '',
         rating: item.rating || 5.0,
         deliveries_count: item.deliveries_count || 0,
         user_id: isAdmin ? item.user_id : undefined,
