@@ -1,7 +1,6 @@
-
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { BarChart3, Utensils, ShoppingCart, Star, Settings, FileText, Tags } from 'lucide-react';
+import { BarChart3, Utensils, ShoppingCart, Star, Settings, FileText } from 'lucide-react';
 
 interface Props {
   activeTab: string;
@@ -11,7 +10,6 @@ interface Props {
 const items = [
   { key: 'overview', label: 'Aperçu', icon: BarChart3 },
   { key: 'menu', label: 'Menu', icon: Utensils },
-  { key: 'categories', label: 'Catégories', icon: Tags },
   { key: 'orders', label: 'Commandes', icon: ShoppingCart },
   { key: 'reviews', label: 'Avis', icon: Star },
   { key: 'reports', label: 'Rapports', icon: FileText },

@@ -1,12 +1,12 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BarChart3, Utensils, ShoppingCart, Star, Settings, FileText, Tags } from 'lucide-react';
+import { BarChart3, Utensils, ShoppingCart, Star, Settings, FileText } from 'lucide-react';
 import { RestaurantOverview } from '@/components/restaurant/RestaurantOverview';
 import { RestaurantMenu } from '@/components/restaurant/RestaurantMenu';
-import { RestaurantMenuCategories } from '@/components/restaurant/RestaurantMenuCategories';
 import { RestaurantOrders } from '@/components/restaurant/RestaurantOrders';
 import { RestaurantReviews } from '@/components/restaurant/RestaurantReviews';
 import { RestaurantProfile } from '@/components/restaurant/RestaurantProfile';
@@ -220,7 +220,7 @@ const RestaurantDashboard = () => {
           </div>
           <div className="flex-1">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-7 mb-6 md:hidden">
+              <TabsList className="grid w-full grid-cols-6 mb-6 md:hidden">
                 <TabsTrigger value="overview" className="flex items-center gap-2">
                   <BarChart3 className="h-4 w-4" />
                   {t('restaurant.overview')}
@@ -228,10 +228,6 @@ const RestaurantDashboard = () => {
                 <TabsTrigger value="menu" className="flex items-center gap-2">
                   <Utensils className="h-4 w-4" />
                   {t('restaurant.menu')}
-                </TabsTrigger>
-                <TabsTrigger value="categories" className="flex items-center gap-2">
-                  <Tags className="h-4 w-4" />
-                  Catégories
                 </TabsTrigger>
                 <TabsTrigger value="orders" className="flex items-center gap-2">
                   <ShoppingCart className="h-4 w-4" />
@@ -257,10 +253,6 @@ const RestaurantDashboard = () => {
 
               <TabsContent value="menu">
                 <RestaurantMenu />
-              </TabsContent>
-
-              <TabsContent value="categories">
-                <RestaurantMenuCategories restaurantId={restaurant.id} />
               </TabsContent>
 
               <TabsContent value="orders">
