@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,9 +15,9 @@ export function RestaurantMenu() {
   const [isAddingItem, setIsAddingItem] = useState(false);
   const { user } = useAuth();
   const { t } = useLanguage();
-  const { menuItems, isLoading } = useMenuItems(user?.id || '');
+  const { menuItems, loading } = useMenuItems(user?.id || '');
 
-  if (isLoading) {
+  if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-delivery-orange"></div>
@@ -47,7 +48,7 @@ export function RestaurantMenu() {
               <div>
                 <h4 className="font-medium text-blue-900">Gestion des catégories</h4>
                 <p className="text-sm text-blue-700">
-                  {t('menu.useCategoriesTab')}
+                  Utilisez l'onglet "Catégories" dans la navigation pour gérer vos catégories de menu.
                 </p>
               </div>
             </div>
@@ -128,11 +129,21 @@ export function RestaurantMenu() {
       {/* Menu Item Form Dialog */}
       {(isAddingItem || activeMenuItem) && (
         <MenuItemForm
-          item={activeMenuItem}
+          isOpen={true}
           onClose={() => {
             setIsAddingItem(false);
             setActiveMenuItem(null);
           }}
+          onSubmit={() => {}}
+          formData={{
+            name: '',
+            description: '',
+            price: '',
+            restaurant_category_id: '',
+            image_url: ''
+          }}
+          onFormChange={() => {}}
+          categories={[]}
         />
       )}
     </div>
