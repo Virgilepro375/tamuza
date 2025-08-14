@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
@@ -19,7 +18,7 @@ export function RestaurantMenu() {
   const { id } = useParams();
   const { t } = useLanguage();
   const { menuItems, loading, error, addMenuItem, updateMenuItem, deleteMenuItem, refetch } = useMenuItems(id || '');
-  const { categories: menuCategories, refetch: refetchCategories } = useRestaurantMenuCategories(id || '');
+  const { categories: menuCategories, addCategory, refetch: refetchCategories } = useRestaurantMenuCategories(id || '');
   
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -74,6 +73,24 @@ export function RestaurantMenu() {
       toast.error(t('menu.addError'));
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleAddCategory = async () => {
+    const categoryName = prompt(t('menu.enterCategoryName'));
+    if (!categoryName?.trim()) return;
+
+    try {
+      await addCategory({
+        name: categoryName.trim(),
+        description: undefined
+      });
+      
+      toast.success(t('menu.categoryAdded'));
+      refetchCategories();
+    } catch (error) {
+      console.error('Error adding category:', error);
+      toast.error(t('menu.categoryAddError'));
     }
   };
 
@@ -177,10 +194,7 @@ export function RestaurantMenu() {
               menuItemsCount={menuItems.length}
               categoriesCount={menuCategories.length}
               onAddItem={() => setIsAddingItem(true)}
-              onAddCategory={() => {
-                // Cette fonction sera gérée dans une autre interface
-                toast.info(t('menu.useCategoriesTab'));
-              }}
+              onAddCategory={handleAddCategory}
             />
 
             {/* Main Content */}
