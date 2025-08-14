@@ -28,7 +28,7 @@ const Index = () => {
       console.log('Fetching restaurants, retry count:', retryCount);
       
       const { data, error } = await supabase
-        .from('restaurants')
+        .from('restaurants_public')
         .select(`
           *,
           categories (

@@ -64,7 +64,7 @@ const Cart = () => {
 
   const fetchRestaurant = async (restaurantId: string) => {
     const { data, error } = await supabase
-      .from('restaurants')
+      .from('restaurants_public')
       .select('*')
       .eq('id', restaurantId)
       .single();

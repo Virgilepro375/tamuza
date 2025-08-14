@@ -47,7 +47,7 @@ const RestaurantDetail = () => {
       setLoading(true);
       
       const { data: restaurantData, error: restaurantError } = await supabase
-        .from('restaurants')
+        .from('restaurants_public')
         .select('*')
         .eq('id', id)
         .single();
