@@ -1,329 +1,140 @@
-
 import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Plus, Edit, Trash2, Search } from 'lucide-react';
+import { Plus, Settings, Tags } from 'lucide-react';
+import { MenuItemForm } from './menu/MenuItemForm';
+import { MenuSidebar } from './menu/MenuSidebar';
 import { useMenuItems } from '@/hooks/useMenuItems';
-import { useRestaurantMenuCategories } from '@/hooks/useRestaurantMenuCategories';
-import { RestaurantStatusToggle } from '@/components/restaurant/RestaurantStatusToggle';
-import { MenuItemForm } from '@/components/restaurant/menu/MenuItemForm';
-import { MenuSidebar } from '@/components/restaurant/menu/MenuSidebar';
+import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
-import { toast } from 'sonner';
 
 export function RestaurantMenu() {
-  const { id } = useParams();
-  const { t } = useLanguage();
-  const { menuItems, loading, error, addMenuItem, updateMenuItem, deleteMenuItem, refetch } = useMenuItems(id || '');
-  const { categories: menuCategories, refetch: refetchCategories } = useRestaurantMenuCategories(id || '');
-  
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [activeMenuItem, setActiveMenuItem] = useState<any>(null);
   const [isAddingItem, setIsAddingItem] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  
-  const [newItem, setNewItem] = useState({
-    name: '',
-    description: '',
-    price: '',
-    restaurant_category_id: '',
-    image_url: ''
-  });
+  const { user } = useAuth();
+  const { t } = useLanguage();
+  const { menuItems, isLoading } = useMenuItems(user?.id || '');
 
-  const handleFormChange = (field: string, value: string) => {
-    setNewItem(prev => ({ ...prev, [field]: value }));
-  };
-
-  const handleAddItem = async () => {
-    try {
-      if (!newItem.name || !newItem.price) {
-        toast.error(t('menu.fillRequired'));
-        return;
-      }
-
-      if (!id) {
-        toast.error(t('menu.restaurantIdMissing'));
-        return;
-      }
-
-      setIsSubmitting(true);
-      
-      await addMenuItem({
-        name: newItem.name,
-        description: newItem.description || undefined,
-        price: parseFloat(newItem.price),
-        restaurant_category_id: newItem.restaurant_category_id || undefined,
-        image_url: newItem.image_url || undefined,
-        is_available: true,
-        restaurant_id: id
-      });
-
-      toast.success(t('menu.dishAdded'));
-      setIsAddingItem(false);
-      setNewItem({ name: '', description: '', price: '', restaurant_category_id: '', image_url: '' });
-      
-      // Refetch data to ensure updates are reflected
-      refetch();
-      refetchCategories();
-    } catch (error) {
-      console.error('Error adding item:', error);
-      toast.error(t('menu.addError'));
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleUpdateItem = async (id: string, updates: any) => {
-    try {
-      await updateMenuItem(id, updates);
-      toast.success(t('menu.dishUpdated'));
-      refetch(); // Refetch to ensure updates are reflected
-    } catch (error) {
-      console.error('Error updating item:', error);
-      toast.error(t('menu.updateError'));
-    }
-  };
-
-  const handleDeleteItem = async (id: string) => {
-    if (window.confirm(t('menu.deleteConfirm'))) {
-      try {
-        await deleteMenuItem(id);
-        toast.success(t('menu.dishDeleted'));
-        refetch(); // Refetch to ensure updates are reflected
-      } catch (error) {
-        console.error('Error deleting item:', error);
-        toast.error(t('menu.deleteError'));
-      }
-    }
-  };
-
-  const toggleAvailability = async (item: any) => {
-    try {
-      await updateMenuItem(item.id, { is_available: !item.is_available });
-      toast.success(item.is_available ? t('menu.dishDeactivated') : t('menu.dishActivated'));
-      refetch(); // Refetch to ensure updates are reflected
-    } catch (error) {
-      console.error('Error toggling availability:', error);
-      toast.error(t('menu.availabilityError'));
-    }
-  };
-
-  // Grouper les éléments par catégorie
-  const groupedItems = menuItems.reduce((acc, item) => {
-    const category = menuCategories.find(cat => cat.id === item.restaurant_category_id);
-    const categoryName = category ? category.name : t('menu.others');
-    
-    if (!acc[categoryName]) {
-      acc[categoryName] = [];
-    }
-    acc[categoryName].push(item);
-    return acc;
-  }, {} as Record<string, typeof menuItems>);
-
-  const filteredItems = menuItems.filter(item => {
-    const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const category = menuCategories.find(cat => cat.id === item.restaurant_category_id);
-    const categoryName = category ? category.name : 'others';
-    const matchesCategory = selectedCategory === 'all' || categoryName === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
-
-  const categoriesWithItems = Object.keys(groupedItems);
-
-  if (loading) {
+  if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-delivery-orange mx-auto"></div>
-          <p className="mt-2 text-gray-600">{t('menu.loading')}</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center text-red-600">
-          <p>{t('common.error')}</p>
-          <p className="text-sm">{error}</p>
-        </div>
+      <div className="flex items-center justify-center p-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-delivery-orange"></div>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <Tabs defaultValue="menu" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="status">{t('restaurant.status')}</TabsTrigger>
-          <TabsTrigger value="menu">{t('restaurant.menu')}</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="status">
-          <RestaurantStatusToggle 
-            restaurantId={id || ''}
-          />
-        </TabsContent>
-
-        <TabsContent value="menu" className="space-y-6">
-          <div className="flex gap-6">
-            {/* Sidebar */}
-            <MenuSidebar
-              menuItemsCount={menuItems.length}
-              categoriesCount={menuCategories.length}
-              onAddItem={() => setIsAddingItem(true)}
-              onAddCategory={() => {
-                // Cette fonction sera gérée dans une autre interface
-                toast.info(t('menu.useCategoriesTab'));
-              }}
-            />
-
-            {/* Main Content */}
-            <div className="flex-1">
-              <Card>
-                <CardContent className="p-6">
-                  {/* Header */}
-                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                    <div>
-                      <h2 className="text-2xl font-bold">{t('menu.manage')}</h2>
-                      <p className="text-gray-600">{t('menu.manageDesc')}</p>
-                    </div>
-                    <Button onClick={() => setIsAddingItem(true)}>
-                      <Plus className="h-4 w-4 mr-2" />
-                      {t('menu.addDish')}
-                    </Button>
-                  </div>
-
-                  {/* Search and Filter */}
-                  <div className="flex flex-col sm:flex-row gap-4 mb-6">
-                    <div className="relative flex-1">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                      <Input
-                        placeholder={t('menu.searchDish')}
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
-                    <div className="flex gap-2 flex-wrap">
-                      <Button
-                        variant={selectedCategory === 'all' ? 'default' : 'outline'}
-                        onClick={() => setSelectedCategory('all')}
-                        size="sm"
-                      >
-                        {t('restaurants.all')}
-                      </Button>
-                      {menuCategories.map((category) => (
-                        <Button
-                          key={category.id}
-                          variant={selectedCategory === category.name ? 'default' : 'outline'}
-                          onClick={() => setSelectedCategory(category.name)}
-                          size="sm"
-                        >
-                          {category.name}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Menu Items organized by category */}
-                  <div className="space-y-6">
-                    {categoriesWithItems.map((categoryName) => {
-                      const categoryItems = groupedItems[categoryName].filter(item => {
-                        const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-                        const matchesCategory = selectedCategory === 'all' || categoryName === selectedCategory;
-                        return matchesSearch && matchesCategory;
-                      });
-                      
-                      if (categoryItems.length === 0) return null;
-                      
-                      return (
-                        <div key={categoryName}>
-                          <h3 className="text-xl font-semibold mb-4">{categoryName}</h3>
-                          <div className="space-y-4">
-                            {categoryItems.map((item) => (
-                              <Card key={item.id}>
-                                <CardContent className="p-6">
-                                  <div className="flex items-center gap-4">
-                                    <img
-                                      src={item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'}
-                                      alt={item.name}
-                                      className="w-20 h-20 object-cover rounded-lg"
-                                    />
-                                    <div className="flex-1">
-                                      <div className="flex items-start justify-between">
-                                        <div>
-                                          <h3 className="font-semibold text-lg">{item.name}</h3>
-                                          <p className="text-gray-600 text-sm mb-2">{item.description || t('menu.description')}</p>
-                                          <div className="flex items-center gap-2">
-                                            <span className="font-bold text-lg">{item.price.toLocaleString()} FCFA</span>
-                                            <Badge 
-                                              variant={item.is_available ? 'default' : 'destructive'}
-                                              className="cursor-pointer"
-                                              onClick={() => toggleAvailability(item)}
-                                            >
-                                              {item.is_available ? t('menu.available') : t('menu.unavailable')}
-                                            </Badge>
-                                          </div>
-                                        </div>
-                                        <div className="flex gap-2">
-                                          <Button 
-                                            size="sm" 
-                                            variant="outline"
-                                          >
-                                            <Edit className="h-4 w-4" />
-                                          </Button>
-                                          <Button 
-                                            size="sm" 
-                                            variant="outline"
-                                            onClick={() => handleDeleteItem(item.id)}
-                                          >
-                                            <Trash2 className="h-4 w-4" />
-                                          </Button>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </CardContent>
-                              </Card>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {filteredItems.length === 0 && (
-                    <div className="text-center py-12">
-                      <p className="text-gray-500 mb-4">{t('menu.noDishes')}</p>
-                      <Button onClick={() => setIsAddingItem(true)}>
-                        <Plus className="h-4 w-4 mr-2" />
-                        {t('menu.addFirstDish')}
-                      </Button>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+      <Card>
+        <CardHeader>
+          <div className="flex justify-between items-center">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Settings className="h-5 w-5" />
+                {t('menu.managementTitle')}
+              </CardTitle>
+              <p className="text-sm text-gray-600 mt-1">
+                {t('menu.managementSubtitle')}
+              </p>
             </div>
           </div>
-        </TabsContent>
-      </Tabs>
+        </CardHeader>
+        <CardContent>
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+            <div className="flex items-center gap-3">
+              <Tags className="h-5 w-5 text-blue-600" />
+              <div>
+                <h4 className="font-medium text-blue-900">Gestion des catégories</h4>
+                <p className="text-sm text-blue-700">
+                  {t('menu.useCategoriesTab')}
+                </p>
+              </div>
+            </div>
+          </div>
 
-      {/* Menu Item Form Modal */}
-      <MenuItemForm
-        isOpen={isAddingItem}
-        onClose={() => setIsAddingItem(false)}
-        onSubmit={handleAddItem}
-        formData={newItem}
-        onFormChange={handleFormChange}
-        categories={menuCategories}
-        isSubmitting={isSubmitting}
-      />
+          <Tabs defaultValue="items" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="items">Plats du menu</TabsTrigger>
+              <TabsTrigger value="settings">Paramètres</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="items" className="space-y-4">
+              <div className="flex justify-between items-center">
+                <h3 className="text-lg font-semibold">Vos plats</h3>
+                <Button onClick={() => setIsAddingItem(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Ajouter un plat
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {menuItems.map((item) => (
+                  <Card key={item.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-4">
+                      <div className="flex items-start gap-3">
+                        <img
+                          src={item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'}
+                          alt={item.name}
+                          className="w-16 h-16 object-cover rounded-lg"
+                        />
+                        <div className="flex-1">
+                          <h4 className="font-semibold">{item.name}</h4>
+                          <p className="text-sm text-gray-600 mb-2">
+                            {item.description || 'Aucune description'}
+                          </p>
+                          <p className="font-semibold text-delivery-orange">
+                            {item.price}€
+                          </p>
+                          <div className="flex gap-2 mt-2">
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => setActiveMenuItem(item)}
+                            >
+                              Modifier
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+
+              {menuItems.length === 0 && (
+                <div className="text-center py-8">
+                  <p className="text-gray-500 mb-4">Aucun plat créé</p>
+                  <Button onClick={() => setIsAddingItem(true)}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Créer votre premier plat
+                  </Button>
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="settings" className="space-y-4">
+              <div className="bg-gray-50 rounded-lg p-6">
+                <h3 className="text-lg font-semibold mb-4">Paramètres du menu</h3>
+                <p className="text-gray-600">
+                  Les paramètres du menu seront disponibles prochainement.
+                </p>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
+
+      {/* Menu Item Form Dialog */}
+      {(isAddingItem || activeMenuItem) && (
+        <MenuItemForm
+          item={activeMenuItem}
+          onClose={() => {
+            setIsAddingItem(false);
+            setActiveMenuItem(null);
+          }}
+        />
+      )}
     </div>
   );
 }
