@@ -7,7 +7,7 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instanciate createClient with right options
+  // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "12.2.3 (519615d)"
@@ -183,6 +183,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "delivery_assignments_deliverer_id_fkey"
+            columns: ["deliverer_id"]
+            isOneToOne: false
+            referencedRelation: "deliverers_public"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "delivery_assignments_order_id_fkey"
             columns: ["order_id"]
             isOneToOne: false
@@ -355,6 +362,13 @@ export type Database = {
             columns: ["deliverer_id"]
             isOneToOne: false
             referencedRelation: "deliverers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_deliverer_id_fkey"
+            columns: ["deliverer_id"]
+            isOneToOne: false
+            referencedRelation: "deliverers_public"
             referencedColumns: ["id"]
           },
           {
@@ -775,6 +789,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "whatsapp_notifications_related_deliverer_id_fkey"
+            columns: ["related_deliverer_id"]
+            isOneToOne: false
+            referencedRelation: "deliverers_public"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "whatsapp_notifications_related_order_id_fkey"
             columns: ["related_order_id"]
             isOneToOne: false
@@ -888,6 +909,42 @@ export type Database = {
       }
     }
     Views: {
+      deliverers_public: {
+        Row: {
+          created_at: string | null
+          deliveries_count: number | null
+          id: string | null
+          is_available: boolean | null
+          rating: number | null
+          status: string | null
+          updated_at: string | null
+          vehicle: string | null
+          zone: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          deliveries_count?: number | null
+          id?: string | null
+          is_available?: boolean | null
+          rating?: number | null
+          status?: string | null
+          updated_at?: string | null
+          vehicle?: string | null
+          zone?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          deliveries_count?: number | null
+          id?: string | null
+          is_available?: boolean | null
+          rating?: number | null
+          status?: string | null
+          updated_at?: string | null
+          vehicle?: string | null
+          zone?: string | null
+        }
+        Relationships: []
+      }
       restaurants_public: {
         Row: {
           address: string | null
@@ -953,7 +1010,7 @@ export type Database = {
     }
     Functions: {
       assign_deliverer_to_order: {
-        Args: { order_id_param: string; delivery_zone?: string }
+        Args: { delivery_zone?: string; order_id_param: string }
         Returns: string
       }
       clean_old_whatsapp_logs: {
@@ -962,11 +1019,11 @@ export type Database = {
       }
       create_restaurant_user: {
         Args: {
-          p_username: string
-          p_password: string
           p_first_name: string
           p_last_name: string
+          p_password: string
           p_phone: string
+          p_username: string
         }
         Returns: string
       }
