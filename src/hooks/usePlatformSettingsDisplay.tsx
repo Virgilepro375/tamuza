@@ -12,9 +12,9 @@ export interface PlatformSettingsDisplay {
 
 export const usePlatformSettingsDisplay = () => {
   const [settings, setSettings] = useState<PlatformSettingsDisplay>({
-    siteName: 'Delivero',
+    siteName: 'TAMUZA',
     siteDescription: 'La mejor plataforma de entrega de comida en tu área',
-    adminEmail: 'admin@delivero.com',
+    adminEmail: 'admin@tamuza.com',
     supportPhone: '222 087 222',
     isLoading: true
   });
@@ -29,36 +29,38 @@ export const usePlatformSettingsDisplay = () => {
 
         if (error) {
           console.error('Error loading platform settings:', error);
-          // Utiliser les valeurs par défaut si erreur
           setSettings(prev => ({ ...prev, isLoading: false }));
           return;
         }
 
         const settingsMap: Record<string, any> = {};
         data?.forEach(item => {
+          // Fixer le bug de parsing JSON - ne parser que si c'est vraiment du JSON
           try {
-            settingsMap[item.setting_key] = typeof item.setting_value === 'string' 
-              ? JSON.parse(item.setting_value) 
-              : item.setting_value;
+            if (typeof item.setting_value === 'string' && 
+                (item.setting_value.startsWith('{') || item.setting_value.startsWith('[') || item.setting_value.startsWith('"'))) {
+              settingsMap[item.setting_key] = JSON.parse(item.setting_value);
+            } else {
+              settingsMap[item.setting_key] = item.setting_value;
+            }
           } catch {
             settingsMap[item.setting_key] = item.setting_value;
           }
         });
 
         setSettings({
-          siteName: settingsMap.site_name || 'Delivero',
+          siteName: settingsMap.site_name || 'TAMUZA',
           siteDescription: settingsMap.site_description || 'La mejor plataforma de entrega de comida en tu área',
-          adminEmail: settingsMap.admin_email || 'admin@delivero.com',
+          adminEmail: settingsMap.admin_email || 'admin@tamuza.com',
           supportPhone: settingsMap.support_phone || '222 087 222',
           isLoading: false
         });
       } catch (error) {
         console.error('Error fetching platform settings:', error);
-        // En cas d'erreur, utiliser les valeurs par défaut Delivero
         setSettings({
-          siteName: 'Delivero',
+          siteName: 'TAMUZA',
           siteDescription: 'La mejor plataforma de entrega de comida en tu área',
-          adminEmail: 'admin@delivero.com',
+          adminEmail: 'admin@tamuza.com',
           supportPhone: '222 087 222',
           isLoading: false
         });
@@ -67,7 +69,6 @@ export const usePlatformSettingsDisplay = () => {
 
     fetchSettings();
 
-    // Écouter les changements en temps réel
     const channel = supabase
       .channel('platform-settings-changes')
       .on(

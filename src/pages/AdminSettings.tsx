@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { AdminSidebar } from '@/components/AdminSidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,6 +21,7 @@ import {
 import { toast } from 'sonner';
 import { usePlatformSettings } from '@/hooks/usePlatformSettings';
 import { useLanguage } from '@/hooks/useLanguage';
+import { WhatsAppTemplateManager } from '@/components/WhatsAppTemplateManager';
 
 const AdminSettings = () => {
   const { settings, isLoading, updateSettings } = usePlatformSettings();
@@ -292,6 +292,9 @@ const AdminSettings = () => {
                   </CardContent>
                 </Card>
               ))}
+
+              {/* Gestionnaire de templates WhatsApp */}
+              <WhatsAppTemplateManager />
 
               {/* Save Button */}
               <div className="flex justify-end">
