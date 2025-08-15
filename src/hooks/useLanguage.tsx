@@ -1,9 +1,31 @@
 
-import { useLanguageContext } from '@/contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
+import { useDefaultLanguage } from './useDefaultLanguage';
+import { useEffect } from 'react';
 
 export const useLanguage = () => {
-  return useLanguageContext();
-};
+  const { t, i18n } = useTranslation();
+  const { defaultLanguage, isLoading: defaultLanguageLoading } = useDefaultLanguage();
 
-// Exporter aussi le provider pour compatibilité
-export { LanguageProvider } from '@/contexts/LanguageContext';
+  // Appliquer la langue par défaut au chargement si aucune préférence utilisateur n'existe
+  useEffect(() => {
+    if (!defaultLanguageLoading && defaultLanguage) {
+      const storedLanguage = localStorage.getItem('language');
+      if (!storedLanguage) {
+        i18n.changeLanguage(defaultLanguage);
+      }
+    }
+  }, [defaultLanguage, defaultLanguageLoading, i18n]);
+
+  const setLanguage = (lang: string) => {
+    i18n.changeLanguage(lang);
+    localStorage.setItem('language', lang);
+  };
+
+  return {
+    t,
+    language: i18n.language,
+    setLanguage,
+    defaultLanguage
+  };
+};

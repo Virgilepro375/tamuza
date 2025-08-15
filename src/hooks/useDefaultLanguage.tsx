@@ -21,23 +21,13 @@ export const useDefaultLanguage = () => {
         } else {
           let language = 'es';
           try {
-            // Convertir la valeur Json en string de manière sécurisée
-            const settingValue = data.setting_value;
-            if (typeof settingValue === 'string') {
-              if (settingValue.startsWith('"') && settingValue.endsWith('"')) {
-                language = JSON.parse(settingValue);
-              } else {
-                language = settingValue;
-              }
-            } else if (settingValue && typeof settingValue === 'object') {
-              // Si c'est un objet, le convertir en string JSON puis le parser
-              language = JSON.parse(JSON.stringify(settingValue));
+            if (typeof data.setting_value === 'string' && data.setting_value.startsWith('"')) {
+              language = JSON.parse(data.setting_value);
             } else {
-              // Pour tout autre type, convertir en string
-              language = String(settingValue || 'es');
+              language = data.setting_value;
             }
           } catch {
-            language = String(data.setting_value || 'es');
+            language = data.setting_value || 'es';
           }
           setDefaultLanguage(language);
         }
