@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { MenuItem } from '@/types';
 import { toast } from 'sonner';
@@ -8,8 +9,10 @@ interface CartItem {
   price: number;
   quantity: number;
   restaurant: string;
+  restaurant_id: string; // Added this property
   restaurantId: string;
   image: string;
+  image_url?: string; // Added this property
 }
 
 export const useCart = () => {
@@ -57,8 +60,10 @@ export const useCart = () => {
           price: item.price,
           quantity: 1,
           restaurant: restaurantName,
+          restaurant_id: restaurantId, // Added this
           restaurantId: restaurantId,
-          image: item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png'
+          image: item.image_url || '/lovable-uploads/d35d71ab-5b68-4039-b1da-f59660ebe5ec.png',
+          image_url: item.image_url // Added this
         };
         return [...prevItems, newCartItem];
       }
@@ -94,6 +99,9 @@ export const useCart = () => {
     }
   };
 
+  // Add alias for updateCartItemQuantity
+  const updateCartItemQuantity = updateQuantity;
+
   const removeItem = (itemId: string) => {
     setCartItems(prevItems => prevItems.filter(item => item.id !== itemId));
   };
@@ -121,6 +129,7 @@ export const useCart = () => {
     addToCart,
     removeFromCart,
     updateQuantity,
+    updateCartItemQuantity, // Added this alias
     removeItem,
     clearCart,
     getCartTotal,

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, MapPin, Clock, Phone } from 'lucide-react';
@@ -13,7 +14,6 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { formatCurrency } from '@/lib/utils';
-import { PaymentMethodSelector } from '@/components/PaymentMethodSelector';
 
 const Cart = () => {
   const navigate = useNavigate();
@@ -58,26 +58,14 @@ const Cart = () => {
     fetchRestaurant();
   }, [restaurantId]);
 
+  // Simplified payment methods - just set a default for now since the table doesn't exist
   useEffect(() => {
-    const fetchPaymentMethods = async () => {
-      if (restaurantId) {
-        const { data, error } = await supabase
-          .from('restaurant_payment_methods')
-          .select('payment_methods(*)')
-          .eq('restaurant_id', restaurantId);
-
-        if (error) {
-          console.error('Error fetching payment methods:', error);
-        } else {
-          setPaymentMethods(data.map(item => item.payment_methods));
-        }
-      } else {
-        setPaymentMethods([]);
-      }
-    };
-
-    fetchPaymentMethods();
-  }, [restaurantId]);
+    setPaymentMethods([
+      { id: '1', name: 'Cash', type: 'cash' },
+      { id: '2', name: 'Card', type: 'card' }
+    ]);
+    setSelectedPaymentMethod('1');
+  }, []);
 
   const totalPrice = useMemo(() => {
     return cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
@@ -150,7 +138,7 @@ const Cart = () => {
     }
   };
 
-  const { t, language, setLanguage } = useLanguage();
+  const { t, language } = useLanguage();
 
   return (
     <div className="container mx-auto py-8">
@@ -176,7 +164,7 @@ const Cart = () => {
                 {cartItems.map((item) => (
                   <div key={item.id} className="flex items-center justify-between">
                     <div className="flex items-center">
-                      <img src={item.image_url} alt={item.name} className="w-16 h-16 object-cover rounded mr-4" />
+                      <img src={item.image_url || item.image} alt={item.name} className="w-16 h-16 object-cover rounded mr-4" />
                       <div>
                         <h2 className="text-lg font-semibold">{item.name}</h2>
                         <p className="text-gray-600">{formatCurrency(item.price, language)}</p>
@@ -246,7 +234,11 @@ const Cart = () => {
                 <CardTitle>{t('cart.deliveryOptions')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <RadioGroup defaultValue="delivery" className="flex" onValueChange={setDeliveryType}>
+                <RadioGroup 
+                  defaultValue="delivery" 
+                  className="flex" 
+                  onValueChange={(value) => setDeliveryType(value as 'delivery' | 'pickup')}
+                >
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="delivery" id="delivery" />
                     <Label htmlFor="delivery">{t('cart.delivery')}</Label>
@@ -307,11 +299,21 @@ const Cart = () => {
                   </div>
                 )}
 
-                <PaymentMethodSelector
-                  paymentMethods={paymentMethods}
-                  selectedPaymentMethod={selectedPaymentMethod}
-                  onPaymentMethodSelected={setSelectedPaymentMethod}
-                />
+                {/* Simple payment method selector */}
+                <div className="mb-4">
+                  <Label>Payment Method</Label>
+                  <RadioGroup 
+                    value={selectedPaymentMethod || ''}
+                    onValueChange={setSelectedPaymentMethod}
+                  >
+                    {paymentMethods.map((method) => (
+                      <div key={method.id} className="flex items-center space-x-2">
+                        <RadioGroupItem value={method.id} id={method.id} />
+                        <Label htmlFor={method.id}>{method.name}</Label>
+                      </div>
+                    ))}
+                  </RadioGroup>
+                </div>
 
                 <Button className="w-full" onClick={handleCreateOrder} disabled={loading}>
                   {loading ? t('cart.creatingOrder') : t('cart.createOrder')}
