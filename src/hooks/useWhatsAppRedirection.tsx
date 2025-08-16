@@ -18,40 +18,26 @@ export const useWhatsAppRedirection = () => {
   const [loading, setLoading] = useState(false);
   const { isMobile, isTablet, isIOS, isAndroid, isTouchDevice } = useMobileDetection();
 
-  // Helper to replace both {{var}} and {var}
-  const replaceVar = (template: string, key: string, value: string) => {
-    const val = value ?? '';
-    // double braces
-    const reDouble = new RegExp(`{{\\s*${key}\\s*}}`, 'g');
-    // single braces
-    const reSingle = new RegExp(`{\\s*${key}\\s*}`, 'g');
-    return template.replace(reDouble, val).replace(reSingle, val);
-  };
-
   const processTemplate = (template: string, data: any) => {
-    let processed = template ?? '';
-
-    // Replace template variables (support both {{var}} and {var})
-    processed = replaceVar(processed, 'platformName', data.platformName || 'Food Delivery');
-    processed = replaceVar(processed, 'customerName', data.customerName || 'Cliente');
-    processed = replaceVar(processed, 'customerPhone', data.customerPhone || '');
-    processed = replaceVar(processed, 'itemsList', data.itemsList || '');
-    processed = replaceVar(processed, 'totalAmount', data.totalAmount || '0');
-    processed = replaceVar(processed, 'paymentMethod', data.paymentMethod || 'Efectivo');
-    processed = replaceVar(processed, 'deliveryInfo', data.deliveryInfo || 'Entrega a domicilio');
-
-    // Handle conditional content for notes (Mustache-like) using double braces
+    let processed = template;
+    
+    // Replace template variables
+    processed = processed.replace(/{{platformName}}/g, data.platformName || 'Food Delivery');
+    processed = processed.replace(/{{customerName}}/g, data.customerName || 'Cliente');
+    processed = processed.replace(/{{customerPhone}}/g, data.customerPhone || '');
+    processed = processed.replace(/{{itemsList}}/g, data.itemsList || '');
+    processed = processed.replace(/{{totalAmount}}/g, data.totalAmount || '0');
+    processed = processed.replace(/{{paymentMethod}}/g, data.paymentMethod || 'Efectivo');
+    processed = processed.replace(/{{deliveryInfo}}/g, data.deliveryInfo || 'Entrega a domicilio');
+    
+    // Handle conditional content
     if (data.notes) {
       processed = processed.replace(/{{#notes}}(.*?){{\/notes}}/gs, '$1');
-      processed = replaceVar(processed, 'notes', data.notes);
+      processed = processed.replace(/{{notes}}/g, data.notes);
     } else {
       processed = processed.replace(/{{#notes}}(.*?){{\/notes}}/gs, '');
-      // Also remove single-brace conditional blocks if ever used
-      processed = processed.replace(/{#notes}(.*?){\/notes}/gs, '');
-      // And replace bare {notes} / {{notes}} with empty
-      processed = replaceVar(processed, 'notes', '');
     }
-
+    
     return processed;
   };
 

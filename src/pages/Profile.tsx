@@ -1,6 +1,7 @@
+
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, MapPin, Phone, Mail, Edit, Package, Star, LogOut, Settings, ArrowLeft, Globe, Shield } from 'lucide-react';
+import { User, MapPin, Phone, Mail, Edit, Package, Star, LogOut, Settings, ArrowLeft, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -11,7 +12,6 @@ import { useAuth } from '@/hooks/useAuth';
 import { useOrders } from '@/hooks/useOrders';
 import { useLanguage } from '@/hooks/useLanguage';
 import { OrderCancellation } from '@/components/OrderCancellation';
-import { ChangeCredentials } from '@/components/ChangeCredentials';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -240,19 +240,6 @@ const Profile = () => {
                     </SelectContent>
                   </Select>
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* Security Section */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Shield className="h-5 w-5" />
-                  {t('profile.accountSecurity') || 'Sécurité du compte'}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ChangeCredentials />
               </CardContent>
             </Card>
           </div>
