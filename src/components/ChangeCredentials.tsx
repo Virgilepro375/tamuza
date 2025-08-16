@@ -1,124 +1,136 @@
-
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Eye, EyeOff, Key } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { validatePassword, validateUsername, generateEmailFromUsername } from '@/utils/authUtils';
 import { useLanguage } from '@/hooks/useLanguage';
 
-export function ChangeCredentials() {
+export const ChangeCredentials = () => {
+  const { user, profile } = useAuth();
   const { t } = useLanguage();
-  const [showPassword, setShowPassword] = useState(false);
-  const [isChangingCredentials, setIsChangingCredentials] = useState(false);
-  const [credentialsData, setCredentialsData] = useState({
-    newUsername: '',
+  const [isOpen, setIsOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [showPasswords, setShowPasswords] = useState({
+    current: false,
+    new: false,
+    confirm: false
+  });
+  
+  const [formData, setFormData] = useState({
     currentPassword: '',
+    newUsername: profile?.username || '',
     newPassword: '',
     confirmPassword: ''
   });
-  const [loading, setLoading] = useState(false);
 
-  const handleChangeCredentials = async () => {
-    // Validation du mot de passe actuel requis
-    if (!credentialsData.currentPassword) {
-      toast.error(t('profile.currentPasswordRequired') || 'Le mot de passe actuel est requis');
+  const togglePasswordVisibility = (field: 'current' | 'new' | 'confirm') => {
+    setShowPasswords(prev => ({
+      ...prev,
+      [field]: !prev[field]
+    }));
+  };
+
+  const handleChangeCredentials = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!user || !profile) {
+      toast.error('Session non valide');
       return;
     }
 
-    let hasChanges = false;
-    const updates: any = {};
-
-    // Validation du nom d'utilisateur si fourni
-    if (credentialsData.newUsername) {
-      const usernameValidation = validateUsername(credentialsData.newUsername, t);
-      
-      if (!usernameValidation.isValid) {
-        toast.error(usernameValidation.error);
-        return;
-      }
-
-      updates.email = generateEmailFromUsername(credentialsData.newUsername);
-      hasChanges = true;
+    // Validation
+    if (!formData.currentPassword) {
+      toast.error('Le mot de passe actuel est requis');
+      return;
     }
 
-    // Validation du nouveau mot de passe si fourni
-    if (credentialsData.newPassword) {
-      const passwordValidation = validatePassword(credentialsData.newPassword, t);
-      
-      if (!passwordValidation.isValid) {
-        toast.error(passwordValidation.error);
-        return;
-      }
-
-      if (credentialsData.newPassword !== credentialsData.confirmPassword) {
-        toast.error(t('profile.passwordMismatch') || 'Les mots de passe ne correspondent pas');
-        return;
-      }
-
-      updates.password = credentialsData.newPassword;
-      hasChanges = true;
+    if (!formData.newUsername.trim()) {
+      toast.error('Le nouveau nom d\'utilisateur est requis');
+      return;
     }
 
-    if (!hasChanges) {
-      toast.error(t('profile.noChangesError') || 'Veuillez modifier au moins un champ');
+    if (formData.newPassword && formData.newPassword !== formData.confirmPassword) {
+      toast.error('Les mots de passe ne correspondent pas');
+      return;
+    }
+
+    if (formData.newPassword && formData.newPassword.length < 6) {
+      toast.error('Le mot de passe doit contenir au moins 6 caractères');
       return;
     }
 
     setLoading(true);
+
     try {
-      // Vérifier d'abord l'ancien mot de passe en tentant une réauthentification
-      const { data: currentUser } = await supabase.auth.getUser();
-      if (!currentUser.user?.email) {
-        throw new Error(t('profile.userNotFound') || 'Utilisateur non trouvé');
+      // Re-authenticate with current credentials
+      const currentEmail = user.email;
+      if (!currentEmail) {
+        throw new Error('Email utilisateur non trouvé');
       }
 
-      const { error: reauthError } = await supabase.auth.signInWithPassword({
-        email: currentUser.user.email,
-        password: credentialsData.currentPassword,
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: currentEmail,
+        password: formData.currentPassword,
       });
 
-      if (reauthError) {
-        toast.error(t('profile.incorrectCurrentPassword') || 'Mot de passe actuel incorrect');
-        return;
+      if (signInError) {
+        throw new Error('Mot de passe actuel incorrect');
       }
 
-      // Procéder aux modifications
-      const { error } = await supabase.auth.updateUser(updates);
+      // Update credentials via edge function
+      const { data, error: updateError } = await supabase.functions.invoke(
+        'update-user-credentials',
+        {
+          body: {
+            targetUserId: user.id,
+            newPassword: formData.newPassword || undefined,
+            newEmail: formData.newUsername.includes('@') 
+              ? formData.newUsername 
+              : `${formData.newUsername}@fooddelivery.com`
+          }
+        }
+      );
 
-      if (error) throw error;
+      if (updateError) {
+        throw new Error(updateError.message || 'Erreur lors de la mise à jour des identifiants');
+      }
 
-      // Mettre à jour le profil si le nom d'utilisateur change
-      if (credentialsData.newUsername && currentUser.user) {
+      // Update profile if username changed
+      if (formData.newUsername !== profile.username) {
         const { error: profileError } = await supabase
           .from('profiles')
-          .update({ username: credentialsData.newUsername })
-          .eq('id', currentUser.user.id);
+          .update({ username: formData.newUsername })
+          .eq('id', user.id);
 
         if (profileError) {
-          console.error('Error updating profile username:', profileError);
+          console.error('Error updating profile:', profileError);
+          toast.error('Identifiants mis à jour mais erreur lors de la mise à jour du profil');
         }
       }
 
-      let successMessage = t('profile.changeSuccess') || 'Identifiants modifiés avec succès';
-      if (updates.email && updates.password) {
-        successMessage = t('profile.usernamePasswordChangeSuccess') || 'Nom d\'utilisateur et mot de passe modifiés avec succès';
-      } else if (updates.email) {
-        successMessage = t('profile.usernameChangeSuccess') || 'Nom d\'utilisateur modifié avec succès';
-      } else if (updates.password) {
-        successMessage = t('profile.passwordChangeSuccess') || 'Mot de passe modifié avec succès';
+      toast.success('Identifiants mis à jour avec succès');
+      setIsOpen(false);
+      setFormData({
+        currentPassword: '',
+        newUsername: profile?.username || '',
+        newPassword: '',
+        confirmPassword: ''
+      });
+
+      // If password was changed, user will need to sign in again
+      if (formData.newPassword) {
+        toast.info('Veuillez vous reconnecter avec vos nouveaux identifiants');
+        await supabase.auth.signOut();
       }
 
-      toast.success(successMessage);
-      setIsChangingCredentials(false);
-      setCredentialsData({ newUsername: '', currentPassword: '', newPassword: '', confirmPassword: '' });
     } catch (error: any) {
       console.error('Error changing credentials:', error);
-      toast.error(error.message || t('profile.changeError') || 'Erreur lors de la modification des identifiants');
+      toast.error(error.message || 'Erreur lors de la modification des identifiants');
     } finally {
       setLoading(false);
     }
@@ -127,115 +139,129 @@ export function ChangeCredentials() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('profile.credentialsManagement') || 'Gestion des Identifiants'}</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Key className="h-5 w-5" />
+          Changement des identifiants
+        </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <Dialog open={isChangingCredentials} onOpenChange={setIsChangingCredentials}>
+      <CardContent>
+        <p className="text-sm text-muted-foreground mb-4">
+          Modifiez votre nom d'utilisateur et votre mot de passe
+        </p>
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger asChild>
-            <Button variant="outline" className="flex items-center gap-2 w-full">
-              <Key className="h-4 w-4" />
-              {t('profile.changeCredentials') || 'Changer les identifiants'}
+            <Button variant="outline" className="w-full">
+              <Key className="h-4 w-4 mr-2" />
+              Modifier les identifiants
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>{t('profile.changeCredentials') || 'Changer les identifiants'}</DialogTitle>
+              <DialogTitle>Modifier les identifiants</DialogTitle>
             </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="currentPassword">{t('profile.currentPassword') || 'Mot de passe actuel'} *</Label>
+            <form onSubmit={handleChangeCredentials} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="current-password">Mot de passe actuel *</Label>
                 <div className="relative">
                   <Input
-                    id="currentPassword"
-                    type={showPassword ? "text" : "password"}
-                    value={credentialsData.currentPassword}
-                    onChange={(e) => setCredentialsData({...credentialsData, currentPassword: e.target.value})}
-                    className="pr-10"
-                    placeholder={t('profile.currentPasswordPlaceholder') || 'Saisissez votre mot de passe actuel'}
+                    id="current-password"
+                    type={showPasswords.current ? "text" : "password"}
+                    value={formData.currentPassword}
+                    onChange={(e) => setFormData(prev => ({ ...prev, currentPassword: e.target.value }))}
+                    placeholder="Entrez votre mot de passe actuel"
                     required
                   />
-                  <button
+                  <Button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 p-0"
+                    onClick={() => togglePasswordVisibility('current')}
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
+                    {showPasswords.current ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">
-                  {t('profile.currentPasswordHelper') || 'Requis pour valider les modifications'}
-                </p>
               </div>
 
-              <div>
-                <Label htmlFor="newUsername">{t('profile.newUsername') || 'Nouveau nom d\'utilisateur'} ({t('profile.optional') || 'optionnel'})</Label>
+              <div className="space-y-2">
+                <Label htmlFor="new-username">Nouveau nom d'utilisateur *</Label>
                 <Input
-                  id="newUsername"
+                  id="new-username"
                   type="text"
-                  value={credentialsData.newUsername}
-                  onChange={(e) => setCredentialsData({...credentialsData, newUsername: e.target.value})}
-                  placeholder={t('profile.newUsernamePlaceholder') || 'nouveau_nom_utilisateur'}
+                  value={formData.newUsername}
+                  onChange={(e) => setFormData(prev => ({ ...prev, newUsername: e.target.value }))}
+                  placeholder="Entrez le nouveau nom d'utilisateur"
+                  required
                 />
-                <p className="text-xs text-gray-500 mt-1">
-                  {t('profile.newUsernameHelper') || 'Laissez vide si vous ne souhaitez pas changer le nom d\'utilisateur'}
-                </p>
               </div>
-              
-              <div>
-                <Label htmlFor="newPassword">{t('profile.newPassword') || 'Nouveau mot de passe'} ({t('profile.optional') || 'optionnel'})</Label>
+
+              <div className="space-y-2">
+                <Label htmlFor="new-password">Nouveau mot de passe (optionnel)</Label>
                 <div className="relative">
                   <Input
-                    id="newPassword"
-                    type={showPassword ? "text" : "password"}
-                    value={credentialsData.newPassword}
-                    onChange={(e) => setCredentialsData({...credentialsData, newPassword: e.target.value})}
-                    className="pr-10"
-                    placeholder={t('profile.newPasswordPlaceholder') || 'Nouveau mot de passe'}
+                    id="new-password"
+                    type={showPasswords.new ? "text" : "password"}
+                    value={formData.newPassword}
+                    onChange={(e) => setFormData(prev => ({ ...prev, newPassword: e.target.value }))}
+                    placeholder="Entrez le nouveau mot de passe"
                   />
-                  <button
+                  <Button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 p-0"
+                    onClick={() => togglePasswordVisibility('new')}
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
+                    {showPasswords.new ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">
-                  {t('profile.newPasswordHelper') || 'Le mot de passe doit contenir au moins 6 caractères. Laissez vide si vous ne souhaitez pas le changer'}
-                </p>
               </div>
-              
-              {credentialsData.newPassword && (
-                <div>
-                  <Label htmlFor="confirmPassword">{t('profile.confirmPassword') || 'Confirmer le nouveau mot de passe'}</Label>
-                  <Input
-                    id="confirmPassword"
-                    type={showPassword ? "text" : "password"}
-                    value={credentialsData.confirmPassword}
-                    onChange={(e) => setCredentialsData({...credentialsData, confirmPassword: e.target.value})}
-                    placeholder={t('profile.confirmPasswordPlaceholder') || 'Confirmer le mot de passe'}
-                  />
+
+              {formData.newPassword && (
+                <div className="space-y-2">
+                  <Label htmlFor="confirm-password">Confirmer le nouveau mot de passe</Label>
+                  <div className="relative">
+                    <Input
+                      id="confirm-password"
+                      type={showPasswords.confirm ? "text" : "password"}
+                      value={formData.confirmPassword}
+                      onChange={(e) => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                      placeholder="Confirmez le nouveau mot de passe"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 p-0"
+                      onClick={() => togglePasswordVisibility('confirm')}
+                    >
+                      {showPasswords.confirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </Button>
+                  </div>
                 </div>
               )}
 
-              {credentialsData.newUsername && (
-                <div className="text-sm text-gray-600 p-3 bg-blue-50 border border-blue-200 rounded">
-                  {t('profile.usernameChangeNote') || 'Le changement de nom d\'utilisateur nécessitera une nouvelle connexion.'}
-                </div>
-              )}
-              
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setIsChangingCredentials(false)}>
-                  {t('button.cancel') || 'Annuler'}
+              <div className="bg-muted p-3 rounded text-sm">
+                <p className="font-medium mb-1">Notes importantes :</p>
+                <ul className="text-muted-foreground space-y-1 text-xs">
+                  <li>• Le mot de passe actuel est requis pour valider les changements</li>
+                  <li>• Si vous changez le mot de passe, vous devrez vous reconnecter</li>
+                  <li>• Le nom d'utilisateur doit être unique</li>
+                </ul>
+              </div>
+
+              <div className="flex gap-2 pt-4">
+                <Button type="submit" disabled={loading} className="flex-1">
+                  {loading ? 'Modification...' : 'Modifier'}
                 </Button>
-                <Button onClick={handleChangeCredentials} disabled={loading}>
-                  {loading ? (t('profile.changing') || 'Modification...') : (t('button.modify') || 'Modifier')}
+                <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+                  Annuler
                 </Button>
               </div>
-            </div>
+            </form>
           </DialogContent>
         </Dialog>
       </CardContent>
     </Card>
   );
-}
+};

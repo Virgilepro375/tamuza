@@ -12,6 +12,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useOrders } from '@/hooks/useOrders';
 import { useLanguage } from '@/hooks/useLanguage';
 import { OrderCancellation } from '@/components/OrderCancellation';
+import { ChangeCredentials } from '@/components/ChangeCredentials';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -242,6 +243,9 @@ const Profile = () => {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Changement des identifiants */}
+            <ChangeCredentials />
           </div>
 
           {/* Aperçu des commandes */}

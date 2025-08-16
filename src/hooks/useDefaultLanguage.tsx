@@ -24,10 +24,10 @@ export const useDefaultLanguage = () => {
             if (typeof data.setting_value === 'string' && data.setting_value.startsWith('"')) {
               language = JSON.parse(data.setting_value);
             } else {
-              language = data.setting_value;
+              language = String(data.setting_value);
             }
           } catch {
-            language = data.setting_value || 'es';
+            language = String(data.setting_value) || 'es';
           }
           setDefaultLanguage(language);
         }

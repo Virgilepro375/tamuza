@@ -2,13 +2,11 @@
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
-import { LanguageProvider } from '@/hooks/useLanguage'
 import { AuthProvider } from './hooks/useAuth'
+import './i18n/config'
 
 createRoot(document.getElementById("root")!).render(
-  <LanguageProvider>
-    <AuthProvider>
-      <App />
-    </AuthProvider>
-  </LanguageProvider>
+  <AuthProvider>
+    <App />
+  </AuthProvider>
 );
