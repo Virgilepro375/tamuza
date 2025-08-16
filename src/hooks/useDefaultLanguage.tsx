@@ -1,46 +1,43 @@
 
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 export const useDefaultLanguage = () => {
-  const [defaultLanguage, setDefaultLanguage] = useState<string>('es');
-  const [isLoading, setIsLoading] = useState(true);
+  const [defaultLanguage, setDefaultLanguage] = useState<string>('fr');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchDefaultLanguage = async () => {
       try {
         const { data, error } = await supabase
           .from('platform_settings')
-          .select('setting_value')
-          .eq('setting_key', 'default_language')
+          .select('value')
+          .eq('key', 'default_language')
           .single();
 
         if (error) {
-          console.error('Error loading default language:', error);
-          setDefaultLanguage('es');
-        } else {
-          let language = 'es';
-          try {
-            if (typeof data.setting_value === 'string' && data.setting_value.startsWith('"')) {
-              language = JSON.parse(data.setting_value);
-            } else {
-              language = data.setting_value;
-            }
-          } catch {
-            language = data.setting_value || 'es';
+          console.error('Error fetching default language:', error);
+          return;
+        }
+
+        // Safe type checking for Json type
+        if (data?.value && typeof data.value === 'string') {
+          setDefaultLanguage(data.value);
+        } else if (data?.value && typeof data.value === 'object' && 'language' in data.value) {
+          const langValue = (data.value as any).language;
+          if (typeof langValue === 'string') {
+            setDefaultLanguage(langValue);
           }
-          setDefaultLanguage(language);
         }
       } catch (error) {
         console.error('Error fetching default language:', error);
-        setDefaultLanguage('es');
       } finally {
-        setIsLoading(false);
+        setLoading(false);
       }
     };
 
     fetchDefaultLanguage();
   }, []);
 
-  return { defaultLanguage, isLoading };
+  return { defaultLanguage, loading };
 };

@@ -1,14 +1,14 @@
 
-import { createRoot } from 'react-dom/client'
-import App from './App.tsx'
-import './index.css'
-import { LanguageProvider } from '@/hooks/useLanguage'
-import { AuthProvider } from './hooks/useAuth'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App.tsx";
+import "./index.css";
+import { LanguageProvider } from "./hooks/useLanguage.tsx";
 
 createRoot(document.getElementById("root")!).render(
-  <LanguageProvider>
-    <AuthProvider>
+  <StrictMode>
+    <LanguageProvider>
       <App />
-    </AuthProvider>
-  </LanguageProvider>
+    </LanguageProvider>
+  </StrictMode>,
 );
