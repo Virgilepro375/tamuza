@@ -1,24 +1,26 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { BarChart3, Utensils, ShoppingCart, Star, Settings, FileText } from 'lucide-react';
+import { useLanguage } from '@/hooks/useLanguage';
 
 interface Props {
   activeTab: string;
   onChange: (tab: string) => void;
 }
 
-const items = [
-  { key: 'overview', label: 'Aperçu', icon: BarChart3 },
-  { key: 'menu', label: 'Menu', icon: Utensils },
-  { key: 'orders', label: 'Commandes', icon: ShoppingCart },
-  { key: 'reviews', label: 'Avis', icon: Star },
-  { key: 'reports', label: 'Rapports', icon: FileText },
-  { key: 'profile', label: 'Profil', icon: Settings },
-];
-
 export function RestaurantSidebarNav({ activeTab, onChange }: Props) {
+  const { t } = useLanguage();
+  
+  const items = [
+    { key: 'overview', label: t('restaurant.sidebar.overview'), icon: BarChart3 },
+    { key: 'menu', label: t('restaurant.sidebar.menu'), icon: Utensils },
+    { key: 'orders', label: t('restaurant.sidebar.orders'), icon: ShoppingCart },
+    { key: 'reviews', label: t('restaurant.sidebar.reviews'), icon: Star },
+    { key: 'reports', label: t('restaurant.sidebar.reports'), icon: FileText },
+    { key: 'profile', label: t('restaurant.sidebar.profile'), icon: Settings },
+  ];
   return (
-    <aside aria-label="Navigation du restaurant" className="sticky top-4">
+    <aside aria-label={t('restaurant.sidebar.navigation') || "Restaurant navigation"} className="sticky top-4">
       <nav className="space-y-1">
         {items.map(({ key, label, icon: Icon }) => (
           <button

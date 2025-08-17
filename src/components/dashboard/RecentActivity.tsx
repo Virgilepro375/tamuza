@@ -7,9 +7,11 @@ import { ShoppingCart, Users, Utensils, TrendingUp } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '@/hooks/useLanguage';
 
 export function RecentActivity() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   const { data: recentOrders, isLoading: ordersLoading } = useQuery({
     queryKey: ['recent-orders'],
@@ -31,13 +33,13 @@ export function RecentActivity() {
 
   const getStatusLabel = (status: string | null) => {
     switch (status) {
-      case 'pending': return 'En attente';
-      case 'confirmed': return 'Confirmée';
-      case 'preparing': return 'En préparation';
-      case 'ready': return 'Prête';
-      case 'delivered': return 'Livrée';
-      case 'cancelled': return 'Annulée';
-      default: return 'Statut inconnu';
+      case 'pending': return t('orderStatus.pending');
+      case 'confirmed': return t('orderStatus.confirmed');
+      case 'preparing': return t('orderStatus.preparing');
+      case 'ready': return t('orderStatus.ready');
+      case 'delivered': return t('orderStatus.delivered');
+      case 'cancelled': return t('orderStatus.cancelled');
+      default: return t('orderStatus.unknown');
     }
   };
 
@@ -57,7 +59,7 @@ export function RecentActivity() {
     if (order.profiles?.first_name && order.profiles?.last_name) {
       return `${order.profiles.first_name} ${order.profiles.last_name}`;
     }
-    return order.profiles?.username || 'Client inconnu';
+    return order.profiles?.username || t('admin.unknownCustomer');
   };
 
   const handleQuickAction = (action: string) => {
@@ -84,7 +86,7 @@ export function RecentActivity() {
       {/* Recent Orders */}
       <Card>
         <CardHeader>
-          <CardTitle>Commandes récentes</CardTitle>
+          <CardTitle>{t('admin.recentOrders')}</CardTitle>
         </CardHeader>
         <CardContent>
           {ordersLoading ? (
@@ -108,7 +110,7 @@ export function RecentActivity() {
                       </Badge>
                     </div>
                     <p className="text-sm text-gray-600">
-                      {getCustomerName(order)} • {order.restaurants?.name || 'Restaurant inconnu'}
+                      {getCustomerName(order)} • {order.restaurants?.name || t('admin.unknownRestaurant')}
                     </p>
                     <p className="text-sm font-medium text-delivery-orange">
                       {order.total_amount} FCFA
@@ -124,14 +126,14 @@ export function RecentActivity() {
                 className="w-full mt-4"
                 onClick={() => navigate('/admin/orders')}
               >
-                Voir toutes les commandes
+                {t('admin.viewAllOrders')}
               </Button>
             </div>
           ) : (
             <div className="text-center py-8 text-gray-500">
               <ShoppingCart className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-              <p className="text-lg font-medium">Aucune commande récente</p>
-              <p className="text-sm">Les nouvelles commandes apparaîtront ici</p>
+              <p className="text-lg font-medium">{t('admin.noRecentOrders')}</p>
+              <p className="text-sm">{t('admin.newOrdersAppearHere')}</p>
             </div>
           )}
         </CardContent>
@@ -140,7 +142,7 @@ export function RecentActivity() {
       {/* Quick Actions */}
       <Card>
         <CardHeader>
-          <CardTitle>Actions rapides</CardTitle>
+          <CardTitle>{t('admin.quickActions')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <Button 
@@ -148,7 +150,7 @@ export function RecentActivity() {
             onClick={() => handleQuickAction('add-restaurant')}
           >
             <Utensils className="h-4 w-4 mr-2" />
-            Ajouter un restaurant
+            {t('admin.addRestaurant')}
           </Button>
           <Button 
             variant="outline" 
@@ -156,7 +158,7 @@ export function RecentActivity() {
             onClick={() => handleQuickAction('manage-users')}
           >
             <Users className="h-4 w-4 mr-2" />
-            Gérer les utilisateurs
+            {t('admin.manageUsers')}
           </Button>
           <Button 
             variant="outline" 
@@ -164,7 +166,7 @@ export function RecentActivity() {
             onClick={() => handleQuickAction('view-orders')}
           >
             <ShoppingCart className="h-4 w-4 mr-2" />
-            Voir toutes les commandes
+            {t('admin.viewAllOrders')}  
           </Button>
           <Button 
             variant="outline" 
@@ -172,7 +174,7 @@ export function RecentActivity() {
             onClick={() => handleQuickAction('detailed-reports')}
           >
             <TrendingUp className="h-4 w-4 mr-2" />
-            Rapports détaillés
+            {t('admin.detailedReports')}
           </Button>
         </CardContent>
       </Card>

@@ -7,8 +7,9 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { DollarSign, ShoppingCart, Users, TrendingUp, Package } from 'lucide-react';
 import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { fr, es, enUS } from 'date-fns/locale';
 import { useAuth } from '@/hooks/useAuth';
+import { useLanguage } from '@/hooks/useLanguage';
 
 interface RestaurantStatsModalProps {
   open: boolean;
@@ -24,6 +25,27 @@ export function RestaurantStatsModal({
   restaurantName 
 }: RestaurantStatsModalProps) {
   const { user } = useAuth();
+  const { t, language } = useLanguage();
+  
+  const getDateLocale = () => {
+    switch (language) {
+      case 'es': return es;
+      case 'en': return enUS;
+      default: return fr;
+    }
+  };
+  
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'pending': return t('orderStatus.pending');
+      case 'confirmed': return t('orderStatus.confirmed');
+      case 'preparing': return t('orderStatus.preparing');
+      case 'ready': return t('orderStatus.ready');
+      case 'delivered': return t('orderStatus.delivered');
+      case 'cancelled': return t('orderStatus.cancelled');
+      default: return t('orderStatus.unknown');
+    }
+  };
   
   const { data: stats, isLoading } = useQuery({
     queryKey: ['restaurant-stats', restaurantId, user?.id],
@@ -111,14 +133,14 @@ export function RestaurantStatsModal({
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Estadísticas de {restaurantName}</DialogTitle>
+          <DialogTitle>{t('admin.stats.statisticsFor')} {restaurantName}</DialogTitle>
         </DialogHeader>
 
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
             <div className="text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-delivery-orange mx-auto"></div>
-              <p className="mt-2 text-gray-600">Cargando estadísticas...</p>
+              <p className="mt-2 text-gray-600">{t('admin.stats.loadingStats')}</p>
             </div>
           </div>
         ) : (
@@ -129,7 +151,7 @@ export function RestaurantStatsModal({
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-gray-600">Total Pedidos</p>
+                      <p className="text-sm text-gray-600">{t('admin.stats.totalOrders')}</p>
                       <p className="text-2xl font-bold">{stats?.totalOrders || 0}</p>
                     </div>
                     <Package className="h-8 w-8 text-blue-600" />
@@ -141,7 +163,7 @@ export function RestaurantStatsModal({
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-gray-600">Ingresos Totales</p>
+                      <p className="text-sm text-gray-600">{t('admin.stats.totalRevenue')}</p>
                       <p className="text-2xl font-bold">{Math.round(stats?.totalRevenue || 0).toLocaleString()} FCFA</p>
                     </div>
                     <DollarSign className="h-8 w-8 text-green-600" />
@@ -153,7 +175,7 @@ export function RestaurantStatsModal({
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-gray-600">Hoy</p>
+                      <p className="text-sm text-gray-600">{t('admin.stats.today')}</p>
                       <p className="text-2xl font-bold">{Math.round(stats?.todayRevenue || 0).toLocaleString()} FCFA</p>
                     </div>
                     <TrendingUp className="h-8 w-8 text-purple-600" />
@@ -165,7 +187,7 @@ export function RestaurantStatsModal({
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-gray-600">Pendientes</p>
+                      <p className="text-sm text-gray-600">{t('admin.stats.pending')}</p>
                       <p className="text-2xl font-bold text-orange-600">{stats?.pendingOrders || 0}</p>
                     </div>
                     <ShoppingCart className="h-8 w-8 text-orange-600" />
@@ -177,7 +199,7 @@ export function RestaurantStatsModal({
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-gray-600">Entregados</p>
+                      <p className="text-sm text-gray-600">{t('admin.stats.delivered')}</p>
                       <p className="text-2xl font-bold text-green-600">{stats?.deliveredOrders || 0}</p>
                     </div>
                     <Package className="h-8 w-8 text-green-600" />
@@ -189,7 +211,7 @@ export function RestaurantStatsModal({
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-gray-600">Clientes Únicos</p>
+                      <p className="text-sm text-gray-600">{t('admin.stats.uniqueClients')}</p>
                       <p className="text-2xl font-bold">{stats?.uniqueClients || 0}</p>
                     </div>
                     <Users className="h-8 w-8 text-indigo-600" />
@@ -201,7 +223,7 @@ export function RestaurantStatsModal({
             {/* Recent orders */}
             <Card>
               <CardHeader>
-                <CardTitle>Pedidos Recientes</CardTitle>
+                <CardTitle>{t('admin.stats.recentOrders')}</CardTitle>
               </CardHeader>
               <CardContent>
                 {stats?.recentOrders && stats.recentOrders.length > 0 ? (
@@ -215,11 +237,11 @@ export function RestaurantStatsModal({
                               {order.profiles?.first_name} {order.profiles?.last_name}
                             </span>
                             <Badge variant="outline" className="text-xs">
-                              {order.order_items?.length || 0} artículo(s)
+                              {order.order_items?.length || 0} {t('items')}
                             </Badge>
                           </div>
                           <div className="text-xs text-gray-500 mt-1">
-                            {format(new Date(order.created_at), 'dd/MM/yyyy HH:mm', { locale: es })}
+                            {format(new Date(order.created_at), 'dd/MM/yyyy HH:mm', { locale: getDateLocale() })}
                           </div>
                         </div>
                         <div className="text-right">
@@ -230,14 +252,14 @@ export function RestaurantStatsModal({
                             variant={order.status === 'delivered' ? 'default' : 'secondary'}
                             className="text-xs mt-1"
                           >
-                            {order.status}
+                            {getStatusLabel(order.status)}
                           </Badge>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-center py-8 text-gray-500">No hay pedidos recientes</p>
+                  <p className="text-center py-8 text-gray-500">{t('admin.stats.noRecentOrders')}</p>
                 )}
               </CardContent>
             </Card>

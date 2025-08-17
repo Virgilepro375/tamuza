@@ -31,6 +31,7 @@ const resources = {
       cancel: "Cancel",
       submit: "Submit",
       back: "Back",
+      items: "Items",
       
       home: {
         title: "Order your favorite food",
@@ -95,6 +96,14 @@ const resources = {
       
       restaurant: {
         dashboard: "Restaurant Dashboard",
+        sidebar: {
+          overview: "Overview",
+          menu: "Menu", 
+          orders: "Orders",
+          reviews: "Reviews",
+          reports: "Reports",
+          profile: "Profile"
+        },
         manage: "Manage",
         realTime: "Real Time",
         status: "Status",
@@ -152,7 +161,33 @@ const resources = {
         preparing: "Preparing",
         ready: "Ready",
         delivered: "Delivered",
-        cancelled: "Cancelled"
+        cancelled: "Cancelled",
+        unknown: "Unknown Status"
+      },
+      
+      admin: {
+        recentOrders: "Recent Orders",
+        quickActions: "Quick Actions",
+        addRestaurant: "Add Restaurant",
+        manageUsers: "Manage Users", 
+        viewAllOrders: "View All Orders",
+        detailedReports: "Detailed Reports",
+        noRecentOrders: "No Recent Orders",
+        newOrdersAppearHere: "New orders will appear here",
+        unknownRestaurant: "Unknown Restaurant",
+        unknownCustomer: "Unknown Customer",
+        stats: {
+          totalOrders: "Total Orders",
+          totalRevenue: "Total Revenue", 
+          today: "Today",
+          pending: "Pending",
+          delivered: "Delivered",
+          uniqueClients: "Unique Clients",
+          recentOrders: "Recent Orders",
+          noRecentOrders: "No recent orders",
+          loadingStats: "Loading statistics...",
+          statisticsFor: "Statistics for"
+        }
       },
       
       common: {
@@ -212,6 +247,7 @@ const resources = {
       cancel: "Annuler",
       submit: "Soumettre",
       back: "Retour",
+      items: "Articles",
       
       home: {
         title: "Commandez votre nourriture préférée",
@@ -276,6 +312,14 @@ const resources = {
       
       restaurant: {
         dashboard: "Tableau de bord restaurant",
+        sidebar: {
+          overview: "Aperçu",
+          menu: "Menu",
+          orders: "Commandes", 
+          reviews: "Avis",
+          reports: "Rapports",
+          profile: "Profil"
+        },
         manage: "Gérer",
         realTime: "Temps réel",
         status: "Statut",
@@ -330,10 +374,36 @@ const resources = {
       orderStatus: {
         pending: "En attente",
         confirmed: "Confirmé",
-        preparing: "En préparation",
+        preparing: "En préparation", 
         ready: "Prêt",
         delivered: "Livré",
-        cancelled: "Annulé"
+        cancelled: "Annulé",
+        unknown: "Statut inconnu"
+      },
+      
+      admin: {
+        recentOrders: "Commandes récentes",
+        quickActions: "Actions rapides",
+        addRestaurant: "Ajouter un restaurant",
+        manageUsers: "Gérer les utilisateurs",
+        viewAllOrders: "Voir toutes les commandes", 
+        detailedReports: "Rapports détaillés",
+        noRecentOrders: "Aucune commande récente",
+        newOrdersAppearHere: "Les nouvelles commandes apparaîtront ici",
+        unknownRestaurant: "Restaurant inconnu",
+        unknownCustomer: "Client inconnu",
+        stats: {
+          totalOrders: "Total Commandes",
+          totalRevenue: "Revenus Totaux",
+          today: "Aujourd'hui", 
+          pending: "En Attente",
+          delivered: "Livrées",
+          uniqueClients: "Clients Uniques", 
+          recentOrders: "Commandes Récentes",
+          noRecentOrders: "Aucune commande récente",
+          loadingStats: "Chargement des statistiques...",
+          statisticsFor: "Statistiques de"
+        }
       },
       
       common: {
@@ -393,6 +463,7 @@ const resources = {
       cancel: "Cancelar",
       submit: "Enviar",
       back: "Volver",
+      items: "Artículos",
       
       home: {
         title: "Pide tu comida favorita",
@@ -457,10 +528,18 @@ const resources = {
       
       restaurant: {
         dashboard: "Panel de restaurante",
+        sidebar: {
+          overview: "Resumen",
+          menu: "Menú",
+          orders: "Pedidos",
+          reviews: "Reseñas", 
+          reports: "Reportes", 
+          profile: "Perfil"
+        },
         manage: "Gestionar",
         realTime: "Tiempo real",
         status: "Estado",
-        open: "Abierto",
+        open: "Abierto", 
         closed: "Cerrado",
         backToHome: "Volver al inicio",
         totalRevenue: "Ingresos totales",
@@ -468,7 +547,7 @@ const resources = {
         totalOrders: "Total de pedidos",
         averageOrder: "Pedido promedio",
         activeClients: "Clientes activos",
-        uniqueClients: "Clientes únicos",
+        uniqueClients: "Clientes únicos", 
         pendingOrders: "Pedidos pendientes",
         weekRevenue: "Ingresos semanales",
         ordersByHour: "Pedidos por hora"
@@ -512,9 +591,35 @@ const resources = {
         pending: "Pendiente",
         confirmed: "Confirmado",
         preparing: "Preparando",
-        ready: "Listo",
+        ready: "Listo", 
         delivered: "Entregado",
-        cancelled: "Cancelado"
+        cancelled: "Cancelado",
+        unknown: "Estado Desconocido"
+      },
+      
+      admin: {
+        recentOrders: "Pedidos Recientes",
+        quickActions: "Acciones Rápidas", 
+        addRestaurant: "Agregar Restaurante",
+        manageUsers: "Gestionar Usuarios",
+        viewAllOrders: "Ver Todos los Pedidos",
+        detailedReports: "Reportes Detallados",
+        noRecentOrders: "No hay pedidos recientes", 
+        newOrdersAppearHere: "Los nuevos pedidos aparecerán aquí",
+        unknownRestaurant: "Restaurante Desconocido",
+        unknownCustomer: "Cliente Desconocido",
+        stats: {
+          totalOrders: "Total Pedidos",
+          totalRevenue: "Ingresos Totales",
+          today: "Hoy",
+          pending: "Pendientes", 
+          delivered: "Entregados",
+          uniqueClients: "Clientes Únicos",
+          recentOrders: "Pedidos Recientes", 
+          noRecentOrders: "No hay pedidos recientes",
+          loadingStats: "Cargando estadísticas...",
+          statisticsFor: "Estadísticas de"
+        }
       },
       
       common: {
