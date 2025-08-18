@@ -33,12 +33,40 @@ const resources = {
       back: "Back",
       items: "Items",
       
+      auth: {
+        login: "Login",
+        register: "Register",
+        backToHome: "Back to Home",
+        usernamePlaceholder: "Enter your username",
+        firstName: "First Name",
+        lastName: "Last Name",
+        password: "Password",
+        confirmPassword: "Confirm Password",
+        hasAccount: "Already have an account?",
+        registerDesc: "Create your account to get started"
+      },
+      
+      loginForm: {
+        title: "Login",
+        description: "Sign in to your account",
+        password: "Password",
+        submit: "Sign In",
+        noAccount: "Don't have an account?",
+        register: "Register"
+      },
+      
+      button: {
+        save: "Save",
+        cancel: "Cancel"
+      },
+      
       home: {
         title: "Order your favorite food",
         subtitle: "Fast delivery to your doorstep",
         orderNow: "Order Now",
         browseCategories: "Browse Categories",
         popularRestaurants: "Popular Restaurants",
+        seeAllRestaurants: "See All Restaurants",
         whyChooseUs: "Why Choose Us",
         fastDelivery: "Fast Delivery",
         fastDeliveryDesc: "Get your food delivered in 30 minutes or less",
@@ -50,10 +78,14 @@ const resources = {
       
       profile: {
         title: "My Profile",
+        myProfile: "My Profile",
         username: "Username",
         fullName: "Full Name",
+        firstName: "First Name",
+        lastName: "Last Name",
         email: "Email",
         phone: "Phone",
+        whatsapp: "WhatsApp",
         personalInformation: "Personal Information",
         myOrders: "My Orders",
         language: "Language",
@@ -75,10 +107,15 @@ const resources = {
         delivery: "Delivery",
         pickup: "Pickup",
         address: "Address",
+        addressPlaceholder: "Enter your delivery address",
         phone: "Phone",
         clear: "Clear Cart",
         submitOrder: "Submit Order",
-        notes: "Order Notes"
+        notes: "Order Notes",
+        notePlaceholder: "Add any special instructions...",
+        price: "Price",
+        quantity: "Quantity",
+        remove: "Remove"
       },
       
       restaurants: {
@@ -96,6 +133,9 @@ const resources = {
       
       restaurant: {
         dashboard: "Restaurant Dashboard",
+        delivery: "Delivery",
+        minOrder: "Min. Order",
+        addedToCart: "added to Cart",
         sidebar: {
           overview: "Overview",
           menu: "Menu", 
@@ -139,7 +179,9 @@ const resources = {
         title: "Order Tracking",
         orderNumber: "Order Number",
         backToProfile: "Back to Profile",
-        orderOn: "Order On",
+        backToHome: "Back to Home",
+        orderedOn: "Ordered On",
+        inProgress: "In Progress",
         deliveryAddress: "Delivery Address",
         restaurantContact: "Restaurant Contact",
         orderStatus: "Order Status",
@@ -249,12 +291,40 @@ const resources = {
       back: "Retour",
       items: "Articles",
       
+      auth: {
+        login: "Connexion",
+        register: "S'inscrire",
+        backToHome: "Retour à l'accueil",
+        usernamePlaceholder: "Entrez votre nom d'utilisateur",
+        firstName: "Prénom",
+        lastName: "Nom",
+        password: "Mot de passe",
+        confirmPassword: "Confirmer le mot de passe",
+        hasAccount: "Vous avez déjà un compte ?",
+        registerDesc: "Créez votre compte pour commencer"
+      },
+      
+      loginForm: {
+        title: "Connexion",
+        description: "Connectez-vous à votre compte",
+        password: "Mot de passe",
+        submit: "Se connecter",
+        noAccount: "Vous n'avez pas de compte ?",
+        register: "S'inscrire"
+      },
+      
+      button: {
+        save: "Enregistrer",
+        cancel: "Annuler"
+      },
+      
       home: {
         title: "Commandez votre nourriture préférée",
         subtitle: "Livraison rapide à votre porte",
         orderNow: "Commander maintenant",
         browseCategories: "Parcourir les catégories",
         popularRestaurants: "Restaurants populaires",
+        seeAllRestaurants: "Voir tous les restaurants",
         whyChooseUs: "Pourquoi nous choisir",
         fastDelivery: "Livraison rapide",
         fastDeliveryDesc: "Recevez votre nourriture en 30 minutes ou moins",
@@ -266,10 +336,14 @@ const resources = {
       
       profile: {
         title: "Mon Profil",
+        myProfile: "Mon Profil",
         username: "Nom d'utilisateur",
         fullName: "Nom complet",
+        firstName: "Prénom",
+        lastName: "Nom",
         email: "Email",
         phone: "Téléphone",
+        whatsapp: "WhatsApp",
         personalInformation: "Informations personnelles",
         myOrders: "Mes commandes",
         language: "Langue",
@@ -291,10 +365,15 @@ const resources = {
         delivery: "Livraison",
         pickup: "À emporter",
         address: "Adresse",
+        addressPlaceholder: "Entrez votre adresse de livraison",
         phone: "Téléphone",
         clear: "Vider le panier",
         submitOrder: "Passer commande",
-        notes: "Notes de commande"
+        notes: "Notes de commande",
+        notePlaceholder: "Ajouter des instructions spéciales...",
+        price: "Prix",
+        quantity: "Quantité",
+        remove: "Retirer"
       },
       
       restaurants: {
@@ -312,6 +391,9 @@ const resources = {
       
       restaurant: {
         dashboard: "Tableau de bord restaurant",
+        delivery: "Livraison",
+        minOrder: "Commande min.",
+        addedToCart: "ajouté au panier",
         sidebar: {
           overview: "Aperçu",
           menu: "Menu",
@@ -355,7 +437,9 @@ const resources = {
         title: "Suivi de commande",
         orderNumber: "Numéro de commande",
         backToProfile: "Retour au profil",
-        orderOn: "Commande le",
+        backToHome: "Retour à l'accueil",
+        orderedOn: "Commandé le",
+        inProgress: "En cours",
         deliveryAddress: "Adresse de livraison",
         restaurantContact: "Contact restaurant",
         orderStatus: "Statut de la commande",
@@ -465,12 +549,40 @@ const resources = {
       back: "Volver",
       items: "Artículos",
       
+      auth: {
+        login: "Iniciar sesión",
+        register: "Registrarse",
+        backToHome: "Volver al inicio",
+        usernamePlaceholder: "Ingrese su nombre de usuario",
+        firstName: "Nombre",
+        lastName: "Apellido",
+        password: "Contraseña",
+        confirmPassword: "Confirmar contraseña",
+        hasAccount: "¿Ya tienes una cuenta?",
+        registerDesc: "Crea tu cuenta para comenzar"
+      },
+      
+      loginForm: {
+        title: "Iniciar sesión",
+        description: "Inicia sesión en tu cuenta",
+        password: "Contraseña",
+        submit: "Iniciar sesión",
+        noAccount: "¿No tienes una cuenta?",
+        register: "Registrarse"
+      },
+      
+      button: {
+        save: "Guardar",
+        cancel: "Cancelar"
+      },
+      
       home: {
         title: "Pide tu comida favorita",
         subtitle: "Entrega rápida a tu puerta",
         orderNow: "Pedir ahora",
         browseCategories: "Explorar categorías",
         popularRestaurants: "Restaurantes populares",
+        seeAllRestaurants: "Ver todos los restaurantes",
         whyChooseUs: "Por qué elegirnos",
         fastDelivery: "Entrega rápida",
         fastDeliveryDesc: "Recibe tu comida en 30 minutos o menos",
@@ -482,10 +594,14 @@ const resources = {
       
       profile: {
         title: "Mi Perfil",
+        myProfile: "Mi Perfil",
         username: "Nombre de usuario",
         fullName: "Nombre completo",
+        firstName: "Nombre",
+        lastName: "Apellido",
         email: "Email",
         phone: "Teléfono",
+        whatsapp: "WhatsApp",
         personalInformation: "Información personal",
         myOrders: "Mis pedidos",
         language: "Idioma",
@@ -507,10 +623,15 @@ const resources = {
         delivery: "Entrega",
         pickup: "Recoger",
         address: "Dirección",
+        addressPlaceholder: "Ingrese su dirección de entrega",
         phone: "Teléfono",
         clear: "Vaciar carrito",
         submitOrder: "Realizar pedido",
-        notes: "Notas del pedido"
+        notes: "Notas del pedido",
+        notePlaceholder: "Agregar instrucciones especiales...",
+        price: "Precio",
+        quantity: "Cantidad",
+        remove: "Eliminar"
       },
       
       restaurants: {
@@ -528,6 +649,9 @@ const resources = {
       
       restaurant: {
         dashboard: "Panel de restaurante",
+        delivery: "Entrega",
+        minOrder: "Pedido mín.",
+        addedToCart: "agregado al carrito",
         sidebar: {
           overview: "Resumen",
           menu: "Menú",
@@ -571,7 +695,9 @@ const resources = {
         title: "Seguimiento de pedido",
         orderNumber: "Número de pedido",
         backToProfile: "Volver al perfil",
-        orderOn: "Pedido el",
+        backToHome: "Volver al inicio",
+        orderedOn: "Pedido el",
+        inProgress: "En progreso",
         deliveryAddress: "Dirección de entrega",
         restaurantContact: "Contacto del restaurante",
         orderStatus: "Estado del pedido",
