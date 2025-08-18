@@ -36,6 +36,7 @@ const resources = {
       auth: {
         login: "Login",
         register: "Register",
+        logout: "Logout",
         backToHome: "Back to Home",
         usernamePlaceholder: "Enter your username",
         firstName: "First Name",
@@ -50,9 +51,20 @@ const resources = {
         title: "Login",
         description: "Sign in to your account",
         password: "Password",
-        submit: "Sign In",
         noAccount: "Don't have an account?",
         register: "Register"
+      },
+      
+      passwordForm: {
+        minLength: "Minimum 6 characters"
+      },
+      
+      time: {
+        minutes: "minutes"
+      },
+      
+      unit: {
+        fcfa: "FCFA"
       },
       
       button: {
@@ -113,6 +125,7 @@ const resources = {
         submitOrder: "Submit Order",
         notes: "Order Notes",
         notePlaceholder: "Add any special instructions...",
+        notesPlaceholder: "Add any special instructions...",
         price: "Price",
         quantity: "Quantity",
         remove: "Remove"
@@ -136,6 +149,7 @@ const resources = {
         delivery: "Delivery",
         minOrder: "Min. Order",
         addedToCart: "added to Cart",
+        loadinginfo: "Loading restaurant information...",
         sidebar: {
           overview: "Overview",
           menu: "Menu", 
@@ -166,6 +180,7 @@ const resources = {
         sent: "Order sent",
         order: "Order",
         estimatedTime: "Estimated Time",
+        minutes: "minutes",
         deliveryAddress: "Delivery Address",
         restaurantContact: "Restaurant Contact",
         orderDetails: "Order Details",
@@ -234,7 +249,10 @@ const resources = {
       
       common: {
         back: "Back",
-        min: "min"
+        min: "min",
+        loading: "Loading...",
+        fcfa: "FCFA",
+        articles: "articles"
       },
       
       footer: {
@@ -294,6 +312,7 @@ const resources = {
       auth: {
         login: "Connexion",
         register: "S'inscrire",
+        logout: "Déconnexion",
         backToHome: "Retour à l'accueil",
         usernamePlaceholder: "Entrez votre nom d'utilisateur",
         firstName: "Prénom",
@@ -308,9 +327,20 @@ const resources = {
         title: "Connexion",
         description: "Connectez-vous à votre compte",
         password: "Mot de passe",
-        submit: "Se connecter",
         noAccount: "Vous n'avez pas de compte ?",
         register: "S'inscrire"
+      },
+      
+      passwordForm: {
+        minLength: "Minimum 6 caractères"
+      },
+      
+      time: {
+        minutes: "minutes"
+      },
+      
+      unit: {
+        fcfa: "FCFA"
       },
       
       button: {
@@ -371,6 +401,7 @@ const resources = {
         submitOrder: "Passer commande",
         notes: "Notes de commande",
         notePlaceholder: "Ajouter des instructions spéciales...",
+        notesPlaceholder: "Ajouter des instructions spéciales...",
         price: "Prix",
         quantity: "Quantité",
         remove: "Retirer"
@@ -394,6 +425,7 @@ const resources = {
         delivery: "Livraison",
         minOrder: "Commande min.",
         addedToCart: "ajouté au panier",
+        loadinginfo: "Chargement des informations du restaurant...",
         sidebar: {
           overview: "Aperçu",
           menu: "Menu",
@@ -424,6 +456,7 @@ const resources = {
         sent: "Commande envoyée",
         order: "Commande",
         estimatedTime: "Temps estimé",
+        minutes: "minutes",
         deliveryAddress: "Adresse de livraison",
         restaurantContact: "Contact restaurant",
         orderDetails: "Détails de la commande",
@@ -492,7 +525,10 @@ const resources = {
       
       common: {
         back: "Retour",
-        min: "min"
+        min: "min",
+        loading: "Chargement...",
+        fcfa: "FCFA",
+        articles: "articles"
       },
       
       footer: {
@@ -552,6 +588,7 @@ const resources = {
       auth: {
         login: "Iniciar sesión",
         register: "Registrarse",
+        logout: "Cerrar sesión",
         backToHome: "Volver al inicio",
         usernamePlaceholder: "Ingrese su nombre de usuario",
         firstName: "Nombre",
@@ -566,9 +603,20 @@ const resources = {
         title: "Iniciar sesión",
         description: "Inicia sesión en tu cuenta",
         password: "Contraseña",
-        submit: "Iniciar sesión",
         noAccount: "¿No tienes una cuenta?",
         register: "Registrarse"
+      },
+      
+      passwordForm: {
+        minLength: "Mínimo 6 caracteres"
+      },
+      
+      time: {
+        minutes: "minutos"
+      },
+      
+      unit: {
+        fcfa: "FCFA"
       },
       
       button: {
@@ -629,6 +677,7 @@ const resources = {
         submitOrder: "Realizar pedido",
         notes: "Notas del pedido",
         notePlaceholder: "Agregar instrucciones especiales...",
+        notesPlaceholder: "Agregar instrucciones especiales...",
         price: "Precio",
         quantity: "Cantidad",
         remove: "Eliminar"
@@ -652,6 +701,7 @@ const resources = {
         delivery: "Entrega",
         minOrder: "Pedido mín.",
         addedToCart: "agregado al carrito",
+        loadinginfo: "Cargando información del restaurante...",
         sidebar: {
           overview: "Resumen",
           menu: "Menú",
@@ -682,6 +732,7 @@ const resources = {
         sent: "Pedido enviado",
         order: "Pedido",
         estimatedTime: "Tiempo estimado",
+        minutes: "minutos",
         deliveryAddress: "Dirección de entrega",
         restaurantContact: "Contacto del restaurante",
         orderDetails: "Detalles del pedido",
@@ -750,7 +801,10 @@ const resources = {
       
       common: {
         back: "Volver",
-        min: "min"
+        min: "min",
+        loading: "Cargando...",
+        fcfa: "FCFA",
+        articles: "artículos"
       },
       
       footer: {
