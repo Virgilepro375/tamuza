@@ -150,6 +150,14 @@ const resources = {
         minOrder: "Min. Order",
         addedToCart: "added to Cart",
         loadinginfo: "Loading restaurant information...",
+        loadingStats: "Loading statistics...",
+        averageBasket: "Average Basket",
+        recentOrders: "Recent Orders",
+        currentOrders: "Current Orders", 
+        recentReviews: "Recent Reviews",
+        noReviews: "No reviews available",
+        performance: "Performance",
+        menu: "Menu",
         sidebar: {
           overview: "Overview",
           menu: "Menu", 
@@ -173,6 +181,17 @@ const resources = {
         pendingOrders: "Pending Orders",
         weekRevenue: "Weekly Revenue",
         ordersByHour: "Orders by Hour"
+      },
+      
+      message: {
+        loading: "Loading..."
+      },
+      
+      menu: {
+        loading: "Loading menu...",
+        manage: "Manage",
+        manageDesc: "Manage your menu items",
+        addDish: "Add Dish"
       },
       
       orderConfirmation: {
@@ -426,6 +445,14 @@ const resources = {
         minOrder: "Commande min.",
         addedToCart: "ajouté au panier",
         loadinginfo: "Chargement des informations du restaurant...",
+        loadingStats: "Chargement des statistiques...",
+        averageBasket: "Panier moyen",
+        recentOrders: "Commandes récentes",
+        currentOrders: "Commandes en cours",
+        recentReviews: "Avis récents",
+        noReviews: "Aucun avis disponible",
+        performance: "Performance",
+        menu: "Menu",
         sidebar: {
           overview: "Aperçu",
           menu: "Menu",
@@ -449,6 +476,17 @@ const resources = {
         pendingOrders: "Commandes en attente",
         weekRevenue: "Chiffre d'affaires hebdomadaire",
         ordersByHour: "Commandes par heure"
+      },
+      
+      message: {
+        loading: "Chargement..."
+      },
+      
+      menu: {
+        loading: "Chargement du menu...",
+        manage: "Gérer",
+        manageDesc: "Gérer vos articles de menu",
+        addDish: "Ajouter un plat"
       },
       
       orderConfirmation: {
@@ -702,6 +740,14 @@ const resources = {
         minOrder: "Pedido mín.",
         addedToCart: "agregado al carrito",
         loadinginfo: "Cargando información del restaurante...",
+        loadingStats: "Cargando estadísticas...",
+        averageBasket: "Canasta promedio",
+        recentOrders: "Pedidos recientes",
+        currentOrders: "Pedidos actuales",
+        recentReviews: "Reseñas recientes",
+        noReviews: "No hay reseñas disponibles",
+        performance: "Rendimiento",
+        menu: "Menú",
         sidebar: {
           overview: "Resumen",
           menu: "Menú",
@@ -725,6 +771,17 @@ const resources = {
         pendingOrders: "Pedidos pendientes",
         weekRevenue: "Ingresos semanales",
         ordersByHour: "Pedidos por hora"
+      },
+      
+      message: {
+        loading: "Cargando..."
+      },
+      
+      menu: {
+        loading: "Cargando menú...",
+        manage: "Gestionar",
+        manageDesc: "Gestionar tus elementos del menú",
+        addDish: "Agregar plato"
       },
       
       orderConfirmation: {
