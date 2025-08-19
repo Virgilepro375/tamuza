@@ -158,6 +158,24 @@ const resources = {
         noReviews: "No reviews available",
         performance: "Performance",
         menu: "Menu",
+        configuration: "Configuration",
+        configurationDesc: "Manage restaurant settings",
+        owner: "Owner",
+        hours: "Opening Hours",
+        restaurantName: "Restaurant Name",
+        phone: "Phone",
+        description: "Description",
+        fullAddress: "Full Address",
+        email: "Email",
+        deliveryFee: "Delivery Fee",
+        minimumOrder: "Minimum Order",
+        deliveryTime: "Delivery Time",
+        restaurantOpen: "Restaurant Open",
+        openDesc: "Toggle restaurant availability",
+        openingHours: "Opening Hours",
+        ownerInfo: "Owner Information",
+        firstName: "First Name",
+        lastName: "Last Name",
         sidebar: {
           overview: "Overview",
           menu: "Menu", 
@@ -191,7 +209,37 @@ const resources = {
         loading: "Loading menu...",
         manage: "Manage",
         manageDesc: "Manage your menu items",
-        addDish: "Add Dish"
+        addDish: "Add Dish",
+        available: "Available"
+      },
+      
+      navigation: {
+        restaurants: "Restaurants"
+      },
+      
+      reports: {
+        salesPerformance: "Sales Performance",
+        orderActivity: "Order Activity",  
+        operationalEfficiency: "Operational Efficiency",
+        pendingRate: "Pending Rate",
+        revenuePerClient: "Revenue per Client",
+        clientAnalysis: "Client Analysis",
+        periodFilters: "Period Filters",
+        today: "Today",
+        generatePDF: "Generate PDF",
+        print: "Print"
+      },
+      
+      reviews: {
+        averageRating: "Average Rating",
+        basedOn: "Based on",
+        totalreviews: "total reviews",
+        totalReviews: "Total Reviews",
+        clientReviews: "Client Reviews",
+        responses: "Responses",
+        responsesGiven: "Responses Given",
+        noReviews: "No Reviews",
+        noReviewsDesc: "No reviews available for this restaurant"
       },
       
       orderConfirmation: {
@@ -271,7 +319,8 @@ const resources = {
         min: "min",
         loading: "Loading...",
         fcfa: "FCFA",
-        articles: "articles"
+        articles: "articles",
+        save: "Save"
       },
       
       footer: {
@@ -453,6 +502,24 @@ const resources = {
         noReviews: "Aucun avis disponible",
         performance: "Performance",
         menu: "Menu",
+        configuration: "Configuration",
+        configurationDesc: "Gérer les paramètres du restaurant",
+        owner: "Propriétaire",
+        hours: "Heures d'ouverture",
+        restaurantName: "Nom du restaurant",
+        phone: "Téléphone",
+        description: "Description",
+        fullAddress: "Adresse complète",
+        email: "Email",
+        deliveryFee: "Frais de livraison",
+        minimumOrder: "Commande minimum",
+        deliveryTime: "Temps de livraison",
+        restaurantOpen: "Restaurant ouvert",
+        openDesc: "Basculer la disponibilité du restaurant",
+        openingHours: "Heures d'ouverture",
+        ownerInfo: "Informations du propriétaire",
+        firstName: "Prénom",
+        lastName: "Nom",
         sidebar: {
           overview: "Aperçu",
           menu: "Menu",
@@ -486,7 +553,37 @@ const resources = {
         loading: "Chargement du menu...",
         manage: "Gérer",
         manageDesc: "Gérer vos articles de menu",
-        addDish: "Ajouter un plat"
+        addDish: "Ajouter un plat",
+        available: "Disponible"
+      },
+      
+      navigation: {
+        restaurants: "Restaurants"
+      },
+      
+      reports: {
+        salesPerformance: "Performance des ventes",
+        orderActivity: "Activité des commandes",
+        operationalEfficiency: "Efficacité opérationnelle",
+        pendingRate: "Taux en attente",
+        revenuePerClient: "Revenus par client",
+        clientAnalysis: "Analyse client",
+        periodFilters: "Filtres de période",
+        today: "Aujourd'hui",
+        generatePDF: "Générer PDF",
+        print: "Imprimer"
+      },
+      
+      reviews: {
+        averageRating: "Note moyenne",
+        basedOn: "Basé sur",
+        totalreviews: "avis au total",
+        totalReviews: "Total des avis",
+        clientReviews: "Avis clients",
+        responses: "Réponses",
+        responsesGiven: "Réponses données",
+        noReviews: "Aucun avis",
+        noReviewsDesc: "Aucun avis disponible pour ce restaurant"
       },
       
       orderConfirmation: {
@@ -566,7 +663,8 @@ const resources = {
         min: "min",
         loading: "Chargement...",
         fcfa: "FCFA",
-        articles: "articles"
+        articles: "articles",
+        save: "Enregistrer"
       },
       
       footer: {
@@ -748,6 +846,24 @@ const resources = {
         noReviews: "No hay reseñas disponibles",
         performance: "Rendimiento",
         menu: "Menú",
+        configuration: "Configuración",
+        configurationDesc: "Gestionar configuraciones del restaurante",
+        owner: "Propietario",
+        hours: "Horarios de apertura",
+        restaurantName: "Nombre del restaurante",
+        phone: "Teléfono",
+        description: "Descripción",
+        fullAddress: "Dirección completa",
+        email: "Email",
+        deliveryFee: "Tarifa de entrega",
+        minimumOrder: "Pedido mínimo",
+        deliveryTime: "Tiempo de entrega",
+        restaurantOpen: "Restaurante abierto",
+        openDesc: "Alternar disponibilidad del restaurante",
+        openingHours: "Horarios de apertura",
+        ownerInfo: "Información del propietario",
+        firstName: "Nombre",
+        lastName: "Apellido",
         sidebar: {
           overview: "Resumen",
           menu: "Menú",
@@ -781,7 +897,37 @@ const resources = {
         loading: "Cargando menú...",
         manage: "Gestionar",
         manageDesc: "Gestionar tus elementos del menú",
-        addDish: "Agregar plato"
+        addDish: "Agregar plato",
+        available: "Disponible"
+      },
+      
+      navigation: {
+        restaurants: "Restaurantes"
+      },
+      
+      reports: {
+        salesPerformance: "Rendimiento de ventas",
+        orderActivity: "Actividad de pedidos",
+        operationalEfficiency: "Eficiencia operacional",
+        pendingRate: "Tasa de pendientes",
+        revenuePerClient: "Ingresos por cliente",
+        clientAnalysis: "Análisis de clientes",
+        periodFilters: "Filtros de período",
+        today: "Hoy",
+        generatePDF: "Generar PDF",
+        print: "Imprimir"
+      },
+      
+      reviews: {
+        averageRating: "Calificación promedio",
+        basedOn: "Basado en",
+        totalreviews: "reseñas totales",
+        totalReviews: "Reseñas totales",
+        clientReviews: "Reseñas de clientes",
+        responses: "Respuestas",
+        responsesGiven: "Respuestas dadas",
+        noReviews: "Sin reseñas",
+        noReviewsDesc: "No hay reseñas disponibles para este restaurante"
       },
       
       orderConfirmation: {
@@ -861,7 +1007,8 @@ const resources = {
         min: "min",
         loading: "Cargando...",
         fcfa: "FCFA",
-        articles: "artículos"
+        articles: "artículos",
+        save: "Guardar"
       },
       
       footer: {

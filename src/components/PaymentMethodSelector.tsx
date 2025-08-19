@@ -9,31 +9,51 @@ import { useLanguage } from '@/hooks/useLanguage';
 interface PaymentMethodSelectorProps {
   selectedMethod: 'cash' | 'mobile_money' | 'card';
   onMethodChange: (method: 'cash' | 'mobile_money' | 'card') => void;
+  restaurantPaymentMethods?: {
+    cash?: boolean;
+    mobile_money?: boolean;
+    bank_card?: boolean;
+    card?: boolean;
+  };
 }
 
-const PaymentMethodSelector = ({ selectedMethod, onMethodChange }: PaymentMethodSelectorProps) => {
+const PaymentMethodSelector = ({ 
+  selectedMethod, 
+  onMethodChange, 
+  restaurantPaymentMethods 
+}: PaymentMethodSelectorProps) => {
   const { t } = useLanguage();
 
-  const paymentMethods = [
+  // All available payment methods
+  const allPaymentMethods = [
     {
       id: 'cash' as const,
       name: t('payment.cash'),
       description: t('payment.cashDesc'),
-      icon: <Banknote className="h-5 w-5" />
+      icon: <Banknote className="h-5 w-5" />,
+      enabled: restaurantPaymentMethods?.cash ?? true
     },
     {
       id: 'mobile_money' as const,
       name: t('payment.mobileMoney'),
       description: t('payment.mobileMoneyDesc'),
-      icon: <Smartphone className="h-5 w-5" />
+      icon: <Smartphone className="h-5 w-5" />,
+      enabled: restaurantPaymentMethods?.mobile_money ?? false
     },
     {
       id: 'card' as const,
       name: t('payment.card'),
       description: t('payment.cardDesc'),
-      icon: <CreditCard className="h-5 w-5" />
+      icon: <CreditCard className="h-5 w-5" />,
+      enabled: (restaurantPaymentMethods?.bank_card || restaurantPaymentMethods?.card) ?? false
     }
   ];
+
+  // Filter to only show enabled payment methods
+  const enabledPaymentMethods = allPaymentMethods.filter(method => method.enabled);
+
+  // If no payment methods are enabled, show cash as fallback
+  const paymentMethods = enabledPaymentMethods.length > 0 ? enabledPaymentMethods : [allPaymentMethods[0]];
 
   return (
     <div className="mt-2">
