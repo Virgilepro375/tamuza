@@ -141,7 +141,9 @@ const resources = {
         unit: {
           cfa: "FCFA",
           min: "min"
-        }
+        },
+        noRestaurants: "No restaurants found",
+        noRestaurantsDesc: "No restaurants match your search criteria or selected category."
       },
       
       restaurant: {
@@ -320,7 +322,8 @@ const resources = {
         loading: "Loading...",
         fcfa: "FCFA",
         articles: "articles",
-        save: "Save"
+        save: "Save",
+        cart: "Cart"
       },
       
       footer: {
@@ -485,7 +488,9 @@ const resources = {
         unit: {
           cfa: "FCFA",
           min: "min"
-        }
+        },
+        noRestaurants: "Aucun restaurant trouvé",
+        noRestaurantsDesc: "Aucun restaurant ne correspond à vos critères de recherche ou à la catégorie sélectionnée."
       },
       
       restaurant: {
@@ -664,7 +669,8 @@ const resources = {
         loading: "Chargement...",
         fcfa: "FCFA",
         articles: "articles",
-        save: "Enregistrer"
+        save: "Enregistrer",
+        cart: "Panier"
       },
       
       footer: {
@@ -829,7 +835,9 @@ const resources = {
         unit: {
           cfa: "FCFA",
           min: "min"
-        }
+        },
+        noRestaurants: "No se encontraron restaurantes",
+        noRestaurantsDesc: "Ningún restaurante coincide con tus criterios de búsqueda o categoría seleccionada."
       },
       
       restaurant: {
@@ -1008,7 +1016,8 @@ const resources = {
         loading: "Cargando...",
         fcfa: "FCFA",
         articles: "artículos",
-        save: "Guardar"
+        save: "Guardar",
+        cart: "Carrito"
       },
       
       footer: {

@@ -1,0 +1,1 @@
+INSERT INTO public.platform_settings (setting_key, setting_value) VALUES ('default_language', '"es"') ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value

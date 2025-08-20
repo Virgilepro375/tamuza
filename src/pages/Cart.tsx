@@ -191,7 +191,7 @@ const Cart = () => {
         .single();
 
       const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('Request timeout')), 30000);
+        setTimeout(() => reject(new Error('Request timeout')), 60000); // Increased to 60 seconds
       });
 
       const { data: orderData, error: orderError } = await Promise.race([
