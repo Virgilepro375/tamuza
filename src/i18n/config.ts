@@ -52,7 +52,8 @@ const resources = {
         description: "Sign in to your account",
         password: "Password",
         noAccount: "Don't have an account?",
-        register: "Register"
+        register: "Register",
+        submit: "Sign In"
       },
       
       passwordForm: {
@@ -309,7 +310,8 @@ const resources = {
         viewAllOrders: "View All Orders",
         detailedReports: "Detailed Reports",
         noRecentOrders: "No Recent Orders",
-        newOrdersAppearHere: "New orders will appear here",
+         newOrdersAppearHere: "New orders will appear here",
+         newOrderLabel: "New Orders",
         unknownRestaurant: "Unknown Restaurant",
         unknownCustomer: "Unknown Customer",
         stats: {
@@ -337,6 +339,19 @@ const resources = {
         articles: "articles",
         save: "Save",
         cart: "Cart"
+      },
+      
+      stats: {
+        totalOrders: "Total Orders",
+        newClients: "New Clients", 
+        activeRestaurants: "Active Restaurants",
+        revenue: "Revenue"
+      },
+      
+      username: {
+        rules: "Username must be",
+        charactersAllowed: "characters (letters, numbers, underscore only)",
+        emailGenerated: "Email will be:"
       },
       
       footer: {
@@ -412,7 +427,8 @@ const resources = {
         description: "Connectez-vous à votre compte",
         password: "Mot de passe",
         noAccount: "Vous n'avez pas de compte ?",
-        register: "S'inscrire"
+        register: "S'inscrire",
+        submit: "Se connecter"
       },
       
       passwordForm: {
@@ -669,7 +685,8 @@ const resources = {
         viewAllOrders: "Voir toutes les commandes", 
         detailedReports: "Rapports détaillés",
         noRecentOrders: "Aucune commande récente",
-        newOrdersAppearHere: "Les nouvelles commandes apparaîtront ici",
+         newOrdersAppearHere: "Les nouvelles commandes apparaîtront ici",
+         newOrderLabel: "Nouvelles Commandes",
         unknownRestaurant: "Restaurant inconnu",
         unknownCustomer: "Client inconnu",
         stats: {
@@ -697,6 +714,19 @@ const resources = {
         articles: "articles",
         save: "Enregistrer",
         cart: "Panier"
+      },
+      
+      stats: {
+        totalOrders: "Total Commandes",
+        newClients: "Nouveaux Clients",
+        activeRestaurants: "Restaurants Actifs",
+        revenue: "Revenus"
+      },
+      
+      username: {
+        rules: "Le nom d'utilisateur doit avoir",
+        charactersAllowed: "caractères (lettres, chiffres, underscore uniquement)",
+        emailGenerated: "L'email sera :"
       },
       
       footer: {
@@ -772,7 +802,8 @@ const resources = {
         description: "Inicia sesión en tu cuenta",
         password: "Contraseña",
         noAccount: "¿No tienes una cuenta?",
-        register: "Registrarse"
+        register: "Registrarse",
+        submit: "Iniciar Sesión"
       },
       
       passwordForm: {
@@ -1029,7 +1060,8 @@ const resources = {
         viewAllOrders: "Ver Todos los Pedidos",
         detailedReports: "Reportes Detallados",
         noRecentOrders: "No hay pedidos recientes", 
-        newOrdersAppearHere: "Los nuevos pedidos aparecerán aquí",
+         newOrdersAppearHere: "Los nuevos pedidos aparecerán aquí",
+         newOrderLabel: "Nuevos Pedidos",
         unknownRestaurant: "Restaurante Desconocido",
         unknownCustomer: "Cliente Desconocido",
         stats: {
@@ -1057,6 +1089,19 @@ const resources = {
         articles: "artículos",
         save: "Guardar",
         cart: "Carrito"
+      },
+      
+      stats: {
+        totalOrders: "Total Pedidos",
+        newClients: "Nuevos Clientes",
+        activeRestaurants: "Restaurantes Activos",
+        revenue: "Ingresos"
+      },
+      
+      username: {
+        rules: "El nombre de usuario debe tener",
+        charactersAllowed: "caracteres (letras, números, guión bajo únicamente)",
+        emailGenerated: "El email será:"
       },
       
       footer: {
