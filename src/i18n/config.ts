@@ -44,20 +44,29 @@ const resources = {
         password: "Password",
         confirmPassword: "Confirm Password",
         hasAccount: "Already have an account?",
-        registerDesc: "Create your account to get started"
+        registerDesc: "Create your account to get started",
+        registerError: "Registration failed",
+        registerSuccess: "Registration successful"
       },
       
-      loginForm: {
+      login: {
         title: "Login",
         description: "Sign in to your account",
         password: "Password",
         noAccount: "Don't have an account?",
         register: "Register",
-        submit: "Sign In"
+        submit: "Sign In",
+        connecting: "Connecting...",
+        successTitle: "Login successful",
+        successMessage: "Welcome back!",
+        invalidCredentials: "Invalid username or password",
+        tooManyRequests: "Too many login attempts. Please try again later.",
+        errorDefault: "Login failed. Please try again."
       },
       
-      passwordForm: {
-        minLength: "Minimum 6 characters"
+      password: {
+        minLength: "Minimum 6 characters",
+        mismatch: "Passwords do not match"
       },
       
       time: {
@@ -205,7 +214,9 @@ const resources = {
       },
       
       message: {
-        loading: "Loading..."
+        loading: "Loading...",
+        error: "Error",
+        created: "Created successfully"
       },
       
       menu: {
@@ -341,13 +352,6 @@ const resources = {
         cart: "Cart"
       },
       
-      stats: {
-        totalOrders: "Total Orders",
-        newClients: "New Clients", 
-        activeRestaurants: "Active Restaurants",
-        revenue: "Revenue"
-      },
-      
       username: {
         rules: "Username must be",
         charactersAllowed: "characters (letters, numbers, underscore only)",
@@ -419,20 +423,29 @@ const resources = {
         password: "Mot de passe",
         confirmPassword: "Confirmer le mot de passe",
         hasAccount: "Vous avez déjà un compte ?",
-        registerDesc: "Créez votre compte pour commencer"
+        registerDesc: "Créez votre compte pour commencer",
+        registerError: "Échec de l'inscription",
+        registerSuccess: "Inscription réussie"
       },
       
-      loginForm: {
+      login: {
         title: "Connexion",
         description: "Connectez-vous à votre compte",
         password: "Mot de passe",
         noAccount: "Vous n'avez pas de compte ?",
         register: "S'inscrire",
-        submit: "Se connecter"
+        submit: "Se connecter",
+        connecting: "Connexion...",
+        successTitle: "Connexion réussie",
+        successMessage: "Bienvenue !",
+        invalidCredentials: "Nom d'utilisateur ou mot de passe incorrect",
+        tooManyRequests: "Trop de tentatives de connexion. Veuillez réessayer plus tard.",
+        errorDefault: "Connexion échouée. Veuillez réessayer."
       },
       
-      passwordForm: {
-        minLength: "Minimum 6 caractères"
+      password: {
+        minLength: "Minimum 6 caractères",
+        mismatch: "Les mots de passe ne correspondent pas"
       },
       
       time: {
@@ -580,7 +593,9 @@ const resources = {
       },
       
       message: {
-        loading: "Chargement..."
+        loading: "Chargement...",
+        error: "Erreur",
+        created: "Créé avec succès"
       },
       
       menu: {
@@ -716,13 +731,6 @@ const resources = {
         cart: "Panier"
       },
       
-      stats: {
-        totalOrders: "Total Commandes",
-        newClients: "Nouveaux Clients",
-        activeRestaurants: "Restaurants Actifs",
-        revenue: "Revenus"
-      },
-      
       username: {
         rules: "Le nom d'utilisateur doit avoir",
         charactersAllowed: "caractères (lettres, chiffres, underscore uniquement)",
@@ -794,20 +802,29 @@ const resources = {
         password: "Contraseña",
         confirmPassword: "Confirmar contraseña",
         hasAccount: "¿Ya tienes una cuenta?",
-        registerDesc: "Crea tu cuenta para comenzar"
+        registerDesc: "Crea tu cuenta para comenzar",
+        registerError: "Error de registro",
+        registerSuccess: "Registro exitoso"
       },
       
-      loginForm: {
+      login: {
         title: "Iniciar sesión",
         description: "Inicia sesión en tu cuenta",
         password: "Contraseña",
         noAccount: "¿No tienes una cuenta?",
         register: "Registrarse",
-        submit: "Iniciar Sesión"
+        submit: "Iniciar Sesión",
+        connecting: "Conectando...",
+        successTitle: "Inicio de sesión exitoso",
+        successMessage: "¡Bienvenido de vuelta!",
+        invalidCredentials: "Nombre de usuario o contraseña incorrectos",
+        tooManyRequests: "Demasiados intentos de inicio de sesión. Inténtalo de nuevo más tarde.",
+        errorDefault: "Error de inicio de sesión. Inténtalo de nuevo."
       },
       
-      passwordForm: {
-        minLength: "Mínimo 6 caracteres"
+      password: {
+        minLength: "Mínimo 6 caracteres",
+        mismatch: "Las contraseñas no coinciden"
       },
       
       time: {
@@ -955,7 +972,9 @@ const resources = {
       },
       
       message: {
-        loading: "Cargando..."
+        loading: "Cargando...",
+        error: "Error",
+        created: "Creado exitosamente"
       },
       
       menu: {
@@ -1089,13 +1108,6 @@ const resources = {
         articles: "artículos",
         save: "Guardar",
         cart: "Carrito"
-      },
-      
-      stats: {
-        totalOrders: "Total Pedidos",
-        newClients: "Nuevos Clientes",
-        activeRestaurants: "Restaurantes Activos",
-        revenue: "Ingresos"
       },
       
       username: {

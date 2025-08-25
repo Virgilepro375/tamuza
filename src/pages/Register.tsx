@@ -58,10 +58,19 @@ const Register = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    console.log('Form submission started', {
+      username: formData.username,
+      isUsernameValid,
+      isUsernameAvailable,
+      passwordLength: formData.password.length,
+      passwordsMatch: formData.password === formData.confirmPassword
+    });
+    
     const usernameValidation = validateUsername(formData.username);
     const passwordValidation = validatePassword(formData.password);
     
     if (!usernameValidation.isValid) {
+      console.log('Username validation failed:', usernameValidation.error);
       toast({
         title: t('auth.registerError'),
         description: usernameValidation.error,
@@ -71,6 +80,7 @@ const Register = () => {
     }
 
     if (!isUsernameAvailable) {
+      console.log('Username not available');
       toast({
         title: t('auth.registerError'),
         description: "Ce nom d'utilisateur est déjà pris",
