@@ -6,7 +6,6 @@ const resources = {
   en: {
     translation: {
       welcome: "Welcome",
-      login: "Login",
       register: "Register",
       logout: "Logout",
       loading: "Loading...",
@@ -14,7 +13,6 @@ const resources = {
       success: "Success",
       name: "Name",
       email: "Email",
-      password: "Password",
       phone: "Phone",
       address: "Address",
       description: "Description",
@@ -362,7 +360,6 @@ const resources = {
         description: "Fast and reliable food delivery platform",
         quickLinks: "Quick Links",
         restaurants: "Restaurants",
-        login: "Login",
         register: "Register",
         information: "Information",
         about: "About Us",
@@ -385,7 +382,6 @@ const resources = {
   fr: {
     translation: {
       welcome: "Bienvenue",
-      login: "Connexion",
       register: "S'inscrire",
       logout: "Déconnexion",
       loading: "Chargement...",
@@ -393,7 +389,6 @@ const resources = {
       success: "Succès",
       name: "Nom",
       email: "Email",
-      password: "Mot de passe",
       phone: "Téléphone",
       address: "Adresse",
       description: "Description",
@@ -741,7 +736,6 @@ const resources = {
         description: "Plateforme de livraison de nourriture rapide et fiable",
         quickLinks: "Liens rapides",
         restaurants: "Restaurants",
-        login: "Connexion",
         register: "S'inscrire",
         information: "Information",
         about: "À propos",
@@ -764,7 +758,6 @@ const resources = {
   es: {
     translation: {
       welcome: "Bienvenido",
-      login: "Iniciar sesión",
       register: "Registrarse",
       logout: "Cerrar sesión",
       loading: "Cargando...",
@@ -772,7 +765,6 @@ const resources = {
       success: "Éxito",
       name: "Nombre",
       email: "Email",
-      password: "Contraseña",
       phone: "Teléfono",
       address: "Dirección",
       description: "Descripción",
@@ -1120,7 +1112,6 @@ const resources = {
         description: "Plataforma de entrega de comida rápida y confiable",
         quickLinks: "Enlaces rápidos",
         restaurants: "Restaurantes",
-        login: "Iniciar sesión",
         register: "Registrarse",
         information: "Información",
         about: "Acerca de",
