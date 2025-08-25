@@ -353,7 +353,12 @@ const resources = {
       username: {
         rules: "Username must be",
         charactersAllowed: "characters (letters, numbers, underscore only)",
-        emailGenerated: "Email will be:"
+        emailGenerated: "Email will be:",
+        checking: "Checking availability...",
+        available: "Username available",
+        exists: "This username is already taken",
+        suggestions: "Suggestions:",
+        suggestionsTitle: "Available suggestions:"
       },
       
       footer: {
@@ -729,7 +734,12 @@ const resources = {
       username: {
         rules: "Le nom d'utilisateur doit avoir",
         charactersAllowed: "caractères (lettres, chiffres, underscore uniquement)",
-        emailGenerated: "L'email sera :"
+        emailGenerated: "L'email sera :",
+        checking: "Vérification de la disponibilité...",
+        available: "Nom d'utilisateur disponible",
+        exists: "Ce nom d'utilisateur est déjà pris",
+        suggestions: "Suggestions :",
+        suggestionsTitle: "Suggestions disponibles :"
       },
       
       footer: {
@@ -1105,7 +1115,12 @@ const resources = {
       username: {
         rules: "El nombre de usuario debe tener",
         charactersAllowed: "caracteres (letras, números, guión bajo únicamente)",
-        emailGenerated: "El email será:"
+        emailGenerated: "El email será:",
+        checking: "Verificando disponibilidad...",
+        available: "Nombre de usuario disponible", 
+        exists: "Este nombre de usuario ya está en uso",
+        suggestions: "Sugerencias:",
+        suggestionsTitle: "Sugerencias disponibles:"
       },
       
       footer: {

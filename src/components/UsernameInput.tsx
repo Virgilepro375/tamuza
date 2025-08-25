@@ -69,24 +69,11 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
         return;
       }
 
-      if (profileData) {
-        setIsAvailable(false);
-        const baseSuggestions = [
-          `${username}1`,
-          `${username}2`,
-          `${username}3`,
-          `${username}_1`,
-          `${username}_2`,
-          `new_${username}`,
-          `${username}_user`
-        ];
-        setSuggestions(baseSuggestions.slice(0, 4));
-        onValidationChange?.(true, false);
-      } else {
-        setIsAvailable(true);
-        setSuggestions([]);
-        onValidationChange?.(true, true);
-      }
+      // Allow duplicate usernames as per requirement
+      setIsAvailable(true);
+      setSuggestions([]);
+      onValidationChange?.(true, true);
+      
       
     } catch (error) {
       console.error('Error checking username:', error);
