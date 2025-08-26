@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
@@ -10,12 +11,10 @@ import { useMenuItems } from '@/hooks/useMenuItems';
 import { useRestaurantMenuCategories } from '@/hooks/useRestaurantMenuCategories';
 import { RestaurantStatusToggle } from '@/components/restaurant/RestaurantStatusToggle';
 import { MenuItemForm } from '@/components/restaurant/menu/MenuItemForm';
-import { MenuItemEditForm } from '@/components/restaurant/menu/MenuItemEditForm';
 import { CategoryForm } from '@/components/restaurant/menu/CategoryForm';
 import { MenuSidebar } from '@/components/restaurant/menu/MenuSidebar';
 import { useLanguage } from '@/hooks/useLanguage';
 import { toast } from 'sonner';
-import { MenuItem } from '@/types';
 
 export function RestaurantMenu() {
   const { id } = useParams();
@@ -26,8 +25,6 @@ export function RestaurantMenu() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [isAddingItem, setIsAddingItem] = useState(false);
-  const [isEditingItem, setIsEditingItem] = useState(false);
-  const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
@@ -71,6 +68,7 @@ export function RestaurantMenu() {
       setIsAddingItem(false);
       setNewItem({ name: '', description: '', price: '', restaurant_category_id: '', image_url: '' });
       
+      // Refetch data to ensure updates are reflected
       refetch();
       refetchCategories();
     } catch (error) {
@@ -81,26 +79,14 @@ export function RestaurantMenu() {
     }
   };
 
-  const handleEditItem = (item: MenuItem) => {
-    setEditingItem(item);
-    setIsEditingItem(true);
-  };
-
-  const handleUpdateItem = async (updates: Partial<MenuItem>) => {
-    if (!editingItem) return;
-    
+  const handleUpdateItem = async (id: string, updates: any) => {
     try {
-      setIsSubmitting(true);
-      await updateMenuItem(editingItem.id, updates);
+      await updateMenuItem(id, updates);
       toast.success(t('menu.dishUpdated'));
-      setIsEditingItem(false);
-      setEditingItem(null);
-      refetch();
+      refetch(); // Refetch to ensure updates are reflected
     } catch (error) {
       console.error('Error updating item:', error);
       toast.error(t('menu.updateError'));
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -109,7 +95,7 @@ export function RestaurantMenu() {
       try {
         await deleteMenuItem(id);
         toast.success(t('menu.dishDeleted'));
-        refetch();
+        refetch(); // Refetch to ensure updates are reflected
       } catch (error) {
         console.error('Error deleting item:', error);
         toast.error(t('menu.deleteError'));
@@ -117,11 +103,11 @@ export function RestaurantMenu() {
     }
   };
 
-  const toggleAvailability = async (item: MenuItem) => {
+  const toggleAvailability = async (item: any) => {
     try {
       await updateMenuItem(item.id, { is_available: !item.is_available });
       toast.success(item.is_available ? t('menu.dishDeactivated') : t('menu.dishActivated'));
-      refetch();
+      refetch(); // Refetch to ensure updates are reflected
     } catch (error) {
       console.error('Error toggling availability:', error);
       toast.error(t('menu.availabilityError'));
@@ -143,6 +129,7 @@ export function RestaurantMenu() {
     }
   };
 
+  // Grouper les éléments par catégorie
   const groupedItems = menuItems.reduce((acc, item) => {
     const category = menuCategories.find(cat => cat.id === item.restaurant_category_id);
     const categoryName = category ? category.name : t('menu.others');
@@ -302,7 +289,6 @@ export function RestaurantMenu() {
                                           <Button 
                                             size="sm" 
                                             variant="outline"
-                                            onClick={() => handleEditItem(item)}
                                           >
                                             <Edit className="h-4 w-4" />
                                           </Button>
@@ -349,19 +335,6 @@ export function RestaurantMenu() {
         onSubmit={handleAddItem}
         formData={newItem}
         onFormChange={handleFormChange}
-        categories={menuCategories}
-        isSubmitting={isSubmitting}
-      />
-
-      {/* Menu Item Edit Form Modal */}
-      <MenuItemEditForm
-        isOpen={isEditingItem}
-        onClose={() => {
-          setIsEditingItem(false);
-          setEditingItem(null);
-        }}
-        onSubmit={handleUpdateItem}
-        item={editingItem}
         categories={menuCategories}
         isSubmitting={isSubmitting}
       />

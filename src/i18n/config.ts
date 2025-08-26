@@ -1,35 +1,18 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import LanguageDetector from 'i18next-browser-languagedetector';
 
 const resources = {
   en: {
     translation: {
       welcome: "Welcome",
-      login: "Login",
       register: "Register",
       logout: "Logout",
-      profile: "Profile",
-      restaurants: "Restaurants",
-      orders: "Orders",
-      cart: "Cart",
-      dashboard: "Dashboard",
-      settings: "Settings",
-      menu: "Menu",
-      categories: "Categories",
-      items: "Items",
-      search: "Search",
-      add: "Add",
-      edit: "Edit",
-      delete: "Delete",
-      save: "Save",
-      cancel: "Cancel",
-      submit: "Submit",
       loading: "Loading...",
       error: "Error",
       success: "Success",
       name: "Name",
       email: "Email",
-      password: "Password",
       phone: "Phone",
       address: "Address",
       description: "Description",
@@ -38,83 +21,379 @@ const resources = {
       status: "Status",
       active: "Active",
       inactive: "Inactive",
-      admin: "Admin",
-      restaurant: "Restaurant",
-      user: "User",
-      customer: "Customer",
-      order: "Order",
-      total: "Total",
-      subtotal: "Subtotal",
-      tax: "Tax",
-      delivery: "Delivery",
-      pickup: "Pickup",
-      pending: "Pending",
-      confirmed: "Confirmed",
-      preparing: "Preparing",
-      ready: "Ready",
-      delivered: "Delivered",
-      cancelled: "Cancelled",
-      menu: {
-        manage: "Manage Menu",
-        manageDesc: "Add, edit and organize your restaurant's dishes",
-        addDish: "Add Dish",
-        addFirstDish: "Add Your First Dish",
-        searchDish: "Search dishes...",
-        noDishes: "No dishes found",
-        category: "Category",
-        name: "Name",
+      search: "Search",
+      add: "Add",
+      edit: "Edit",
+      delete: "Delete",
+      save: "Save",
+      cancel: "Cancel",
+      submit: "Submit",
+      back: "Back",
+      items: "Items",
+      
+      auth: {
+        login: "Login",
+        register: "Register",
+        logout: "Logout",
+        backToHome: "Back to Home",
+        usernamePlaceholder: "Enter your username",
+        firstName: "First Name",
+        lastName: "Last Name",
+        password: "Password",
+        confirmPassword: "Confirm Password",
+        hasAccount: "Already have an account?",
+        registerDesc: "Create your account to get started",
+        registerError: "Registration failed",
+        registerSuccess: "Registration successful"
+      },
+      
+      login: {
+        title: "Login",
+        description: "Sign in to your account",
+        password: "Password",
+        noAccount: "Don't have an account?",
+        register: "Register",
+        submit: "Sign In",
+        connecting: "Connecting...",
+        successTitle: "Login successful",
+        successMessage: "Welcome back!",
+        invalidCredentials: "Invalid username or password",
+        tooManyRequests: "Too many login attempts. Please try again later.",
+        errorDefault: "Login failed. Please try again."
+      },
+      
+      password: {
+        minLength: "Minimum 6 characters",
+        mismatch: "Passwords do not match"
+      },
+      
+      time: {
+        minutes: "minutes"
+      },
+      
+      unit: {
+        fcfa: "FCFA"
+      },
+      
+      button: {
+        save: "Save",
+        cancel: "Cancel"
+      },
+      
+      home: {
+        title: "Order your favorite food",
+        subtitle: "Fast delivery to your doorstep",
+        orderNow: "Order Now",
+        browseCategories: "Browse Categories",
+        popularRestaurants: "Popular Restaurants",
+        seeAllRestaurants: "See All Restaurants",
+        whyChooseUs: "Why Choose Us",
+        fastDelivery: "Fast Delivery",
+        fastDeliveryDesc: "Get your food delivered in 30 minutes or less",
+        qualityGuaranteed: "Quality Guaranteed",
+        qualityGuaranteedDesc: "Only the best restaurants and fresh ingredients",
+        securePayment: "Secure Payment",
+        securePaymentDesc: "Safe and secure payment methods"
+      },
+      
+      profile: {
+        title: "My Profile",
+        myProfile: "My Profile",
+        username: "Username",
+        fullName: "Full Name",
+        firstName: "First Name",
+        lastName: "Last Name",
+        email: "Email",
+        phone: "Phone",
+        whatsapp: "WhatsApp",
+        personalInformation: "Personal Information",
+        myOrders: "My Orders",
+        language: "Language",
+        edit: "Edit Profile",
+        back: "Back",
+        logout: "Logout"
+      },
+      
+      cart: {
+        title: "Cart",
+        back: "Back",
+        empty: "Your cart is empty",
+        orderSummary: "Order Summary",
+        subtotal: "Subtotal",
+        deliveryFee: "Delivery Fee",
+        total: "Total",
+        deliveryDetails: "Delivery Details",
+        deliveryType: "Delivery Type",
+        delivery: "Delivery",
+        pickup: "Pickup",
+        address: "Address",
+        addressPlaceholder: "Enter your delivery address",
+        phone: "Phone",
+        clear: "Clear Cart",
+        submitOrder: "Submit Order",
+        notes: "Order Notes",
+        notePlaceholder: "Add any special instructions...",
+        notesPlaceholder: "Add any special instructions...",
         price: "Price",
-        descriptionLabel: "Description",
-        dishImage: "Dish Image",
-        available: "Available",
-        unavailable: "Unavailable",
-        fillRequired: "Please fill in all required fields",
-        restaurantIdMissing: "Restaurant ID is missing",
-        dishAdded: "Dish added successfully",
-        dishUpdated: "Dish updated successfully",
-        dishDeleted: "Dish deleted successfully",
-        dishActivated: "Dish activated successfully",
-        dishDeactivated: "Dish deactivated successfully",
-        deleteConfirm: "Are you sure you want to delete this dish?",
-        updateError: "Error updating dish",
-        deleteError: "Error deleting dish",
-        availabilityError: "Error updating availability",
-        addError: "Error adding dish",
-        categoryAdded: "Category added successfully",
-        categoryAddError: "Error adding category",
+        quantity: "Quantity",
+        remove: "Remove"
+      },
+      
+      restaurants: {
+        title: "Restaurants",
+        backToHome: "Back to Home",
+        filterByCategory: "Filter by Category",
+        all: "All",
+        open: "Open",
+        minOrder: "Min. Order",
+        unit: {
+          cfa: "FCFA",
+          min: "min"
+        },
+        noRestaurants: "No restaurants found",
+        noRestaurantsDesc: "No restaurants match your search criteria or selected category."
+      },
+      
+      restaurant: {
+        dashboard: "Restaurant Dashboard",
+        delivery: "Delivery",
+        minOrder: "Min. Order",
+        addedToCart: "added to Cart",
+        loadingInfo: "Loading restaurant information...",
+        loadingStats: "Loading statistics...",
+        averageBasket: "Average Basket",
+        recentOrders: "Recent Orders",
+        currentOrders: "Current Orders", 
+        recentReviews: "Recent Reviews",
+        noReviews: "No reviews available",
+        performance: "Performance",
+        menu: "Menu",
+        configuration: "Configuration",
+        configurationDesc: "Manage restaurant settings",
+        owner: "Owner",
+        hours: "Opening Hours",
+        restaurantName: "Restaurant Name",
+        phone: "Phone",
+        description: "Description",
+        fullAddress: "Full Address",
+        email: "Email",
+        deliveryFee: "Delivery Fee",
+        minimumOrder: "Minimum Order",
+        deliveryTime: "Delivery Time",
+        restaurantOpen: "Restaurant Open",
+        openDesc: "Toggle restaurant availability",
+        openingHours: "Opening Hours",
+        ownerInfo: "Owner Information",
+        firstName: "First Name",
+        lastName: "Last Name",
+        sidebar: {
+          overview: "Overview",
+          menu: "Menu", 
+          orders: "Orders",
+          reviews: "Reviews",
+          reports: "Reports",
+          profile: "Profile"
+        },
+        manage: "Manage",
+        realTime: "Real Time",
+        status: "Status",
+        open: "Open",
+        closed: "Closed",
+        backToHome: "Back to Home",
+        totalRevenue: "Total Revenue",
+        todayRevenue: "Today's Revenue",
+        totalOrders: "Total Orders",
+        averageOrder: "Average Order",
+        activeClients: "Active Clients",
+        uniqueClients: "Unique Clients",
+        pendingOrders: "Pending Orders",
+        weekRevenue: "Weekly Revenue",
+        ordersByHour: "Orders by Hour"
+      },
+      
+      message: {
+        loading: "Loading...",
+        error: "Error",
+        created: "Created successfully"
+      },
+      
+      menu: {
         loading: "Loading menu...",
-        others: "Others"
+        manage: "Manage",
+        manageDesc: "Manage your menu items",
+        addDish: "Add Dish",
+        available: "Available"
+      },
+      
+      navigation: {
+        restaurants: "Restaurants"
+      },
+      
+      reports: {
+        salesPerformance: "Sales Performance",
+        orderActivity: "Order Activity",  
+        operationalEfficiency: "Operational Efficiency",
+        pendingRate: "Pending Rate",
+        revenuePerClient: "Revenue per Client",
+        clientAnalysis: "Client Analysis",
+        periodFilters: "Period Filters",
+        today: "Today",
+        generatePDF: "Generate PDF",
+        print: "Print"
+      },
+      
+      reviews: {
+        averageRating: "Average Rating",
+        basedOn: "Based on",
+        totalreviews: "total reviews",
+        totalReviews: "Total Reviews",
+        clientReviews: "Client Reviews",
+        responses: "Responses",
+        responsesGiven: "Responses Given",
+        noReviews: "No Reviews",
+        noReviewsDesc: "No reviews available for this restaurant"
+      },
+      
+      orderConfirmation: {
+        confirmed: "Order Confirmed",
+        sent: "Order sent",
+        order: "Order",
+        estimatedTime: "Estimated Time",
+        minutes: "minutes",
+        deliveryAddress: "Delivery Address",
+        restaurantContact: "Restaurant Contact",
+        orderDetails: "Order Details",
+        total: "Total",
+        notification: "Order notification",
+        backHome: "Back to Home",
+        trackOrder: "Track Order"
+      },
+      
+      orderTracking: {
+        title: "Order Tracking",
+        orderNumber: "Order Number",
+        backToProfile: "Back to Profile",
+        backToHome: "Back to Home",
+        orderedOn: "Ordered On",
+        inProgress: "In Progress",
+        deliveryAddress: "Delivery Address",
+        restaurantContact: "Restaurant Contact",
+        orderStatus: "Order Status",
+        step: {
+          pending: "Order Pending",
+          inProgress: "In Progress",
+          confirmed: "Order Confirmed",
+          preparing: "Preparing",
+          ready: "Ready for Pickup/Delivery",
+          delivering: "Out for Delivery",
+          delivered: "Delivered"
+        },
+        contactSupport: "Contact Support"
+      },
+      
+      orderStatus: {
+        pending: "Pending",
+        confirmed: "Confirmed",
+        preparing: "Preparing",
+        ready: "Ready",
+        delivered: "Delivered",
+        cancelled: "Cancelled",
+        unknown: "Unknown Status"
+      },
+      
+      admin: {
+        dashboard: "Dashboard",
+        restaurants: "Restaurants",
+        categories: "Categories", 
+        ads: "Ads",
+        clients: "Clients",
+        delivery: "Delivery",
+        orders: "Orders",
+        support: "Support",
+        planning: "Planning",
+        settings: "Settings",
+        recentOrders: "Recent Orders",
+        quickActions: "Quick Actions",
+        addRestaurant: "Add Restaurant",
+        manageUsers: "Manage Users", 
+        viewAllOrders: "View All Orders",
+        detailedReports: "Detailed Reports",
+        noRecentOrders: "No Recent Orders",
+         newOrdersAppearHere: "New orders will appear here",
+         newOrderLabel: "New Orders",
+        unknownRestaurant: "Unknown Restaurant",
+        unknownCustomer: "Unknown Customer",
+        stats: {
+          totalOrders: "Total Orders",
+          newClients: "New Clients",
+          activeRestaurant: "Active Restaurants", 
+          revenue: "Revenue",
+          totalRevenue: "Total Revenue", 
+          today: "Today",
+          pending: "Pending",
+          delivered: "Delivered",
+          uniqueClients: "Unique Clients",
+          recentOrders: "Recent Orders",
+          noRecentOrders: "No recent orders",
+          loadingStats: "Loading statistics...",
+          statisticsFor: "Statistics for"
+        }
+      },
+      
+      common: {
+        back: "Back",
+        min: "min",
+        loading: "Loading...",
+        fcfa: "FCFA",
+        articles: "articles",
+        save: "Save",
+        cart: "Cart"
+      },
+      
+      username: {
+        rules: "Username must be",
+        charactersAllowed: "characters (letters, numbers, underscore only)",
+        emailGenerated: "Email will be:",
+        checking: "Checking availability...",
+        available: "Username available",
+        exists: "This username is already taken",
+        suggestions: "Suggestions:",
+        suggestionsTitle: "Available suggestions:"
+      },
+      
+      footer: {
+        description: "Fast and reliable food delivery platform",
+        quickLinks: "Quick Links",
+        restaurants: "Restaurants",
+        register: "Register",
+        information: "Information",
+        about: "About Us",
+        contact: "Contact",
+        terms: "Terms of Service",
+        privacy: "Privacy Policy",
+        rights: "All rights reserved"
+      },
+      
+      payment: {
+        cash: "Cash",
+        cashDesc: "Pay on delivery",
+        mobileMoney: "Mobile Money",
+        mobileMoneyDesc: "Pay with mobile money",
+        card: "Credit Card",
+        cardDesc: "Pay with credit/debit card"
       }
     }
   },
   fr: {
     translation: {
       welcome: "Bienvenue",
-      login: "Connexion",
       register: "S'inscrire",
       logout: "Déconnexion",
-      profile: "Profil",
-      restaurants: "Restaurants",
-      orders: "Commandes",
-      cart: "Panier",
-      dashboard: "Tableau de bord",
-      settings: "Paramètres",
-      menu: "Menu",
-      categories: "Catégories",
-      items: "Articles",
-      search: "Rechercher",
-      add: "Ajouter",
-      edit: "Modifier",
-      delete: "Supprimer",
-      save: "Enregistrer",
-      cancel: "Annuler",
-      submit: "Soumettre",
       loading: "Chargement...",
       error: "Erreur",
       success: "Succès",
       name: "Nom",
       email: "Email",
-      password: "Mot de passe",
       phone: "Téléphone",
       address: "Adresse",
       description: "Description",
@@ -123,83 +402,379 @@ const resources = {
       status: "Statut",
       active: "Actif",
       inactive: "Inactif",
-      admin: "Administrateur",
-      restaurant: "Restaurant",
-      user: "Utilisateur",
-      customer: "Client",
-      order: "Commande",
-      total: "Total",
-      subtotal: "Sous-total",
-      tax: "Taxe",
-      delivery: "Livraison",
-      pickup: "À emporter",
-      pending: "En attente",
-      confirmed: "Confirmé",
-      preparing: "En préparation",
-      ready: "Prêt",
-      delivered: "Livré",
-      cancelled: "Annulé",
-      menu: {
-        manage: "Gérer le Menu",
-        manageDesc: "Ajouter, modifier et organiser les plats de votre restaurant",
-        addDish: "Ajouter un Plat",
-        addFirstDish: "Ajouter Votre Premier Plat",
-        searchDish: "Rechercher des plats...",
-        noDishes: "Aucun plat trouvé",
-        category: "Catégorie",
-        name: "Nom",
+      search: "Rechercher",
+      add: "Ajouter",
+      edit: "Modifier",
+      delete: "Supprimer",
+      save: "Enregistrer",
+      cancel: "Annuler",
+      submit: "Soumettre",
+      back: "Retour",
+      items: "Articles",
+      
+      auth: {
+        login: "Connexion",
+        register: "S'inscrire",
+        logout: "Déconnexion",
+        backToHome: "Retour à l'accueil",
+        usernamePlaceholder: "Entrez votre nom d'utilisateur",
+        firstName: "Prénom",
+        lastName: "Nom",
+        password: "Mot de passe",
+        confirmPassword: "Confirmer le mot de passe",
+        hasAccount: "Vous avez déjà un compte ?",
+        registerDesc: "Créez votre compte pour commencer",
+        registerError: "Échec de l'inscription",
+        registerSuccess: "Inscription réussie"
+      },
+      
+      login: {
+        title: "Connexion",
+        description: "Connectez-vous à votre compte",
+        password: "Mot de passe",
+        noAccount: "Vous n'avez pas de compte ?",
+        register: "S'inscrire",
+        submit: "Se connecter",
+        connecting: "Connexion...",
+        successTitle: "Connexion réussie",
+        successMessage: "Bienvenue !",
+        invalidCredentials: "Nom d'utilisateur ou mot de passe incorrect",
+        tooManyRequests: "Trop de tentatives de connexion. Veuillez réessayer plus tard.",
+        errorDefault: "Connexion échouée. Veuillez réessayer."
+      },
+      
+      password: {
+        minLength: "Minimum 6 caractères",
+        mismatch: "Les mots de passe ne correspondent pas"
+      },
+      
+      time: {
+        minutes: "minutes"
+      },
+      
+      unit: {
+        fcfa: "FCFA"
+      },
+      
+      button: {
+        save: "Enregistrer",
+        cancel: "Annuler"
+      },
+      
+      home: {
+        title: "Commandez votre nourriture préférée",
+        subtitle: "Livraison rapide à votre porte",
+        orderNow: "Commander maintenant",
+        browseCategories: "Parcourir les catégories",
+        popularRestaurants: "Restaurants populaires",
+        seeAllRestaurants: "Voir tous les restaurants",
+        whyChooseUs: "Pourquoi nous choisir",
+        fastDelivery: "Livraison rapide",
+        fastDeliveryDesc: "Recevez votre nourriture en 30 minutes ou moins",
+        qualityGuaranteed: "Qualité garantie",
+        qualityGuaranteedDesc: "Seulement les meilleurs restaurants et ingrédients frais",
+        securePayment: "Paiement sécurisé",
+        securePaymentDesc: "Méthodes de paiement sûres et sécurisées"
+      },
+      
+      profile: {
+        title: "Mon Profil",
+        myProfile: "Mon Profil",
+        username: "Nom d'utilisateur",
+        fullName: "Nom complet",
+        firstName: "Prénom",
+        lastName: "Nom",
+        email: "Email",
+        phone: "Téléphone",
+        whatsapp: "WhatsApp",
+        personalInformation: "Informations personnelles",
+        myOrders: "Mes commandes",
+        language: "Langue",
+        edit: "Modifier le profil",
+        back: "Retour",
+        logout: "Déconnexion"
+      },
+      
+      cart: {
+        title: "Panier",
+        back: "Retour",
+        empty: "Votre panier est vide",
+        orderSummary: "Résumé de la commande",
+        subtotal: "Sous-total",
+        deliveryFee: "Frais de livraison",
+        total: "Total",
+        deliveryDetails: "Détails de livraison",
+        deliveryType: "Type de livraison",
+        delivery: "Livraison",
+        pickup: "À emporter",
+        address: "Adresse",
+        addressPlaceholder: "Entrez votre adresse de livraison",
+        phone: "Téléphone",
+        clear: "Vider le panier",
+        submitOrder: "Passer commande",
+        notes: "Notes de commande",
+        notePlaceholder: "Ajouter des instructions spéciales...",
+        notesPlaceholder: "Ajouter des instructions spéciales...",
         price: "Prix",
-        descriptionLabel: "Description",
-        dishImage: "Image du Plat",
-        available: "Disponible",
-        unavailable: "Indisponible",
-        fillRequired: "Veuillez remplir tous les champs obligatoires",
-        restaurantIdMissing: "L'ID du restaurant est manquant",
-        dishAdded: "Plat ajouté avec succès",
-        dishUpdated: "Plat mis à jour avec succès",
-        dishDeleted: "Plat supprimé avec succès",
-        dishActivated: "Plat activé avec succès",
-        dishDeactivated: "Plat désactivé avec succès",
-        deleteConfirm: "Êtes-vous sûr de vouloir supprimer ce plat ?",
-        updateError: "Erreur lors de la mise à jour du plat",
-        deleteError: "Erreur lors de la suppression du plat",
-        availabilityError: "Erreur lors de la mise à jour de la disponibilité",
-        addError: "Erreur lors de l'ajout du plat",
-        categoryAdded: "Catégorie ajoutée avec succès",
-        categoryAddError: "Erreur lors de l'ajout de la catégorie",
+        quantity: "Quantité",
+        remove: "Retirer"
+      },
+      
+      restaurants: {
+        title: "Restaurants",
+        backToHome: "Retour à l'accueil",
+        filterByCategory: "Filtrer par catégorie",
+        all: "Tous",
+        open: "Ouvert",
+        minOrder: "Commande min.",
+        unit: {
+          cfa: "FCFA",
+          min: "min"
+        },
+        noRestaurants: "Aucun restaurant trouvé",
+        noRestaurantsDesc: "Aucun restaurant ne correspond à vos critères de recherche ou à la catégorie sélectionnée."
+      },
+      
+      restaurant: {
+        dashboard: "Tableau de bord restaurant",
+        delivery: "Livraison",
+        minOrder: "Commande min.",
+        addedToCart: "ajouté au panier",
+        loadingInfo: "Chargement des informations du restaurant...",
+        loadingStats: "Chargement des statistiques...",
+        averageBasket: "Panier moyen",
+        recentOrders: "Commandes récentes",
+        currentOrders: "Commandes en cours",
+        recentReviews: "Avis récents",
+        noReviews: "Aucun avis disponible",
+        performance: "Performance",
+        menu: "Menu",
+        configuration: "Configuration",
+        configurationDesc: "Gérer les paramètres du restaurant",
+        owner: "Propriétaire",
+        hours: "Heures d'ouverture",
+        restaurantName: "Nom du restaurant",
+        phone: "Téléphone",
+        description: "Description",
+        fullAddress: "Adresse complète",
+        email: "Email",
+        deliveryFee: "Frais de livraison",
+        minimumOrder: "Commande minimum",
+        deliveryTime: "Temps de livraison",
+        restaurantOpen: "Restaurant ouvert",
+        openDesc: "Basculer la disponibilité du restaurant",
+        openingHours: "Heures d'ouverture",
+        ownerInfo: "Informations du propriétaire",
+        firstName: "Prénom",
+        lastName: "Nom",
+        sidebar: {
+          overview: "Aperçu",
+          menu: "Menu",
+          orders: "Commandes", 
+          reviews: "Avis",
+          reports: "Rapports",
+          profile: "Profil"
+        },
+        manage: "Gérer",
+        realTime: "Temps réel",
+        status: "Statut",
+        open: "Ouvert",
+        closed: "Fermé",
+        backToHome: "Retour à l'accueil",
+        totalRevenue: "Chiffre d'affaires total",
+        todayRevenue: "Chiffre d'affaires du jour",
+        totalOrders: "Total des commandes",
+        averageOrder: "Commande moyenne",
+        activeClients: "Clients actifs",
+        uniqueClients: "Clients uniques",
+        pendingOrders: "Commandes en attente",
+        weekRevenue: "Chiffre d'affaires hebdomadaire",
+        ordersByHour: "Commandes par heure"
+      },
+      
+      message: {
+        loading: "Chargement...",
+        error: "Erreur",
+        created: "Créé avec succès"
+      },
+      
+      menu: {
         loading: "Chargement du menu...",
-        others: "Autres"
+        manage: "Gérer",
+        manageDesc: "Gérer vos articles de menu",
+        addDish: "Ajouter un plat",
+        available: "Disponible"
+      },
+      
+      navigation: {
+        restaurants: "Restaurants"
+      },
+      
+      reports: {
+        salesPerformance: "Performance des ventes",
+        orderActivity: "Activité des commandes",
+        operationalEfficiency: "Efficacité opérationnelle",
+        pendingRate: "Taux en attente",
+        revenuePerClient: "Revenus par client",
+        clientAnalysis: "Analyse client",
+        periodFilters: "Filtres de période",
+        today: "Aujourd'hui",
+        generatePDF: "Générer PDF",
+        print: "Imprimer"
+      },
+      
+      reviews: {
+        averageRating: "Note moyenne",
+        basedOn: "Basé sur",
+        totalreviews: "avis au total",
+        totalReviews: "Total des avis",
+        clientReviews: "Avis clients",
+        responses: "Réponses",
+        responsesGiven: "Réponses données",
+        noReviews: "Aucun avis",
+        noReviewsDesc: "Aucun avis disponible pour ce restaurant"
+      },
+      
+      orderConfirmation: {
+        confirmed: "Commande confirmée",
+        sent: "Commande envoyée",
+        order: "Commande",
+        estimatedTime: "Temps estimé",
+        minutes: "minutes",
+        deliveryAddress: "Adresse de livraison",
+        restaurantContact: "Contact restaurant",
+        orderDetails: "Détails de la commande",
+        total: "Total",
+        notification: "Notification de commande",
+        backHome: "Retour à l'accueil",
+        trackOrder: "Suivre la commande"
+      },
+      
+      orderTracking: {
+        title: "Suivi de commande",
+        orderNumber: "Numéro de commande",
+        backToProfile: "Retour au profil",
+        backToHome: "Retour à l'accueil",
+        orderedOn: "Commandé le",
+        inProgress: "En cours",
+        deliveryAddress: "Adresse de livraison",
+        restaurantContact: "Contact restaurant",
+        orderStatus: "Statut de la commande",
+        step: {
+          pending: "Commande en attente",
+          inProgress: "En cours",
+          confirmed: "Commande confirmée",
+          preparing: "En préparation",
+          ready: "Prêt pour livraison",
+          delivering: "En cours de livraison",
+          delivered: "Livré"
+        },
+        contactSupport: "Contacter le support"
+      },
+      
+      orderStatus: {
+        pending: "En attente",
+        confirmed: "Confirmé",
+        preparing: "En préparation", 
+        ready: "Prêt",
+        delivered: "Livré",
+        cancelled: "Annulé",
+        unknown: "Statut inconnu"
+      },
+      
+      admin: {
+        dashboard: "Tableau de bord",
+        restaurants: "Restaurants",
+        categories: "Catégories", 
+        ads: "Publicités",
+        clients: "Clients",
+        delivery: "Livraison",
+        orders: "Commandes",
+        support: "Support",
+        planning: "Planning",
+        settings: "Paramètres",
+        recentOrders: "Commandes récentes",
+        quickActions: "Actions rapides",
+        addRestaurant: "Ajouter un restaurant",
+        manageUsers: "Gérer les utilisateurs",
+        viewAllOrders: "Voir toutes les commandes", 
+        detailedReports: "Rapports détaillés",
+        noRecentOrders: "Aucune commande récente",
+         newOrdersAppearHere: "Les nouvelles commandes apparaîtront ici",
+         newOrderLabel: "Nouvelles Commandes",
+        unknownRestaurant: "Restaurant inconnu",
+        unknownCustomer: "Client inconnu",
+        stats: {
+          totalOrders: "Total Commandes",
+          newClients: "Nouveaux Clients",
+          activeRestaurant: "Restaurants Actifs", 
+          revenue: "Revenus",
+          totalRevenue: "Revenus Totaux",
+          today: "Aujourd'hui", 
+          pending: "En Attente",
+          delivered: "Livrées",
+          uniqueClients: "Clients Uniques", 
+          recentOrders: "Commandes Récentes",
+          noRecentOrders: "Aucune commande récente",
+          loadingStats: "Chargement des statistiques...",
+          statisticsFor: "Statistiques de"
+        }
+      },
+      
+      common: {
+        back: "Retour",
+        min: "min",
+        loading: "Chargement...",
+        fcfa: "FCFA",
+        articles: "articles",
+        save: "Enregistrer",
+        cart: "Panier"
+      },
+      
+      username: {
+        rules: "Le nom d'utilisateur doit avoir",
+        charactersAllowed: "caractères (lettres, chiffres, underscore uniquement)",
+        emailGenerated: "L'email sera :",
+        checking: "Vérification de la disponibilité...",
+        available: "Nom d'utilisateur disponible",
+        exists: "Ce nom d'utilisateur est déjà pris",
+        suggestions: "Suggestions :",
+        suggestionsTitle: "Suggestions disponibles :"
+      },
+      
+      footer: {
+        description: "Plateforme de livraison de nourriture rapide et fiable",
+        quickLinks: "Liens rapides",
+        restaurants: "Restaurants",
+        register: "S'inscrire",
+        information: "Information",
+        about: "À propos",
+        contact: "Contact",
+        terms: "Conditions d'utilisation",
+        privacy: "Politique de confidentialité",
+        rights: "Tous droits réservés"
+      },
+      
+      payment: {
+        cash: "Espèces",
+        cashDesc: "Paiement à la livraison",
+        mobileMoney: "Mobile Money",
+        mobileMoneyDesc: "Payer avec mobile money",
+        card: "Carte bancaire",
+        cardDesc: "Payer avec carte de crédit/débit"
       }
     }
   },
   es: {
     translation: {
       welcome: "Bienvenido",
-      login: "Iniciar sesión",
       register: "Registrarse",
       logout: "Cerrar sesión",
-      profile: "Perfil",
-      restaurants: "Restaurantes",
-      orders: "Pedidos",
-      cart: "Carrito",
-      dashboard: "Panel de control",
-      settings: "Configuración",
-      menu: "Menú",
-      categories: "Categorías",
-      items: "Artículos",
-      search: "Buscar",
-      add: "Agregar",
-      edit: "Editar",
-      delete: "Eliminar",
-      save: "Guardar",
-      cancel: "Cancelar",
-      submit: "Enviar",
       loading: "Cargando...",
       error: "Error",
       success: "Éxito",
       name: "Nombre",
       email: "Email",
-      password: "Contraseña",
       phone: "Teléfono",
       address: "Dirección",
       description: "Descripción",
@@ -208,66 +783,382 @@ const resources = {
       status: "Estado",
       active: "Activo",
       inactive: "Inactivo",
-      admin: "Administrador",
-      restaurant: "Restaurante",
-      user: "Usuario",
-      customer: "Cliente",
-      order: "Pedido",
-      total: "Total",
-      subtotal: "Subtotal",
-      tax: "Impuesto",
-      delivery: "Entrega",
-      pickup: "Recoger",
-      pending: "Pendiente",
-      confirmed: "Confirmado",
-      preparing: "Preparando",
-      ready: "Listo",
-      delivered: "Entregado",
-      cancelled: "Cancelado",
-      menu: {
-        manage: "Gestionar Menú",
-        manageDesc: "Agregar, editar y organizar los platos de tu restaurante",
-        addDish: "Agregar Plato",
-        addFirstDish: "Agregar Tu Primer Plato",
-        searchDish: "Buscar platos...",
-        noDishes: "No se encontraron platos",
-        category: "Categoría",
-        name: "Nombre",
+      search: "Buscar",
+      add: "Agregar",
+      edit: "Editar",
+      delete: "Eliminar",
+      save: "Guardar",
+      cancel: "Cancelar",
+      submit: "Enviar",
+      back: "Volver",
+      items: "Artículos",
+      
+      auth: {
+        login: "Iniciar sesión",
+        register: "Registrarse",
+        logout: "Cerrar sesión",
+        backToHome: "Volver al inicio",
+        usernamePlaceholder: "Ingrese su nombre de usuario",
+        firstName: "Nombre",
+        lastName: "Apellido",
+        password: "Contraseña",
+        confirmPassword: "Confirmar contraseña",
+        hasAccount: "¿Ya tienes una cuenta?",
+        registerDesc: "Crea tu cuenta para comenzar",
+        registerError: "Error de registro",
+        registerSuccess: "Registro exitoso"
+      },
+      
+      login: {
+        title: "Iniciar sesión",
+        description: "Inicia sesión en tu cuenta",
+        password: "Contraseña",
+        noAccount: "¿No tienes una cuenta?",
+        register: "Registrarse",
+        submit: "Iniciar Sesión",
+        connecting: "Conectando...",
+        successTitle: "Inicio de sesión exitoso",
+        successMessage: "¡Bienvenido de vuelta!",
+        invalidCredentials: "Nombre de usuario o contraseña incorrectos",
+        tooManyRequests: "Demasiados intentos de inicio de sesión. Inténtalo de nuevo más tarde.",
+        errorDefault: "Error de inicio de sesión. Inténtalo de nuevo."
+      },
+      
+      password: {
+        minLength: "Mínimo 6 caracteres",
+        mismatch: "Las contraseñas no coinciden"
+      },
+      
+      time: {
+        minutes: "minutos"
+      },
+      
+      unit: {
+        fcfa: "FCFA"
+      },
+      
+      button: {
+        save: "Guardar",
+        cancel: "Cancelar"
+      },
+      
+      home: {
+        title: "Pide tu comida favorita",
+        subtitle: "Entrega rápida a tu puerta",
+        orderNow: "Pedir ahora",
+        browseCategories: "Explorar categorías",
+        popularRestaurants: "Restaurantes populares",
+        seeAllRestaurants: "Ver todos los restaurantes",
+        whyChooseUs: "Por qué elegirnos",
+        fastDelivery: "Entrega rápida",
+        fastDeliveryDesc: "Recibe tu comida en 30 minutos o menos",
+        qualityGuaranteed: "Calidad garantizada",
+        qualityGuaranteedDesc: "Solo los mejores restaurantes e ingredientes frescos",
+        securePayment: "Pago seguro",
+        securePaymentDesc: "Métodos de pago seguros y protegidos"
+      },
+      
+      profile: {
+        title: "Mi Perfil",
+        myProfile: "Mi Perfil",
+        username: "Nombre de usuario",
+        fullName: "Nombre completo",
+        firstName: "Nombre",
+        lastName: "Apellido",
+        email: "Email",
+        phone: "Teléfono",
+        whatsapp: "WhatsApp",
+        personalInformation: "Información personal",
+        myOrders: "Mis pedidos",
+        language: "Idioma",
+        edit: "Editar perfil",
+        back: "Volver",
+        logout: "Cerrar sesión"
+      },
+      
+      cart: {
+        title: "Carrito",
+        back: "Volver",
+        empty: "Tu carrito está vacío",
+        orderSummary: "Resumen del pedido",
+        subtotal: "Subtotal",
+        deliveryFee: "Costo de entrega",
+        total: "Total",
+        deliveryDetails: "Detalles de entrega",
+        deliveryType: "Tipo de entrega",
+        delivery: "Entrega",
+        pickup: "Recoger",
+        address: "Dirección",
+        addressPlaceholder: "Ingrese su dirección de entrega",
+        phone: "Teléfono",
+        clear: "Vaciar carrito",
+        submitOrder: "Realizar pedido",
+        notes: "Notas del pedido",
+        notePlaceholder: "Agregar instrucciones especiales...",
+        notesPlaceholder: "Agregar instrucciones especiales...",
         price: "Precio",
-        descriptionLabel: "Descripción",
-        dishImage: "Imagen del Plato",
-        available: "Disponible",
-        unavailable: "No disponible",
-        fillRequired: "Por favor complete todos los campos requeridos",
-        restaurantIdMissing: "Falta el ID del restaurante",
-        dishAdded: "Plato agregado exitosamente",
-        dishUpdated: "Plato actualizado exitosamente",
-        dishDeleted: "Plato eliminado exitosamente",
-        dishActivated: "Plato activado exitosamente",
-        dishDeactivated: "Plato desactivado exitosamente",
-        deleteConfirm: "¿Estás seguro de que quieres eliminar este plato?",
-        updateError: "Error al actualizar el plato",
-        deleteError: "Error al eliminar el plato",
-        availabilityError: "Error al actualizar la disponibilidad",
-        addError: "Error al agregar el plato",
-        categoryAdded: "Categoría agregada exitosamente",
-        categoryAddError: "Error al agregar la categoría",
+        quantity: "Cantidad",
+        remove: "Eliminar"
+      },
+      
+      restaurants: {
+        title: "Restaurantes",
+        backToHome: "Volver al inicio",
+        filterByCategory: "Filtrar por categoría",
+        all: "Todos",
+        open: "Abierto",
+        minOrder: "Pedido mín.",
+        unit: {
+          cfa: "FCFA",
+          min: "min"
+        },
+        noRestaurants: "No se encontraron restaurantes",
+        noRestaurantsDesc: "Ningún restaurante coincide con tus criterios de búsqueda o categoría seleccionada."
+      },
+      
+      restaurant: {
+        dashboard: "Panel de restaurante",
+        delivery: "Entrega",
+        minOrder: "Pedido mín.",
+        addedToCart: "agregado al carrito",
+        loadingInfo: "Cargando información del restaurante...",
+        loadingStats: "Cargando estadísticas...",
+        averageBasket: "Canasta promedio",
+        recentOrders: "Pedidos recientes",
+        currentOrders: "Pedidos actuales",
+        recentReviews: "Reseñas recientes",
+        noReviews: "No hay reseñas disponibles",
+        performance: "Rendimiento",
+        menu: "Menú",
+        configuration: "Configuración",
+        configurationDesc: "Gestionar configuraciones del restaurante",
+        owner: "Propietario",
+        hours: "Horarios de apertura",
+        restaurantName: "Nombre del restaurante",
+        phone: "Teléfono",
+        description: "Descripción",
+        fullAddress: "Dirección completa",
+        email: "Email",
+        deliveryFee: "Tarifa de entrega",
+        minimumOrder: "Pedido mínimo",
+        deliveryTime: "Tiempo de entrega",
+        restaurantOpen: "Restaurante abierto",
+        openDesc: "Alternar disponibilidad del restaurante",
+        openingHours: "Horarios de apertura",
+        ownerInfo: "Información del propietario",
+        firstName: "Nombre",
+        lastName: "Apellido",
+        sidebar: {
+          overview: "Resumen",
+          menu: "Menú",
+          orders: "Pedidos",
+          reviews: "Reseñas", 
+          reports: "Reportes", 
+          profile: "Perfil"
+        },
+        manage: "Gestionar",
+        realTime: "Tiempo real",
+        status: "Estado",
+        open: "Abierto", 
+        closed: "Cerrado",
+        backToHome: "Volver al inicio",
+        totalRevenue: "Ingresos totales",
+        todayRevenue: "Ingresos de hoy",
+        totalOrders: "Total de pedidos",
+        averageOrder: "Pedido promedio",
+        activeClients: "Clientes activos",
+        uniqueClients: "Clientes únicos", 
+        pendingOrders: "Pedidos pendientes",
+        weekRevenue: "Ingresos semanales",
+        ordersByHour: "Pedidos por hora"
+      },
+      
+      message: {
+        loading: "Cargando...",
+        error: "Error",
+        created: "Creado exitosamente"
+      },
+      
+      menu: {
         loading: "Cargando menú...",
-        others: "Otros"
+        manage: "Gestionar",
+        manageDesc: "Gestionar tus elementos del menú",
+        addDish: "Agregar plato",
+        available: "Disponible"
+      },
+      
+      navigation: {
+        restaurants: "Restaurantes"
+      },
+      
+      reports: {
+        salesPerformance: "Rendimiento de ventas",
+        orderActivity: "Actividad de pedidos",
+        operationalEfficiency: "Eficiencia operacional",
+        pendingRate: "Tasa de pendientes",
+        revenuePerClient: "Ingresos por cliente",
+        clientAnalysis: "Análisis de clientes",
+        periodFilters: "Filtros de período",
+        today: "Hoy",
+        generatePDF: "Generar PDF",
+        print: "Imprimir"
+      },
+      
+      reviews: {
+        averageRating: "Calificación promedio",
+        basedOn: "Basado en",
+        totalreviews: "reseñas totales",
+        totalReviews: "Reseñas totales",
+        clientReviews: "Reseñas de clientes",
+        responses: "Respuestas",
+        responsesGiven: "Respuestas dadas",
+        noReviews: "Sin reseñas",
+        noReviewsDesc: "No hay reseñas disponibles para este restaurante"
+      },
+      
+      orderConfirmation: {
+        confirmed: "Pedido confirmado",
+        sent: "Pedido enviado",
+        order: "Pedido",
+        estimatedTime: "Tiempo estimado",
+        minutes: "minutos",
+        deliveryAddress: "Dirección de entrega",
+        restaurantContact: "Contacto del restaurante",
+        orderDetails: "Detalles del pedido",
+        total: "Total",
+        notification: "Notificación de pedido",
+        backHome: "Volver al inicio",
+        trackOrder: "Rastrear pedido"
+      },
+      
+      orderTracking: {
+        title: "Seguimiento de pedido",
+        orderNumber: "Número de pedido",
+        backToProfile: "Volver al perfil",
+        backToHome: "Volver al inicio",
+        orderedOn: "Pedido el",
+        inProgress: "En progreso",
+        deliveryAddress: "Dirección de entrega",
+        restaurantContact: "Contacto del restaurante",
+        orderStatus: "Estado del pedido",
+        step: {
+          pending: "Pedido pendiente",
+          inProgress: "En progreso",
+          confirmed: "Pedido confirmado",
+          preparing: "Preparando",
+          ready: "Listo para entrega",
+          delivering: "En camino",
+          delivered: "Entregado"
+        },
+        contactSupport: "Contactar soporte"
+      },
+      
+      orderStatus: {
+        pending: "Pendiente",
+        confirmed: "Confirmado",
+        preparing: "Preparando",
+        ready: "Listo", 
+        delivered: "Entregado",
+        cancelled: "Cancelado",
+        unknown: "Estado Desconocido"
+      },
+      
+      admin: {
+        dashboard: "Panel de Control",
+        restaurants: "Restaurantes",
+        categories: "Categorías", 
+        ads: "Anuncios",
+        clients: "Clientes",
+        delivery: "Entrega",
+        orders: "Pedidos",
+        support: "Soporte",
+        planning: "Planificación",
+        settings: "Configuración",
+        recentOrders: "Pedidos Recientes",
+        quickActions: "Acciones Rápidas", 
+        addRestaurant: "Agregar Restaurante",
+        manageUsers: "Gestionar Usuarios",
+        viewAllOrders: "Ver Todos los Pedidos",
+        detailedReports: "Reportes Detallados",
+        noRecentOrders: "No hay pedidos recientes", 
+         newOrdersAppearHere: "Los nuevos pedidos aparecerán aquí",
+         newOrderLabel: "Nuevos Pedidos",
+        unknownRestaurant: "Restaurante Desconocido",
+        unknownCustomer: "Cliente Desconocido",
+        stats: {
+          totalOrders: "Total Pedidos",
+          newClients: "Nuevos Clientes",
+          activeRestaurant: "Restaurantes Activos", 
+          revenue: "Ingresos",
+          totalRevenue: "Ingresos Totales",
+          today: "Hoy",
+          pending: "Pendientes", 
+          delivered: "Entregados",
+          uniqueClients: "Clientes Únicos",
+          recentOrders: "Pedidos Recientes", 
+          noRecentOrders: "No hay pedidos recientes",
+          loadingStats: "Cargando estadísticas...",
+          statisticsFor: "Estadísticas de"
+        }
+      },
+      
+      common: {
+        back: "Volver",
+        min: "min",
+        loading: "Cargando...",
+        fcfa: "FCFA",
+        articles: "artículos",
+        save: "Guardar",
+        cart: "Carrito"
+      },
+      
+      username: {
+        rules: "El nombre de usuario debe tener",
+        charactersAllowed: "caracteres (letras, números, guión bajo únicamente)",
+        emailGenerated: "El email será:",
+        checking: "Verificando disponibilidad...",
+        available: "Nombre de usuario disponible", 
+        exists: "Este nombre de usuario ya está en uso",
+        suggestions: "Sugerencias:",
+        suggestionsTitle: "Sugerencias disponibles:"
+      },
+      
+      footer: {
+        description: "Plataforma de entrega de comida rápida y confiable",
+        quickLinks: "Enlaces rápidos",
+        restaurants: "Restaurantes",
+        register: "Registrarse",
+        information: "Información",
+        about: "Acerca de",
+        contact: "Contacto",
+        terms: "Términos de servicio",
+        privacy: "Política de privacidad",
+        rights: "Todos los derechos reservados"
+      },
+      
+      payment: {
+        cash: "Efectivo",
+        cashDesc: "Pagar en la entrega",
+        mobileMoney: "Dinero móvil",
+        mobileMoneyDesc: "Pagar con dinero móvil",
+        card: "Tarjeta de crédito",
+        cardDesc: "Pagar con tarjeta de crédito/débito"
       }
     }
   }
 };
 
 i18n
+  .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources,
-    lng: 'fr',
     fallbackLng: 'fr',
+    debug: false,
+    
     interpolation: {
-      escapeValue: false
-    }
+      escapeValue: false,
+    },
   });
 
-export default resources;
+export default i18n;
