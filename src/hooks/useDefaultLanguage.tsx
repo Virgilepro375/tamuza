@@ -13,10 +13,13 @@ export const useDefaultLanguage = () => {
           .from('platform_settings')
           .select('setting_value')
           .eq('setting_key', 'default_language')
-          .single();
+          .maybeSingle();
 
         if (error) {
           console.error('Error loading default language:', error);
+          setDefaultLanguage('es');
+        } else if (!data) {
+          // No default language set in platform_settings, use fallback
           setDefaultLanguage('es');
         } else {
           let language = 'es';

@@ -110,6 +110,13 @@ const Register = () => {
     setLoading(true);
 
     try {
+      console.log('Starting user registration with:', {
+        username: formData.username,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        passwordLength: formData.password.length
+      });
+
       const { error } = await signUp(
         formData.username,
         formData.password,
@@ -117,13 +124,22 @@ const Register = () => {
         formData.lastName
       );
       
+      console.log('Registration result:', { error: error?.message });
+      
       if (error) {
+        console.error('Registration error details:', error);
         let errorMessage = t('auth.registerError');
         
         if (error.message?.includes('duplicate key value violates unique constraint')) {
           errorMessage = "Ce nom d'utilisateur est déjà pris";
         } else if (error.message?.includes('Password should be at least 6 characters')) {
           errorMessage = t('password.minLength');
+        } else if (error.message?.includes('User already registered')) {
+          errorMessage = "Cet utilisateur est déjà enregistré";
+        } else if (error.message?.includes('signup_disabled')) {
+          errorMessage = "L'inscription est actuellement désactivée";
+        } else {
+          errorMessage = `Erreur d'inscription: ${error.message}`;
         }
         
         toast({
@@ -132,6 +148,7 @@ const Register = () => {
           variant: "destructive"
         });
       } else {
+        console.log('Registration successful, redirecting to login');
         toast({
           title: t('auth.registerSuccess'),
           description: t('message.created')
@@ -139,9 +156,10 @@ const Register = () => {
         navigate('/login');
       }
     } catch (error) {
+      console.error('Unexpected registration error:', error);
       toast({
         title: t('message.error'),
-        description: t('auth.registerError'),
+        description: `Erreur inattendue: ${error instanceof Error ? error.message : 'Erreur inconnue'}`,
         variant: "destructive"
       });
     } finally {
