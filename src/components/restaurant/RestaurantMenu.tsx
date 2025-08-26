@@ -27,6 +27,7 @@ export function RestaurantMenu() {
   const [isAddingItem, setIsAddingItem] = useState(false);
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingItem, setEditingItem] = useState<any>(null);
   
   const [newItem, setNewItem] = useState({
     name: '',
@@ -88,6 +89,56 @@ export function RestaurantMenu() {
       console.error('Error updating item:', error);
       toast.error(t('menu.updateError'));
     }
+  };
+
+  const handleEditItem = (item : any) => {
+    setEditingItem(item);
+    setNewItem({
+      name: item.name,
+      description: item.description || '',
+      price: item.price.toString(),
+      restaurant_category_id: item.restaurant_category_id || '',
+      image_url: item.image_url || ''
+    });
+    setIsAddingItem(true);
+  };
+
+  const handleSaveEditItem = async () => {
+    if (!editingItem) return;
+    
+    try {
+      if (!newItem.name || !newItem.price) {
+        toast.error(t('menu.fillRequired'));
+        return;
+      }
+
+      setIsSubmitting(true);
+      
+      await updateMenuItem(editingItem.id, {
+        name: newItem.name,
+        description: newItem.description || undefined,
+        price: parseFloat(newItem.price),
+        restaurant_category_id: newItem.restaurant_category_id || undefined,
+        image_url: newItem.image_url || undefined,
+      });
+
+      toast.success(t('menu.dishUpdated'));
+      setIsAddingItem(false);
+      setEditingItem(null);
+      setNewItem({ name: '', description: '', price: '', restaurant_category_id: '', image_url: '' });
+      refetch();
+    } catch (error) {
+      console.error('Error updating item:', error);
+      toast.error(t('menu.updateError'));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingItem(null);
+    setIsAddingItem(false);
+    setNewItem({ name: '', description: '', price: '', restaurant_category_id: '', image_url: '' });
   };
 
   const handleDeleteItem = async (id: string) => {
@@ -285,21 +336,22 @@ export function RestaurantMenu() {
                                             </Badge>
                                           </div>
                                         </div>
-                                        <div className="flex gap-2">
-                                          <Button 
-                                            size="sm" 
-                                            variant="outline"
-                                          >
-                                            <Edit className="h-4 w-4" />
-                                          </Button>
-                                          <Button 
-                                            size="sm" 
-                                            variant="outline"
-                                            onClick={() => handleDeleteItem(item.id)}
-                                          >
-                                            <Trash2 className="h-4 w-4" />
-                                          </Button>
-                                        </div>
+                                         <div className="flex gap-2">
+                                           <Button 
+                                             size="sm" 
+                                             variant="outline"
+                                             onClick={() => handleEditItem(item)}
+                                           >
+                                             <Edit className="h-4 w-4" />
+                                           </Button>
+                                           <Button 
+                                             size="sm" 
+                                             variant="outline"
+                                             onClick={() => handleDeleteItem(item.id)}
+                                           >
+                                             <Trash2 className="h-4 w-4" />
+                                           </Button>
+                                         </div>
                                       </div>
                                     </div>
                                   </div>
@@ -331,8 +383,8 @@ export function RestaurantMenu() {
       {/* Menu Item Form Modal */}
       <MenuItemForm
         isOpen={isAddingItem}
-        onClose={() => setIsAddingItem(false)}
-        onSubmit={handleAddItem}
+        onClose={editingItem ? handleCancelEdit : () => setIsAddingItem(false)}
+        onSubmit={editingItem ? handleSaveEditItem : handleAddItem}
         formData={newItem}
         onFormChange={handleFormChange}
         categories={menuCategories}
