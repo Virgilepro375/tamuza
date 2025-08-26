@@ -63,7 +63,9 @@ const Register = () => {
       isUsernameValid,
       isUsernameAvailable,
       passwordLength: formData.password.length,
-      passwordsMatch: formData.password === formData.confirmPassword
+      passwordsMatch: formData.password === formData.confirmPassword,
+      firstName: formData.firstName,
+      lastName: formData.lastName
     });
     
     const usernameValidation = validateUsername(formData.username);
@@ -79,17 +81,8 @@ const Register = () => {
       return;
     }
 
-    if (!isUsernameAvailable) {
-      console.log('Username not available');
-      toast({
-        title: t('auth.registerError'),
-        description: "Ce nom d'utilisateur est déjà pris",
-        variant: "destructive"
-      });
-      return;
-    }
-
     if (!passwordValidation.isValid) {
+      console.log('Password validation failed:', passwordValidation.error);
       toast({
         title: t('message.error'),
         description: passwordValidation.error,
@@ -99,6 +92,7 @@ const Register = () => {
     }
     
     if (formData.password !== formData.confirmPassword) {
+      console.log('Passwords do not match');
       toast({
         title: t('message.error'),
         description: t('password.mismatch'),
@@ -107,23 +101,52 @@ const Register = () => {
       return;
     }
 
+    if (!formData.firstName.trim()) {
+      console.log('First name is required');
+      toast({
+        title: t('message.error'),
+        description: "Le prénom est requis",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!formData.lastName.trim()) {
+      console.log('Last name is required');
+      toast({
+        title: t('message.error'),
+        description: "Le nom de famille est requis",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setLoading(true);
+    console.log('Starting user registration...');
 
     try {
-      const { error } = await signUp(
+      const result = await signUp(
         formData.username,
         formData.password,
         formData.firstName,
         formData.lastName
       );
       
-      if (error) {
+      console.log('SignUp result:', result);
+      
+      if (result.error) {
         let errorMessage = t('auth.registerError');
         
-        if (error.message?.includes('duplicate key value violates unique constraint')) {
+        console.error('Registration error:', result.error);
+        
+        if (result.error.message?.includes('duplicate key value violates unique constraint')) {
           errorMessage = "Ce nom d'utilisateur est déjà pris";
-        } else if (error.message?.includes('Password should be at least 6 characters')) {
+        } else if (result.error.message?.includes('Password should be at least 6 characters')) {
           errorMessage = t('password.minLength');
+        } else if (result.error.message?.includes('Unable to validate email address')) {
+          errorMessage = "Erreur de validation de l'email";
+        } else {
+          errorMessage = result.error.message || t('auth.registerError');
         }
         
         toast({
@@ -132,16 +155,18 @@ const Register = () => {
           variant: "destructive"
         });
       } else {
+        console.log('Registration successful');
         toast({
           title: t('auth.registerSuccess'),
           description: t('message.created')
         });
         navigate('/login');
       }
-    } catch (error) {
+    } catch (error: any) {
+      console.error('Registration catch error:', error);
       toast({
         title: t('message.error'),
-        description: t('auth.registerError'),
+        description: error?.message || t('auth.registerError'),
         variant: "destructive"
       });
     } finally {
