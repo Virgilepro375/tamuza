@@ -26,6 +26,7 @@ interface RestaurantOrder {
     first_name?: string;
     last_name?: string;
     phone?: string;
+    whatsapp_number?: string;
   };
   order_items?: {
     id: string;
@@ -84,7 +85,7 @@ export function RestaurantOrders() {
         .from('orders')
         .select(`
           *,
-          profiles:user_id(first_name, last_name, phone),
+          profiles:user_id(first_name, last_name, phone, whatsapp_number),
           order_items(
             id,
             quantity,
@@ -102,6 +103,9 @@ export function RestaurantOrders() {
       }
 
       console.log('Commandes du restaurant récupérées:', data);
+      console.log('Exemple de données ordre:', data?.[0]);
+      console.log('Exemple de profil client:', data?.[0]?.profiles);
+      console.log('Exemple d\'articles:', data?.[0]?.order_items);
       setOrders((data || []) as RestaurantOrder[]);
     } catch (error) {
       console.error('Erreur:', error);
@@ -452,7 +456,9 @@ export function RestaurantOrders() {
                   </div>
                   <div className="flex items-center gap-2 mb-1">
                     <Phone className="h-4 w-4 text-gray-400" />
-                    <span className="text-sm">{selectedOrder.profiles?.phone || selectedOrder.phone || 'No disponible'}</span>
+                    <span className="text-sm">
+                      {selectedOrder.profiles?.phone || selectedOrder.profiles?.whatsapp_number || selectedOrder.phone || 'No disponible'}
+                    </span>
                   </div>
                   {selectedOrder.delivery_address && (
                     <div className="flex items-center gap-2">

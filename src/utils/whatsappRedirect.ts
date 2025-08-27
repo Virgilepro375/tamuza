@@ -1,6 +1,7 @@
 
 export interface WhatsAppOrderData {
   customerName: string;
+  customerPhone?: string;
   items: Array<{
     name: string;
     quantity: number;
@@ -17,6 +18,7 @@ export interface WhatsAppOrderData {
 export const generateWhatsAppMessage = (orderData: WhatsAppOrderData): string => {
   const { 
     customerName, 
+    customerPhone,
     items, 
     totalAmount, 
     deliveryAddress, 
@@ -34,6 +36,9 @@ export const generateWhatsAppMessage = (orderData: WhatsAppOrderData): string =>
   // Construir el mensaje
   let message = `¡Hola! He realizado un pedido en ${platformName}.\n\n`;
   message += `👤 Cliente: ${customerName}\n`;
+  if (customerPhone) {
+    message += `📞 Teléfono: ${customerPhone}\n`;
+  }
   message += `🛒 Pedido:\n${itemsList}\n\n`;
   message += `💰 Total: ${totalAmount.toLocaleString('es-ES')} FCFA\n`;
   
