@@ -9,7 +9,25 @@
   "cart": "Panier",
   "dashboard": "Tableau de bord",
   "settings": "Paramètres",
-  "menu": "Menu",
+  "menu": {
+    "title": "Menu",
+    "name": "Nom du plat",
+    "descriptionLabel": "Description",
+    "price": "Prix",
+    "category": "Catégorie",
+    "dishImage": "Image du plat",
+    "addDish": "Ajouter un plat",
+    "addCategory": "Ajouter une catégorie",
+    "categoryName": "Nom de la catégorie",
+    "enterCategoryName": "Entrez le nom de la catégorie",
+    "categoryDescriptionPlaceholder": "Description de la catégorie",
+    "cancel": "Annuler",
+    "save": "Enregistrer"
+  },
+  "common": {
+    "cancel": "Annuler",
+    "saving": "Enregistrement..."
+  },
   "categories": "Catégories",
   "items": "Articles",
   "search": "Rechercher",

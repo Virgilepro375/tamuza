@@ -185,6 +185,8 @@ const Cart = () => {
           delivery_address: deliveryAddress,
           delivery_type: deliveryType,
           notes: notes || null,
+          phone: phoneNumber,
+          payment_method: paymentMethod,
           status: 'pending'
         })
         .select()
