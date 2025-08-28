@@ -67,10 +67,46 @@
   "ready": "Ready",
   "delivered": "Delivered",
   "cancelled": "Cancelled",
+  "unit": {
+    "fcfa": "FCFA"
+  },
+  "credentials": {
+    "title": "Change Credentials",
+    "description": "Modify your username and password",
+    "modify": "Modify Credentials",
+    "currentPassword": "Current Password",
+    "currentPasswordPlaceholder": "Enter your current password",
+    "newUsername": "New Username",
+    "newUsernamePlaceholder": "Enter new username", 
+    "newPassword": "New Password (optional)",
+    "newPasswordPlaceholder": "Enter new password",
+    "confirmPassword": "Confirm New Password",
+    "confirmPasswordPlaceholder": "Confirm new password",
+    "notes": "Important Notes:",
+    "note1": "Current password is required to validate changes",
+    "note2": "If you change the password, you will need to sign in again",
+    "note3": "Username must be unique",
+    "modifying": "Modifying...",
+    "modify_action": "Modify",
+    "errors": {
+      "invalidSession": "Invalid session",
+      "currentPasswordRequired": "Current password is required",
+      "usernameRequired": "New username is required",
+      "passwordMismatch": "Passwords do not match",
+      "passwordTooShort": "Password must contain at least 6 characters",
+      "emailNotFound": "User email not found",
+      "incorrectPassword": "Current password is incorrect",
+      "updateError": "Error updating credentials",
+      "profileUpdateError": "Credentials updated but error updating profile"
+    },
+    "success": "Credentials updated successfully",
+    "reconnectInfo": "Please sign in again with your new credentials"
+  },
   "footer": {
     "description": "Your trusted delivery platform",
     "quickLinks": "Quick Links",
     "restaurants": "Restaurants",
+    "login": "Login",
     "register": "Register",
     "information": "Information",
     "about": "About",
@@ -129,8 +165,5 @@
     "delivered": "Delivered",
     "cancelled": "Cancelled",
     "unknown": "Unknown"
-  },
-  "unit": {
-    "fcfa": "FCFA"
   }
 }

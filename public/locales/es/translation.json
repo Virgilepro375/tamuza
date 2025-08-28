@@ -67,10 +67,46 @@
   "ready": "Listo",
   "delivered": "Entregado",
   "cancelled": "Cancelado",
+  "unit": {
+    "fcfa": "FCFA"
+  },
+  "credentials": {
+    "title": "Cambiar Credenciales",
+    "description": "Modifica tu nombre de usuario y contraseña",
+    "modify": "Modificar Credenciales",
+    "currentPassword": "Contraseña Actual",
+    "currentPasswordPlaceholder": "Ingresa tu contraseña actual",
+    "newUsername": "Nuevo Nombre de Usuario",
+    "newUsernamePlaceholder": "Ingresa nuevo nombre de usuario", 
+    "newPassword": "Nueva Contraseña (opcional)",
+    "newPasswordPlaceholder": "Ingresa nueva contraseña",
+    "confirmPassword": "Confirmar Nueva Contraseña",
+    "confirmPasswordPlaceholder": "Confirma nueva contraseña",
+    "notes": "Notas Importantes:",
+    "note1": "La contraseña actual es requerida para validar cambios",
+    "note2": "Si cambias la contraseña, necesitarás iniciar sesión nuevamente",
+    "note3": "El nombre de usuario debe ser único",
+    "modifying": "Modificando...",
+    "modify_action": "Modificar",
+    "errors": {
+      "invalidSession": "Sesión inválida",
+      "currentPasswordRequired": "La contraseña actual es requerida",
+      "usernameRequired": "El nuevo nombre de usuario es requerido",
+      "passwordMismatch": "Las contraseñas no coinciden",
+      "passwordTooShort": "La contraseña debe contener al menos 6 caracteres",
+      "emailNotFound": "Email de usuario no encontrado",
+      "incorrectPassword": "Contraseña actual incorrecta",
+      "updateError": "Error al actualizar credenciales",
+      "profileUpdateError": "Credenciales actualizadas pero error al actualizar perfil"
+    },
+    "success": "Credenciales actualizadas exitosamente",
+    "reconnectInfo": "Por favor inicia sesión nuevamente con tus nuevas credenciales"
+  },
   "footer": {
     "description": "Tu plataforma de entrega de confianza",
     "quickLinks": "Enlaces rápidos",
     "restaurants": "Restaurantes",
+    "login": "Iniciar sesión",
     "register": "Registrarse",
     "information": "Información",
     "about": "Acerca de",
@@ -129,8 +165,5 @@
     "delivered": "Entregado",
     "cancelled": "Cancelado",
     "unknown": "Desconocido"
-  },
-  "unit": {
-    "fcfa": "FCFA"
   }
 }

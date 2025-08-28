@@ -39,28 +39,28 @@ export const ChangeCredentials = () => {
     e.preventDefault();
     
     if (!user || !profile) {
-      toast.error('Session non valide');
+      toast.error(t('credentials.errors.invalidSession'));
       return;
     }
 
     // Validation
     if (!formData.currentPassword) {
-      toast.error('Le mot de passe actuel est requis');
+      toast.error(t('credentials.errors.currentPasswordRequired'));
       return;
     }
 
     if (!formData.newUsername.trim()) {
-      toast.error('Le nouveau nom d\'utilisateur est requis');
+      toast.error(t('credentials.errors.usernameRequired'));
       return;
     }
 
     if (formData.newPassword && formData.newPassword !== formData.confirmPassword) {
-      toast.error('Les mots de passe ne correspondent pas');
+      toast.error(t('credentials.errors.passwordMismatch'));
       return;
     }
 
     if (formData.newPassword && formData.newPassword.length < 6) {
-      toast.error('Le mot de passe doit contenir au moins 6 caractères');
+      toast.error(t('credentials.errors.passwordTooShort'));
       return;
     }
 
@@ -70,7 +70,7 @@ export const ChangeCredentials = () => {
       // Re-authenticate with current credentials
       const currentEmail = user.email;
       if (!currentEmail) {
-        throw new Error('Email utilisateur non trouvé');
+        throw new Error(t('credentials.errors.emailNotFound'));
       }
 
       const { error: signInError } = await supabase.auth.signInWithPassword({
@@ -79,7 +79,7 @@ export const ChangeCredentials = () => {
       });
 
       if (signInError) {
-        throw new Error('Mot de passe actuel incorrect');
+        throw new Error(t('credentials.errors.incorrectPassword'));
       }
 
       // Update credentials via edge function
@@ -97,7 +97,7 @@ export const ChangeCredentials = () => {
       );
 
       if (updateError) {
-        throw new Error(updateError.message || 'Erreur lors de la mise à jour des identifiants');
+        throw new Error(updateError.message || t('credentials.errors.updateError'));
       }
 
       // Update profile if username changed
@@ -109,11 +109,11 @@ export const ChangeCredentials = () => {
 
         if (profileError) {
           console.error('Error updating profile:', profileError);
-          toast.error('Identifiants mis à jour mais erreur lors de la mise à jour du profil');
+          toast.error(t('credentials.errors.profileUpdateError'));
         }
       }
 
-      toast.success('Identifiants mis à jour avec succès');
+      toast.success(t('credentials.success'));
       setIsOpen(false);
       setFormData({
         currentPassword: '',
@@ -124,13 +124,13 @@ export const ChangeCredentials = () => {
 
       // If password was changed, user will need to sign in again
       if (formData.newPassword) {
-        toast.info('Veuillez vous reconnecter avec vos nouveaux identifiants');
+        toast.info(t('credentials.reconnectInfo'));
         await supabase.auth.signOut();
       }
 
     } catch (error: any) {
       console.error('Error changing credentials:', error);
-      toast.error(error.message || 'Erreur lors de la modification des identifiants');
+      toast.error(error.message || t('credentials.errors.updateError'));
     } finally {
       setLoading(false);
     }
@@ -141,34 +141,34 @@ export const ChangeCredentials = () => {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Key className="h-5 w-5" />
-          Changement des identifiants
+          {t('credentials.title')}
         </CardTitle>
       </CardHeader>
       <CardContent>
         <p className="text-sm text-muted-foreground mb-4">
-          Modifiez votre nom d'utilisateur et votre mot de passe
+          {t('credentials.description')}
         </p>
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger asChild>
             <Button variant="outline" className="w-full">
               <Key className="h-4 w-4 mr-2" />
-              Modifier les identifiants
+              {t('credentials.modify')}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Modifier les identifiants</DialogTitle>
+              <DialogTitle>{t('credentials.modify')}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleChangeCredentials} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="current-password">Mot de passe actuel *</Label>
+                <Label htmlFor="current-password">{t('credentials.currentPassword')} *</Label>
                 <div className="relative">
                   <Input
                     id="current-password"
                     type={showPasswords.current ? "text" : "password"}
                     value={formData.currentPassword}
                     onChange={(e) => setFormData(prev => ({ ...prev, currentPassword: e.target.value }))}
-                    placeholder="Entrez votre mot de passe actuel"
+                    placeholder={t('credentials.currentPasswordPlaceholder')}
                     required
                   />
                   <Button
@@ -184,26 +184,26 @@ export const ChangeCredentials = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="new-username">Nouveau nom d'utilisateur *</Label>
+                <Label htmlFor="new-username">{t('credentials.newUsername')} *</Label>
                 <Input
                   id="new-username"
                   type="text"
                   value={formData.newUsername}
                   onChange={(e) => setFormData(prev => ({ ...prev, newUsername: e.target.value }))}
-                  placeholder="Entrez le nouveau nom d'utilisateur"
+                  placeholder={t('credentials.newUsernamePlaceholder')}
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="new-password">Nouveau mot de passe (optionnel)</Label>
+                <Label htmlFor="new-password">{t('credentials.newPassword')}</Label>
                 <div className="relative">
                   <Input
                     id="new-password"
                     type={showPasswords.new ? "text" : "password"}
                     value={formData.newPassword}
                     onChange={(e) => setFormData(prev => ({ ...prev, newPassword: e.target.value }))}
-                    placeholder="Entrez le nouveau mot de passe"
+                    placeholder={t('credentials.newPasswordPlaceholder')}
                   />
                   <Button
                     type="button"
@@ -219,14 +219,14 @@ export const ChangeCredentials = () => {
 
               {formData.newPassword && (
                 <div className="space-y-2">
-                  <Label htmlFor="confirm-password">Confirmer le nouveau mot de passe</Label>
+                  <Label htmlFor="confirm-password">{t('credentials.confirmPassword')}</Label>
                   <div className="relative">
                     <Input
                       id="confirm-password"
                       type={showPasswords.confirm ? "text" : "password"}
                       value={formData.confirmPassword}
                       onChange={(e) => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
-                      placeholder="Confirmez le nouveau mot de passe"
+                      placeholder={t('credentials.confirmPasswordPlaceholder')}
                     />
                     <Button
                       type="button"
@@ -242,20 +242,20 @@ export const ChangeCredentials = () => {
               )}
 
               <div className="bg-muted p-3 rounded text-sm">
-                <p className="font-medium mb-1">Notes importantes :</p>
+                <p className="font-medium mb-1">{t('credentials.notes')}</p>
                 <ul className="text-muted-foreground space-y-1 text-xs">
-                  <li>• Le mot de passe actuel est requis pour valider les changements</li>
-                  <li>• Si vous changez le mot de passe, vous devrez vous reconnecter</li>
-                  <li>• Le nom d'utilisateur doit être unique</li>
+                  <li>• {t('credentials.note1')}</li>
+                  <li>• {t('credentials.note2')}</li>
+                  <li>• {t('credentials.note3')}</li>
                 </ul>
               </div>
 
               <div className="flex gap-2 pt-4">
                 <Button type="submit" disabled={loading} className="flex-1">
-                  {loading ? 'Modification...' : 'Modifier'}
+                  {loading ? t('credentials.modifying') : t('credentials.modify_action')}
                 </Button>
                 <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
-                  Annuler
+                  {t('cancel')}
                 </Button>
               </div>
             </form>
