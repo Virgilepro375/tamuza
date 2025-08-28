@@ -66,5 +66,71 @@
   "preparing": "Preparing",
   "ready": "Ready",
   "delivered": "Delivered",
-  "cancelled": "Cancelled"
+  "cancelled": "Cancelled",
+  "footer": {
+    "description": "Your trusted delivery platform",
+    "quickLinks": "Quick Links",
+    "restaurants": "Restaurants",
+    "register": "Register",
+    "information": "Information",
+    "about": "About",
+    "contact": "Contact",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "rights": "All rights reserved"
+  },
+  "orderConfirmation": {
+    "loading": "Loading...",
+    "confirmed": "Order Confirmed!",
+    "sent": "Your order has been sent to the restaurant",
+    "order": "Order",
+    "notFound": "Order not found",
+    "notFoundDesc": "This order does not exist or is not accessible",
+    "discoverRestaurants": "Discover restaurants",
+    "estimatedTime": "Estimated wait time",
+    "minutes": "20-30 minutes",
+    "deliveryAddress": "Delivery address",
+    "restaurantContact": "Restaurant contact",
+    "orderDetails": "Order details",
+    "total": "Total"
+  },
+  "orderTracking": {
+    "loading": "Loading...",
+    "title": "Order Tracking",
+    "orderNumber": "Order",
+    "notFound": "Order not found",
+    "backToProfile": "Back to profile",
+    "backToHome": "Back to home",
+    "contactSupport": "Contact support",
+    "orderedOn": "Ordered on",
+    "deliveryAddress": "Delivery address",
+    "estimatedTime": "Estimated time",
+    "restaurantContact": "Restaurant contact",
+    "yourDeliverer": "Your deliverer",
+    "orderStatus": "Order status",
+    "orderDetails": "Order details",
+    "inProgress": "In progress...",
+    "step": {
+      "pending": "Order received",
+      "confirmed": "Order confirmed",
+      "preparing": "Preparing",
+      "ready": "Ready for delivery",
+      "readyPickup": "Ready for pickup",
+      "delivering": "Out for delivery",
+      "delivered": "Delivered",
+      "collected": "Collected"
+    }
+  },
+  "orderStatus": {
+    "pending": "Pending",
+    "confirmed": "Confirmed",
+    "preparing": "Preparing",
+    "ready": "Ready",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled",
+    "unknown": "Unknown"
+  },
+  "unit": {
+    "fcfa": "FCFA"
+  }
 }

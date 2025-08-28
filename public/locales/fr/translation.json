@@ -66,5 +66,71 @@
   "preparing": "En préparation",
   "ready": "Prêt",
   "delivered": "Livré",
-  "cancelled": "Annulé"
+  "cancelled": "Annulé",
+  "footer": {
+    "description": "Votre plateforme de livraison de confiance",
+    "quickLinks": "Liens rapides",
+    "restaurants": "Restaurants",
+    "register": "S'inscrire",
+    "information": "Informations",
+    "about": "À propos",
+    "contact": "Contact",
+    "terms": "Conditions d'utilisation",
+    "privacy": "Confidentialité",
+    "rights": "Tous droits réservés"
+  },
+  "orderConfirmation": {
+    "loading": "Chargement...",
+    "confirmed": "Commande confirmée !",
+    "sent": "Votre commande a été envoyée au restaurant",
+    "order": "Commande",
+    "notFound": "Commande introuvable",
+    "notFoundDesc": "Cette commande n'existe pas ou n'est pas accessible",
+    "discoverRestaurants": "Découvrir les restaurants",
+    "estimatedTime": "Temps d'attente estimé",
+    "minutes": "20-30 minutes",
+    "deliveryAddress": "Adresse de livraison",
+    "restaurantContact": "Contact restaurant",
+    "orderDetails": "Détails de la commande",
+    "total": "Total"
+  },
+  "orderTracking": {
+    "loading": "Chargement...",
+    "title": "Suivi de commande",
+    "orderNumber": "Commande",
+    "notFound": "Commande introuvable",
+    "backToProfile": "Retour au profil",
+    "backToHome": "Retour à l'accueil",
+    "contactSupport": "Contacter le support",
+    "orderedOn": "Commandé le",
+    "deliveryAddress": "Adresse de livraison",
+    "estimatedTime": "Heure estimée",
+    "restaurantContact": "Contact restaurant",
+    "yourDeliverer": "Votre livreur",
+    "orderStatus": "Statut de la commande",
+    "orderDetails": "Détails de la commande",
+    "inProgress": "En cours...",
+    "step": {
+      "pending": "Commande reçue",
+      "confirmed": "Commande confirmée",
+      "preparing": "En préparation",
+      "ready": "Prête pour livraison",
+      "readyPickup": "Prête à emporter",
+      "delivering": "En cours de livraison",
+      "delivered": "Livrée",
+      "collected": "Récupérée"
+    }
+  },
+  "orderStatus": {
+    "pending": "En attente",
+    "confirmed": "Confirmée",
+    "preparing": "En préparation",
+    "ready": "Prête",
+    "delivered": "Livrée",
+    "cancelled": "Annulée",
+    "unknown": "Inconnu"
+  },
+  "unit": {
+    "fcfa": "FCFA"
+  }
 }

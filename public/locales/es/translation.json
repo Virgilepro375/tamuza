@@ -66,5 +66,71 @@
   "preparing": "Preparando",
   "ready": "Listo",
   "delivered": "Entregado",
-  "cancelled": "Cancelado"
+  "cancelled": "Cancelado",
+  "footer": {
+    "description": "Tu plataforma de entrega de confianza",
+    "quickLinks": "Enlaces rápidos",
+    "restaurants": "Restaurantes",
+    "register": "Registrarse",
+    "information": "Información",
+    "about": "Acerca de",
+    "contact": "Contacto",
+    "terms": "Términos de servicio",
+    "privacy": "Política de privacidad",
+    "rights": "Todos los derechos reservados"
+  },
+  "orderConfirmation": {
+    "loading": "Cargando...",
+    "confirmed": "¡Pedido Confirmado!",
+    "sent": "Tu pedido ha sido enviado al restaurante",
+    "order": "Pedido",
+    "notFound": "Pedido no encontrado",
+    "notFoundDesc": "Este pedido no existe o no es accesible",
+    "discoverRestaurants": "Descubrir restaurantes",
+    "estimatedTime": "Tiempo de espera estimado",
+    "minutes": "20-30 minutos",
+    "deliveryAddress": "Dirección de entrega",
+    "restaurantContact": "Contacto del restaurante",
+    "orderDetails": "Detalles del pedido",
+    "total": "Total"
+  },
+  "orderTracking": {
+    "loading": "Cargando...",
+    "title": "Seguimiento del pedido",
+    "orderNumber": "Pedido",
+    "notFound": "Pedido no encontrado",
+    "backToProfile": "Volver al perfil",
+    "backToHome": "Volver al inicio",
+    "contactSupport": "Contactar soporte",
+    "orderedOn": "Pedido el",
+    "deliveryAddress": "Dirección de entrega",
+    "estimatedTime": "Tiempo estimado",
+    "restaurantContact": "Contacto del restaurante",
+    "yourDeliverer": "Tu repartidor",
+    "orderStatus": "Estado del pedido",
+    "orderDetails": "Detalles del pedido",
+    "inProgress": "En progreso...",
+    "step": {
+      "pending": "Pedido recibido",
+      "confirmed": "Pedido confirmado",
+      "preparing": "Preparando",
+      "ready": "Listo para entrega",
+      "readyPickup": "Listo para recoger",
+      "delivering": "En camino",
+      "delivered": "Entregado",
+      "collected": "Recogido"
+    }
+  },
+  "orderStatus": {
+    "pending": "Pendiente",
+    "confirmed": "Confirmado",
+    "preparing": "Preparando",
+    "ready": "Listo",
+    "delivered": "Entregado",
+    "cancelled": "Cancelado",
+    "unknown": "Desconocido"
+  },
+  "unit": {
+    "fcfa": "FCFA"
+  }
 }
