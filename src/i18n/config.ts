@@ -242,7 +242,14 @@ const resources = {
         addFirstDish: "Add your first dish",
         searchDish: "Search dishes...",
         description: "No description",
-        others: "Others"
+        others: "Others",
+        name: "Name",
+        dishImage: "Dish Image",
+        category: "Category",
+        price: "Price",
+        descriptionLabel: "Description",
+        enterCategoryName: "Enter category name",
+        categoryDescriptionPlaceholder: "Enter category description (optional)"
       },
       
       navigation: {
@@ -286,7 +293,8 @@ const resources = {
         total: "Total",
         notification: "Order notification",
         backHome: "Back to Home",
-        trackOrder: "Track Order"
+        trackOrder: "Track Order",
+        loading: "Loading..."
       },
       
       orderTracking: {
@@ -308,7 +316,8 @@ const resources = {
           delivering: "Out for Delivery",
           delivered: "Delivered"
         },
-        contactSupport: "Contact Support"
+        contactSupport: "Contact Support",
+        loading: "Loading..."
       },
       
       orderStatus: {
@@ -367,7 +376,59 @@ const resources = {
         fcfa: "FCFA",
         articles: "articles",
         save: "Save",
-        cart: "Cart"
+        cart: "Cart",
+        cancel: "Cancel",
+        saving: "Saving..."
+      },
+      
+      credentials: {
+        title: "Credentials Management",
+        description: "Update your login credentials safely",
+        changeCredentials: "Change credentials",
+        currentPassword: "Current password",
+        currentPasswordPlaceholder: "Enter your current password",
+        currentPasswordHelper: "Required to validate changes",
+        currentPasswordRequired: "Current password is required",
+        newUsername: "New username",
+        newUsernamePlaceholder: "new_username",
+        newUsernameHelper: "Leave blank if you don't want to change the username",
+        newPassword: "New password",
+        newPasswordPlaceholder: "New password",
+        newPasswordHelper: "Password must contain at least 6 characters. Leave blank if you don't want to change it",
+        confirmPassword: "Confirm new password",
+        confirmPasswordPlaceholder: "Confirm password",
+        optional: "optional",
+        passwordMismatch: "Passwords do not match",
+        noChangesError: "Please modify at least one field",
+        userNotFound: "User not found",
+        incorrectCurrentPassword: "Incorrect current password",
+        changeSuccess: "Credentials changed successfully",
+        usernamePasswordChangeSuccess: "Username and password changed successfully",
+        usernameChangeSuccess: "Username changed successfully",
+        passwordChangeSuccess: "Password changed successfully",
+        changeError: "Error changing credentials",
+        changing: "Changing...",
+        usernameChangeNote: "Changing username will require a new login.",
+        modify: "Change Credentials",
+        success: "Credentials updated successfully",
+        reconnectInfo: "You will be signed out and need to log in again",
+        modifying: "Updating...",
+        modify_action: "Update Credentials",
+        notes: "Important Notes:",
+        note1: "Current password is required for security verification",
+        note2: "Username change will require a new login session",
+        note3: "Password must be at least 6 characters long",
+        errors: {
+          invalidSession: "Invalid session",
+          currentPasswordRequired: "Current password is required",
+          usernameRequired: "Username is required",
+          passwordMismatch: "Passwords do not match",
+          passwordTooShort: "Password must be at least 6 characters",
+          emailNotFound: "Email not found",
+          incorrectPassword: "Current password is incorrect",
+          updateError: "Error updating credentials",
+          profileUpdateError: "Error updating profile"
+        }
       },
       
       username: {
@@ -391,7 +452,8 @@ const resources = {
         contact: "Contact",
         terms: "Terms of Service",
         privacy: "Privacy Policy",
-        rights: "All rights reserved"
+        rights: "All rights reserved",
+        login: "Login"
       },
       
       payment: {
@@ -643,7 +705,14 @@ const resources = {
         addFirstDish: "Ajoutez votre premier plat",
         searchDish: "Rechercher des plats...",
         description: "Aucune description",
-        others: "Autres"
+        others: "Autres",
+        name: "Nom",
+        dishImage: "Image du plat",
+        category: "Catégorie",
+        price: "Prix",
+        descriptionLabel: "Description",
+        enterCategoryName: "Entrez le nom de la catégorie",
+        categoryDescriptionPlaceholder: "Entrez la description de la catégorie (optionnel)"
       },
       
       navigation: {
@@ -687,7 +756,8 @@ const resources = {
         total: "Total",
         notification: "Notification de commande",
         backHome: "Retour à l'accueil",
-        trackOrder: "Suivre la commande"
+        trackOrder: "Suivre la commande",
+        loading: "Chargement..."
       },
       
       orderTracking: {
@@ -709,7 +779,8 @@ const resources = {
           delivering: "En cours de livraison",
           delivered: "Livré"
         },
-        contactSupport: "Contacter le support"
+        contactSupport: "Contacter le support",
+        loading: "Chargement..."
       },
       
       orderStatus: {
@@ -768,7 +839,59 @@ const resources = {
         fcfa: "FCFA",
         articles: "articles",
         save: "Enregistrer",
-        cart: "Panier"
+        cart: "Panier",
+        cancel: "Annuler",
+        saving: "Enregistrement..."
+      },
+      
+      credentials: {
+        title: "Gestion des Identifiants",
+        description: "Mettez à jour vos identifiants de connexion en toute sécurité",
+        changeCredentials: "Changer les identifiants",
+        currentPassword: "Mot de passe actuel",
+        currentPasswordPlaceholder: "Saisissez votre mot de passe actuel",
+        currentPasswordHelper: "Requis pour valider les modifications",
+        currentPasswordRequired: "Le mot de passe actuel est requis",
+        newUsername: "Nouveau nom d'utilisateur",
+        newUsernamePlaceholder: "nouveau_nom_utilisateur",
+        newUsernameHelper: "Laissez vide si vous ne souhaitez pas changer le nom d'utilisateur",
+        newPassword: "Nouveau mot de passe",
+        newPasswordPlaceholder: "Nouveau mot de passe",
+        newPasswordHelper: "Le mot de passe doit contenir au moins 6 caractères. Laissez vide si vous ne souhaitez pas le changer",
+        confirmPassword: "Confirmer le nouveau mot de passe",
+        confirmPasswordPlaceholder: "Confirmer le mot de passe",
+        optional: "optionnel",
+        passwordMismatch: "Les mots de passe ne correspondent pas",
+        noChangesError: "Veuillez modifier au moins un champ",
+        userNotFound: "Utilisateur non trouvé",
+        incorrectCurrentPassword: "Mot de passe actuel incorrect",
+        changeSuccess: "Identifiants modifiés avec succès",
+        usernamePasswordChangeSuccess: "Nom d'utilisateur et mot de passe modifiés avec succès",
+        usernameChangeSuccess: "Nom d'utilisateur modifié avec succès",
+        passwordChangeSuccess: "Mot de passe modifié avec succès",
+        changeError: "Erreur lors de la modification des identifiants",
+        changing: "Modification...",
+        usernameChangeNote: "Le changement de nom d'utilisateur nécessitera une nouvelle connexion.",
+        modify: "Changer les identifiants",
+        success: "Identifiants mis à jour avec succès",
+        reconnectInfo: "Vous allez être déconnecté et devrez vous reconnecter",
+        modifying: "Mise à jour...",
+        modify_action: "Mettre à jour les identifiants",
+        notes: "Notes importantes :",
+        note1: "Le mot de passe actuel est requis pour la vérification de sécurité",
+        note2: "Le changement de nom d'utilisateur nécessitera une nouvelle session de connexion",
+        note3: "Le mot de passe doit contenir au moins 6 caractères",
+        errors: {
+          invalidSession: "Session invalide",
+          currentPasswordRequired: "Le mot de passe actuel est requis",
+          usernameRequired: "Le nom d'utilisateur est requis",
+          passwordMismatch: "Les mots de passe ne correspondent pas",
+          passwordTooShort: "Le mot de passe doit contenir au moins 6 caractères",
+          emailNotFound: "Email non trouvé",
+          incorrectPassword: "Le mot de passe actuel est incorrect",
+          updateError: "Erreur lors de la mise à jour des identifiants",
+          profileUpdateError: "Erreur lors de la mise à jour du profil"
+        }
       },
       
       username: {
@@ -792,7 +915,8 @@ const resources = {
         contact: "Contact",
         terms: "Conditions d'utilisation",
         privacy: "Politique de confidentialité",
-        rights: "Tous droits réservés"
+        rights: "Tous droits réservés",
+        login: "Connexion"
       },
       
       payment: {
@@ -1044,7 +1168,14 @@ const resources = {
         addFirstDish: "Agrega tu primer plato",
         searchDish: "Buscar platos...",
         description: "Sin descripción",
-        others: "Otros"
+        others: "Otros",
+        name: "Nombre",
+        dishImage: "Imagen del plato",
+        category: "Categoría",
+        price: "Precio",
+        descriptionLabel: "Descripción",
+        enterCategoryName: "Ingrese el nombre de la categoría",
+        categoryDescriptionPlaceholder: "Ingrese la descripción de la categoría (opcional)"
       },
       
       navigation: {
@@ -1088,7 +1219,8 @@ const resources = {
         total: "Total",
         notification: "Notificación de pedido",
         backHome: "Volver al inicio",
-        trackOrder: "Rastrear pedido"
+        trackOrder: "Rastrear pedido",
+        loading: "Cargando..."
       },
       
       orderTracking: {
@@ -1110,7 +1242,8 @@ const resources = {
           delivering: "En camino",
           delivered: "Entregado"
         },
-        contactSupport: "Contactar soporte"
+        contactSupport: "Contactar soporte",
+        loading: "Cargando..."
       },
       
       orderStatus: {
@@ -1169,7 +1302,59 @@ const resources = {
         fcfa: "FCFA",
         articles: "artículos",
         save: "Guardar",
-        cart: "Carrito"
+        cart: "Carrito",
+        cancel: "Cancelar",
+        saving: "Guardando..."
+      },
+      
+      credentials: {
+        title: "Gestión de Credenciales",
+        description: "Actualice sus credenciales de acceso de forma segura",
+        changeCredentials: "Cambiar credenciales",
+        currentPassword: "Contraseña actual",
+        currentPasswordPlaceholder: "Ingrese su contraseña actual",
+        currentPasswordHelper: "Requerido para validar los cambios",
+        currentPasswordRequired: "La contraseña actual es requerida",
+        newUsername: "Nuevo nombre de usuario",
+        newUsernamePlaceholder: "nuevo_usuario",
+        newUsernameHelper: "Deje en blanco si no desea cambiar el nombre de usuario",
+        newPassword: "Nueva contraseña",
+        newPasswordPlaceholder: "Nueva contraseña",
+        newPasswordHelper: "La contraseña debe tener al menos 6 caracteres. Deje en blanco si no desea cambiarla",
+        confirmPassword: "Confirmar nueva contraseña",
+        confirmPasswordPlaceholder: "Confirmar contraseña",
+        optional: "opcional",
+        passwordMismatch: "Las contraseñas no coinciden",
+        noChangesError: "Por favor modifique al menos un campo",
+        userNotFound: "Usuario no encontrado",
+        incorrectCurrentPassword: "Contraseña actual incorrecta",
+        changeSuccess: "Credenciales modificadas con éxito",
+        usernamePasswordChangeSuccess: "Nombre de usuario y contraseña modificados con éxito",
+        usernameChangeSuccess: "Nombre de usuario modificado con éxito",
+        passwordChangeSuccess: "Contraseña modificada con éxito",
+        changeError: "Error al modificar las credenciales",
+        changing: "Modificando...",
+        usernameChangeNote: "El cambio de nombre de usuario requerirá un nuevo inicio de sesión.",
+        modify: "Cambiar credenciales",
+        success: "Credenciales actualizadas exitosamente",
+        reconnectInfo: "Será desconectado y necesitará iniciar sesión nuevamente",
+        modifying: "Actualizando...",
+        modify_action: "Actualizar credenciales",
+        notes: "Notas importantes:",
+        note1: "La contraseña actual es requerida para verificación de seguridad",
+        note2: "El cambio de nombre de usuario requerirá una nueva sesión de acceso",
+        note3: "La contraseña debe tener al menos 6 caracteres",
+        errors: {
+          invalidSession: "Sesión inválida",
+          currentPasswordRequired: "La contraseña actual es requerida",
+          usernameRequired: "El nombre de usuario es requerido",
+          passwordMismatch: "Las contraseñas no coinciden",
+          passwordTooShort: "La contraseña debe tener al menos 6 caracteres",
+          emailNotFound: "Email no encontrado",
+          incorrectPassword: "La contraseña actual es incorrecta",
+          updateError: "Error al actualizar las credenciales",
+          profileUpdateError: "Error al actualizar el perfil"
+        }
       },
       
       username: {
@@ -1193,7 +1378,8 @@ const resources = {
         contact: "Contacto",
         terms: "Términos de servicio",
         privacy: "Política de privacidad",
-        rights: "Todos los derechos reservados"
+        rights: "Todos los derechos reservados",
+        login: "Iniciar sesión"
       },
       
       payment: {
