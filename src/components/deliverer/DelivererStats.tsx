@@ -51,13 +51,13 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ delivererId }) =
 
       // Calculate stats
       const totalDeliveries = deliveries?.length || 0;
-      const totalEarnings = deliveries?.reduce((sum, d) => sum + (parseFloat(d.delivery_fee?.toString() || '0') || 0), 0) || 0;
+      const totalEarnings = deliveries?.reduce((sum, d) => sum + (parseFloat(d.delivery_fee) || 0), 0) || 0;
       
       const todayDeliveries = deliveries?.filter(d => 
         new Date(d.completed_at) >= todayStart && new Date(d.completed_at) < todayEnd
       ) || [];
       
-      const todayEarningsAmount = todayDeliveries.reduce((sum, d) => sum + (parseFloat(d.delivery_fee?.toString() || '0') || 0), 0);
+      const todayEarningsAmount = todayDeliveries.reduce((sum, d) => sum + (parseFloat(d.delivery_fee) || 0), 0);
 
       // Get deliverer rating
       const { data: delivererData } = await supabase
