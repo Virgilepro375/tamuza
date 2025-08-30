@@ -25,6 +25,7 @@ import AdminPlanning from '@/pages/AdminPlanning';
 import RestaurantDashboard from '@/pages/RestaurantDashboard';
 import CreateRestaurant from '@/pages/CreateRestaurant';
 import NotFound from '@/pages/NotFound';
+import DelivererDashboard from '@/pages/DelivererDashboard';
 import { AuthGuard } from '@/components/AuthGuard';
 import { AdminGuard } from '@/components/AdminGuard';
 import './App.css';
@@ -64,6 +65,9 @@ function App() {
             <Route path="/restaurant-dashboard" element={<AuthGuard><RestaurantDashboard /></AuthGuard>} />
             <Route path="/restaurant-dashboard/:id" element={<AuthGuard><RestaurantDashboard /></AuthGuard>} />
             <Route path="/create-restaurant" element={<AuthGuard><CreateRestaurant /></AuthGuard>} />
+            
+            {/* Deliverer Routes */}
+            <Route path="/deliverer-dashboard" element={<AuthGuard><DelivererDashboard /></AuthGuard>} />
             
             <Route path="*" element={<NotFound />} />
           </Routes>

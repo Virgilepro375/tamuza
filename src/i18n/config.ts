@@ -463,6 +463,92 @@ const resources = {
         mobileMoneyDesc: "Pay with mobile money",
         card: "Credit Card",
         cardDesc: "Pay with credit/debit card"
+      },
+
+      deliverer: {
+        dashboard: "Deliverer Dashboard",
+        availability: "Availability",
+        online: "Online",
+        offline: "Offline",
+        available: "Available",
+        unavailable: "Unavailable",
+        toggleAvailability: "Toggle Availability",
+        currentStatus: "Current Status",
+        
+        orders: {
+          title: "Orders",
+          pending: "Pending Orders",
+          accepted: "Accepted Orders",
+          history: "Order History",
+          noPendingOrders: "No pending orders",
+          noAcceptedOrders: "No accepted orders", 
+          noHistoryOrders: "No order history",
+          newOrdersWillAppear: "New orders will appear here",
+          acceptedOrdersWillAppear: "Accepted orders will appear here",
+          deliveredOrdersWillAppear: "Delivered orders will appear here"
+        },
+
+        orderDetails: {
+          restaurant: "Restaurant",
+          customer: "Customer",
+          address: "Address",
+          distance: "Distance",
+          deliveryFee: "Delivery Fee",
+          commission: "Commission",
+          estimatedTime: "Estimated Time",
+          orderTotal: "Order Total",
+          accept: "Accept",
+          decline: "Decline",
+          navigate: "Navigate",
+          call: "Call",
+          
+          status: {
+            assigned: "Assigned to you",
+            accepted: "Accepted",
+            pickingUp: "Picking up",
+            delivering: "Delivering",
+            delivered: "Delivered"
+          },
+
+          steps: {
+            arrivedAtRestaurant: "Arrived at Restaurant",
+            pickedUpOrder: "Picked up Order", 
+            enRoute: "En Route",
+            delivered: "Delivered"
+          }
+        },
+
+        stats: {
+          title: "Statistics",
+          todayEarnings: "Today's Earnings",
+          totalDeliveries: "Total Deliveries",
+          averageRating: "Average Rating",
+          completionRate: "Completion Rate",
+          todayDeliveries: "Today's Deliveries",
+          weeklyEarnings: "Weekly Earnings",
+          balance: "Current Balance",
+          earnings: "Earnings"
+        },
+
+        profile: {
+          title: "Profile",
+          personalInfo: "Personal Information",
+          name: "Name",
+          phone: "Phone",
+          whatsapp: "WhatsApp",
+          vehicle: "Vehicle",
+          zone: "Zone",
+          earnings: "Earnings",
+          paymentHistory: "Payment History",
+          settings: "Settings",
+          language: "Language"
+        },
+
+        navigation: {
+          toRestaurant: "Navigate to Restaurant",
+          toCustomer: "Navigate to Customer",
+          openMaps: "Open in Maps"
+        }
       }
     }
   },
@@ -926,6 +1012,92 @@ const resources = {
         mobileMoneyDesc: "Payer avec mobile money",
         card: "Carte bancaire",
         cardDesc: "Payer avec carte de crédit/débit"
+      },
+
+      deliverer: {
+        dashboard: "Tableau de bord Livreur",
+        availability: "Disponibilité",
+        online: "En ligne",
+        offline: "Hors ligne",
+        available: "Disponible",
+        unavailable: "Indisponible",
+        toggleAvailability: "Basculer la disponibilité",
+        currentStatus: "Statut actuel",
+        
+        orders: {
+          title: "Commandes",
+          pending: "Commandes en attente",
+          accepted: "Commandes acceptées",
+          history: "Historique des commandes",
+          noPendingOrders: "Aucune commande en attente",
+          noAcceptedOrders: "Aucune commande acceptée", 
+          noHistoryOrders: "Aucun historique de commandes",
+          newOrdersWillAppear: "Les nouvelles commandes apparaîtront ici",
+          acceptedOrdersWillAppear: "Les commandes acceptées apparaîtront ici",
+          deliveredOrdersWillAppear: "Les commandes livrées apparaîtront ici"
+        },
+
+        orderDetails: {
+          restaurant: "Restaurant",
+          customer: "Client",
+          address: "Adresse",
+          distance: "Distance",
+          deliveryFee: "Frais de livraison",
+          commission: "Commission",
+          estimatedTime: "Temps estimé",
+          orderTotal: "Total de la commande",
+          accept: "Accepter",
+          decline: "Refuser",
+          navigate: "Naviguer",
+          call: "Appeler",
+          
+          status: {
+            assigned: "Assigné à vous",
+            accepted: "Accepté",
+            pickingUp: "Récupération en cours",
+            delivering: "En livraison",
+            delivered: "Livré"
+          },
+
+          steps: {
+            arrivedAtRestaurant: "Arrivé au restaurant",
+            pickedUpOrder: "Commande récupérée", 
+            enRoute: "En route",
+            delivered: "Livré"
+          }
+        },
+
+        stats: {
+          title: "Statistiques",
+          todayEarnings: "Gains d'aujourd'hui",
+          totalDeliveries: "Total des livraisons",
+          averageRating: "Note moyenne",
+          completionRate: "Taux de completion",
+          todayDeliveries: "Livraisons d'aujourd'hui",
+          weeklyEarnings: "Gains hebdomadaires",
+          balance: "Solde actuel",
+          earnings: "Gains"
+        },
+
+        profile: {
+          title: "Profil",
+          personalInfo: "Informations personnelles",
+          name: "Nom",
+          phone: "Téléphone",
+          whatsapp: "WhatsApp",
+          vehicle: "Véhicule",
+          zone: "Zone",
+          earnings: "Gains",
+          paymentHistory: "Historique des paiements",
+          settings: "Paramètres",
+          language: "Langue"
+        },
+
+        navigation: {
+          toRestaurant: "Naviguer vers le restaurant",
+          toCustomer: "Naviguer vers le client",
+          openMaps: "Ouvrir dans Maps"
+        }
       }
     }
   },
@@ -1389,6 +1561,92 @@ const resources = {
         mobileMoneyDesc: "Pagar con dinero móvil",
         card: "Tarjeta de crédito",
         cardDesc: "Pagar con tarjeta de crédito/débito"
+      },
+
+      deliverer: {
+        dashboard: "Panel de Repartidor",
+        availability: "Disponibilidad",
+        online: "En línea",
+        offline: "Desconectado",
+        available: "Disponible",
+        unavailable: "No disponible",
+        toggleAvailability: "Cambiar disponibilidad",
+        currentStatus: "Estado actual",
+        
+        orders: {
+          title: "Pedidos",
+          pending: "Pedidos pendientes",
+          accepted: "Pedidos aceptados",
+          history: "Historial de pedidos",
+          noPendingOrders: "No hay pedidos pendientes",
+          noAcceptedOrders: "No hay pedidos aceptados", 
+          noHistoryOrders: "No hay historial de pedidos",
+          newOrdersWillAppear: "Los nuevos pedidos aparecerán aquí",
+          acceptedOrdersWillAppear: "Los pedidos aceptados aparecerán aquí",
+          deliveredOrdersWillAppear: "Los pedidos entregados aparecerán aquí"
+        },
+
+        orderDetails: {
+          restaurant: "Restaurante",
+          customer: "Cliente",
+          address: "Dirección",
+          distance: "Distancia",
+          deliveryFee: "Tarifa de entrega",
+          commission: "Comisión",
+          estimatedTime: "Tiempo estimado",
+          orderTotal: "Total del pedido",
+          accept: "Aceptar",
+          decline: "Rechazar",
+          navigate: "Navegar",
+          call: "Llamar",
+          
+          status: {
+            assigned: "Asignado a ti",
+            accepted: "Aceptado",
+            pickingUp: "Recogiendo",
+            delivering: "Entregando",
+            delivered: "Entregado"
+          },
+
+          steps: {
+            arrivedAtRestaurant: "Llegado al restaurante",
+            pickedUpOrder: "Pedido recogido", 
+            enRoute: "En camino",
+            delivered: "Entregado"
+          }
+        },
+
+        stats: {
+          title: "Estadísticas",
+          todayEarnings: "Ganancias de hoy",
+          totalDeliveries: "Total de entregas",
+          averageRating: "Calificación promedio",
+          completionRate: "Tasa de finalización",
+          todayDeliveries: "Entregas de hoy",
+          weeklyEarnings: "Ganancias semanales",
+          balance: "Saldo actual",
+          earnings: "Ganancias"
+        },
+
+        profile: {
+          title: "Perfil",
+          personalInfo: "Información personal",
+          name: "Nombre",
+          phone: "Teléfono",
+          whatsapp: "WhatsApp",
+          vehicle: "Vehículo",
+          zone: "Zona",
+          earnings: "Ganancias",
+          paymentHistory: "Historial de pagos",
+          settings: "Configuraciones",
+          language: "Idioma"
+        },
+
+        navigation: {
+          toRestaurant: "Navegar al restaurante",
+          toCustomer: "Navegar al cliente",
+          openMaps: "Abrir en Maps"
+        }
       }
     }
   }
