@@ -80,48 +80,142 @@ export type Database = {
         }
         Relationships: []
       }
+      deliverer_earnings: {
+        Row: {
+          amount: number
+          created_at: string | null
+          deliverer_id: string | null
+          description: string | null
+          id: string
+          order_id: string | null
+          type: string
+          updated_at: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string | null
+          deliverer_id?: string | null
+          description?: string | null
+          id?: string
+          order_id?: string | null
+          type: string
+          updated_at?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          deliverer_id?: string | null
+          description?: string | null
+          id?: string
+          order_id?: string | null
+          type?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliverer_earnings_deliverer_id_fkey"
+            columns: ["deliverer_id"]
+            isOneToOne: false
+            referencedRelation: "deliverers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deliverer_earnings_deliverer_id_fkey"
+            columns: ["deliverer_id"]
+            isOneToOne: false
+            referencedRelation: "deliverers_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deliverer_earnings_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       deliverers: {
         Row: {
+          bank_account_number: string | null
+          birth_date: string | null
           created_at: string | null
           deliveries_count: number | null
+          earnings_balance: number | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
+          first_name: string | null
           id: string
+          identity_document_url: string | null
           is_available: boolean | null
+          last_earnings_payout: string | null
+          last_name: string | null
+          license_document_url: string | null
           name: string
           phone: string
+          profile_photo_url: string | null
           rating: number | null
           status: string | null
+          total_earnings: number | null
           updated_at: string | null
           user_id: string | null
+          username: string | null
           vehicle: string
           whatsapp_number: string
           zone: string
         }
         Insert: {
+          bank_account_number?: string | null
+          birth_date?: string | null
           created_at?: string | null
           deliveries_count?: number | null
+          earnings_balance?: number | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          first_name?: string | null
           id?: string
+          identity_document_url?: string | null
           is_available?: boolean | null
+          last_earnings_payout?: string | null
+          last_name?: string | null
+          license_document_url?: string | null
           name: string
           phone: string
+          profile_photo_url?: string | null
           rating?: number | null
           status?: string | null
+          total_earnings?: number | null
           updated_at?: string | null
           user_id?: string | null
+          username?: string | null
           vehicle?: string
           whatsapp_number: string
           zone: string
         }
         Update: {
+          bank_account_number?: string | null
+          birth_date?: string | null
           created_at?: string | null
           deliveries_count?: number | null
+          earnings_balance?: number | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          first_name?: string | null
           id?: string
+          identity_document_url?: string | null
           is_available?: boolean | null
+          last_earnings_payout?: string | null
+          last_name?: string | null
+          license_document_url?: string | null
           name?: string
           phone?: string
+          profile_photo_url?: string | null
           rating?: number | null
           status?: string | null
+          total_earnings?: number | null
           updated_at?: string | null
           user_id?: string | null
+          username?: string | null
           vehicle?: string
           whatsapp_number?: string
           zone?: string
