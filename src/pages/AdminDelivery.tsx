@@ -10,6 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { useDeliverers, Deliverer } from '@/hooks/useDeliverers';
+import { DelivererCreationForm } from '@/components/deliverer/DelivererCreationForm';
 import { supabase } from '@/integrations/supabase/client';
 import {
   Truck,
@@ -28,6 +29,7 @@ const AdminDelivery = () => {
   const [isAddingDeliverer, setIsAddingDeliverer] = useState(false);
   const [isEditingDeliverer, setIsEditingDeliverer] = useState(false);
   const [isViewingDeliverer, setIsViewingDeliverer] = useState(false);
+  const [showFullCreationForm, setShowFullCreationForm] = useState(false);
   const [selectedDeliverer, setSelectedDeliverer] = useState<Deliverer | null>(null);
   const [delivererForm, setDelivererForm] = useState({
     name: '',
@@ -218,16 +220,25 @@ const AdminDelivery = () => {
           <div className="px-6 py-4">
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-bold text-gray-900">Gestion des livreurs</h1>
-              <Dialog open={isAddingDeliverer} onOpenChange={(open) => {
-                setIsAddingDeliverer(open);
-                if (!open) resetForm();
-              }}>
-                <DialogTrigger asChild>
-                  <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
-                    <Plus className="h-4 w-4 mr-2" />
-                    Nouveau livreur
-                  </Button>
-                </DialogTrigger>
+              <div className="flex gap-2">
+                <Button 
+                  onClick={() => setShowFullCreationForm(true)}
+                  className="bg-primary hover:bg-primary/90"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Nouveau livreur complet
+                </Button>
+                
+                <Dialog open={isAddingDeliverer} onOpenChange={(open) => {
+                  setIsAddingDeliverer(open);
+                  if (!open) resetForm();
+                }}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Ajout rapide
+                    </Button>
+                  </DialogTrigger>
                 <DialogContent className="max-w-md">
                   <DialogHeader>
                     <DialogTitle>Ajouter un livreur</DialogTitle>
@@ -302,6 +313,7 @@ const AdminDelivery = () => {
                   </div>
                 </DialogContent>
               </Dialog>
+              </div>
             </div>
           </div>
         </header>
@@ -403,6 +415,21 @@ const AdminDelivery = () => {
           </Card>
         </main>
       </div>
+      
+      {/* Formulaire complet de création */}
+      {showFullCreationForm && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg max-h-[90vh] overflow-y-auto">
+            <DelivererCreationForm
+              onSuccess={() => {
+                setShowFullCreationForm(false);
+                fetchDeliverers();
+              }}
+              onCancel={() => setShowFullCreationForm(false)}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Dialog pour voir les détails */}
       <Dialog open={isViewingDeliverer} onOpenChange={setIsViewingDeliverer}>

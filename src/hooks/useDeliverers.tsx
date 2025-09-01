@@ -5,6 +5,9 @@ import { supabase } from '@/integrations/supabase/client';
 export interface Deliverer {
   id: string;
   name: string;
+  first_name?: string;
+  last_name?: string;
+  username?: string;
   phone: string;
   whatsapp_number: string;
   zone: string;
@@ -14,6 +17,16 @@ export interface Deliverer {
   vehicle: string;
   is_available: boolean;
   user_id?: string;
+  profile_photo_url?: string;
+  identity_document_url?: string;
+  license_document_url?: string;
+  birth_date?: string;
+  emergency_contact_name?: string;
+  emergency_contact_phone?: string;
+  bank_account_number?: string;
+  earnings_balance?: number;
+  total_earnings?: number;
+  last_earnings_payout?: string;
   created_at: string;
   updated_at: string;
 }
