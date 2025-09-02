@@ -355,7 +355,7 @@ const resources = {
         stats: {
           totalOrders: "Total Orders",
           newClients: "New Clients",
-          activeRestaurant: "Active Restaurants", 
+          activeRestaurants: "Active Restaurants", 
           revenue: "Revenue",
           totalRevenue: "Total Revenue", 
           today: "Today",
@@ -627,6 +627,26 @@ const resources = {
       button: {
         save: "Enregistrer",
         cancel: "Annuler"
+      },
+
+      settings: {
+        general: "Paramètres généraux",
+        delivery: "Paramètres de livraison", 
+        notifications: "Notifications",
+        maintenance: "Maintenance",
+        language: "Langue",
+        siteName: "Nom du site",
+        siteDescription: "Description du site",
+        adminEmail: "Email administrateur",
+        supportPhone: "Téléphone support",
+        deliveryFee: "Frais de livraison",
+        minOrder: "Commande minimum",
+        maxDistance: "Distance maximum",
+        emailNotifications: "Notifications email", 
+        smsNotifications: "Notifications SMS",
+        maintenanceMode: "Mode maintenance",
+        autoAcceptOrders: "Accepter automatiquement",
+        defaultLanguage: "Langue par défaut"
       },
       
       home: {
@@ -904,10 +924,10 @@ const resources = {
         stats: {
           totalOrders: "Total Commandes",
           newClients: "Nouveaux Clients",
-          activeRestaurant: "Restaurants Actifs", 
+          activeRestaurants: "Restaurants Actifs", 
           revenue: "Revenus",
           totalRevenue: "Revenus Totaux",
-          today: "Aujourd'hui", 
+          today: "Aujourd'hui",
           pending: "En Attente",
           delivered: "Livrées",
           uniqueClients: "Clients Uniques", 
@@ -1176,6 +1196,26 @@ const resources = {
       button: {
         save: "Guardar",
         cancel: "Cancelar"
+      },
+
+      settings: {
+        general: "Configuración general",
+        delivery: "Configuración de entrega", 
+        notifications: "Notificaciones",
+        maintenance: "Mantenimiento",
+        language: "Idioma",
+        siteName: "Nombre del sitio",
+        siteDescription: "Descripción del sitio",
+        adminEmail: "Email administrador",
+        supportPhone: "Teléfono soporte",
+        deliveryFee: "Tarifa de entrega",
+        minOrder: "Pedido mínimo",
+        maxDistance: "Distancia máxima",
+        emailNotifications: "Notificaciones email", 
+        smsNotifications: "Notificaciones SMS",
+        maintenanceMode: "Modo mantenimiento",
+        autoAcceptOrders: "Aceptar automáticamente",
+        defaultLanguage: "Idioma por defecto"
       },
       
       home: {
@@ -1453,7 +1493,7 @@ const resources = {
         stats: {
           totalOrders: "Total Pedidos",
           newClients: "Nuevos Clientes",
-          activeRestaurant: "Restaurantes Activos", 
+          activeRestaurants: "Restaurantes Activos", 
           revenue: "Ingresos",
           totalRevenue: "Ingresos Totales",
           today: "Hoy",
