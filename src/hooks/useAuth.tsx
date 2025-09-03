@@ -11,7 +11,7 @@ interface UserProfile {
   last_name: string | null;
   phone: string | null;
   whatsapp_number: string | null;
-  user_type: 'client' | 'restaurant' | 'admin';
+  user_type: 'client' | 'restaurant' | 'admin' | 'deliverer';
   created_at: string;
   updated_at: string;
 }

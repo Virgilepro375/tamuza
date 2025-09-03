@@ -17,7 +17,7 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
-  const { signIn, user } = useAuth();
+  const { signIn, user, profile } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
   const navigate = useNavigate();
@@ -32,10 +32,21 @@ const Login = () => {
   }, [searchParams]);
 
   useEffect(() => {
-    if (user) {
-      navigate(nextParam || '/');
+    if (user && profile) {
+      let redirectPath = nextParam || '/';
+      
+      // Redirect based on user type
+      if (profile.user_type === 'deliverer') {
+        redirectPath = '/deliverer-dashboard';
+      } else if (profile.user_type === 'admin') {
+        redirectPath = '/admin';
+      } else if (profile.user_type === 'restaurant') {
+        redirectPath = '/restaurant-dashboard';
+      }
+      
+      navigate(redirectPath);
     }
-  }, [user, navigate, nextParam]);
+  }, [user, profile, navigate, nextParam]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

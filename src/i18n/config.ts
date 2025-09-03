@@ -1697,7 +1697,7 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    fallbackLng: 'fr',
+    fallbackLng: 'es',
     debug: false,
     
     interpolation: {
