@@ -28,6 +28,7 @@ import NotFound from '@/pages/NotFound';
 import DelivererDashboard from '@/pages/DelivererDashboard';
 import { AuthGuard } from '@/components/AuthGuard';
 import { AdminGuard } from '@/components/AdminGuard';
+import { DelivererGuard } from '@/components/DelivererGuard';
 import './App.css';
 
 const queryClient = new QueryClient();
@@ -67,7 +68,7 @@ function App() {
             <Route path="/create-restaurant" element={<AuthGuard><CreateRestaurant /></AuthGuard>} />
             
             {/* Deliverer Routes */}
-            <Route path="/deliverer-dashboard" element={<AuthGuard><DelivererDashboard /></AuthGuard>} />
+            <Route path="/deliverer-dashboard" element={<DelivererGuard><DelivererDashboard /></DelivererGuard>} />
             
             <Route path="*" element={<NotFound />} />
           </Routes>

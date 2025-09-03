@@ -6,6 +6,7 @@ import { DelivererStats } from '@/components/deliverer/DelivererStats';
 import { DelivererProfile } from '@/components/deliverer/DelivererProfile';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useDeliverers } from '@/hooks/useDeliverers';
+import { useAuth } from '@/hooks/useAuth';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Truck, BarChart3, User } from 'lucide-react';
@@ -13,21 +14,22 @@ import { Truck, BarChart3, User } from 'lucide-react';
 const DelivererDashboard = () => {
   const { t } = useLanguage();
   const { deliverers, updateDelivererStatus } = useDeliverers();
+  const { profile, user } = useAuth();
   const [activeTab, setActiveTab] = useState('orders');
 
-  // Mock data for development - in a real app this would come from useAuth or similar
+  // Use real user data or create mock deliverer data based on authenticated user
   const currentDeliverer = {
-    id: '1',
-    name: 'Jean Dupont',
-    phone: '+237 123 456 789',
-    whatsapp_number: '+237 123 456 789',
+    id: user?.id || '1',
+    name: profile ? `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'Livreur' : 'Livreur',
+    phone: profile?.phone || '+237 123 456 789',
+    whatsapp_number: profile?.whatsapp_number || profile?.phone || '+237 123 456 789',
     zone: 'Centre-ville',
     rating: 4.8,
     deliveries_count: 156,
     status: 'online' as const,
     vehicle: 'Moto',
     is_available: true,
-    user_id: 'user-1',
+    user_id: user?.id || 'user-1',
     created_at: '2024-01-01',
     updated_at: '2024-01-01'
   };
