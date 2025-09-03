@@ -1692,17 +1692,19 @@ const resources = {
   }
 };
 
-i18n
+const initPromise = i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources,
     fallbackLng: 'fr',
     debug: false,
+    lng: 'fr', // Set default language explicitly
     
     interpolation: {
       escapeValue: false,
     },
   });
 
+export { initPromise };
 export default i18n;
