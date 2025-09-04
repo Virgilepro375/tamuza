@@ -9,10 +9,13 @@ export const useLanguage = () => {
 
   // Appliquer la langue par défaut au chargement si aucune préférence utilisateur n'existe
   useEffect(() => {
-    if (!defaultLanguageLoading && defaultLanguage) {
+    if (!defaultLanguageLoading) {
       const storedLanguage = localStorage.getItem('language');
-      if (!storedLanguage) {
-        i18n.changeLanguage(defaultLanguage);
+      // Force Spanish as default if no stored language or if stored language is not Spanish
+      if (!storedLanguage || (defaultLanguage && storedLanguage !== defaultLanguage)) {
+        const targetLanguage = defaultLanguage || 'es';
+        i18n.changeLanguage(targetLanguage);
+        localStorage.setItem('language', targetLanguage);
       }
     }
   }, [defaultLanguage, defaultLanguageLoading, i18n]);

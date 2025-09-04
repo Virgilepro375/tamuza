@@ -99,7 +99,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           if (newProfile) {
             const typedProfile: UserProfile = {
               ...newProfile,
-              user_type: (newProfile.user_type as 'client' | 'restaurant' | 'admin') || 'client'
+              user_type: (newProfile.user_type as 'client' | 'restaurant' | 'admin' | 'deliverer') || 'client'
             };
             return typedProfile;
           }
@@ -127,7 +127,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       const typedProfile: UserProfile = {
         ...data,
-        user_type: (data.user_type as 'client' | 'restaurant' | 'admin') || 'client'
+        user_type: (data.user_type as 'client' | 'restaurant' | 'admin' | 'deliverer') || 'client'
       };
       
       return typedProfile;

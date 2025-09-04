@@ -1698,7 +1698,14 @@ i18n
   .init({
     resources,
     fallbackLng: 'es',
+    lng: 'es', // Set default language explicitly to Spanish
     debug: false,
+    
+    detection: {
+      order: ['localStorage', 'navigator'], 
+      lookupLocalStorage: 'language',
+      caches: ['localStorage']
+    },
     
     interpolation: {
       escapeValue: false,
