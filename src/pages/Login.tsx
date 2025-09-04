@@ -32,21 +32,31 @@ const Login = () => {
   }, [searchParams]);
 
   useEffect(() => {
-    if (user && profile) {
+    if (user && profile && !loading) {
+      console.log('User authenticated, redirecting based on user_type:', profile.user_type);
+      
       let redirectPath = nextParam || '/';
       
-      // Redirect based on user type
-      if (profile.user_type === 'deliverer') {
-        redirectPath = '/deliverer-dashboard';
-      } else if (profile.user_type === 'admin') {
-        redirectPath = '/admin';
-      } else if (profile.user_type === 'restaurant') {
-        redirectPath = '/restaurant-dashboard';
+      switch (profile.user_type) {
+        case 'admin':
+          redirectPath = '/admin/dashboard';
+          break;
+        case 'restaurant':
+          redirectPath = '/restaurant-dashboard';
+          break;
+        case 'deliverer':
+          redirectPath = '/deliverer-dashboard';
+          break;
+        case 'client':
+        default:
+          redirectPath = nextParam || '/';
+          break;
       }
       
-      navigate(redirectPath);
+      console.log('Redirecting to:', redirectPath);
+      navigate(redirectPath, { replace: true });
     }
-  }, [user, profile, navigate, nextParam]);
+  }, [user, profile, loading, nextParam, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,15 +103,13 @@ const Login = () => {
           variant: "destructive"
         });
         setIsConnecting(false);
-      } else {
-        toast({
-          title: t('login.successTitle'),
-          description: t('login.successMessage')
-        });
-        setTimeout(() => {
-          navigate(nextParam || '/');
-        }, 1000);
-      }
+        } else {
+          toast({
+            title: t('login.successTitle'),
+            description: t('login.successMessage')
+          });
+          // Remove the setTimeout and let the useEffect handle redirection
+        }
     } catch (error) {
       toast({
         title: t('error.title'),
