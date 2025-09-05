@@ -46,7 +46,6 @@ export const DelivererCreationForm: React.FC<DelivererCreationFormProps> = ({
     birth_date: '',
     
     // Informations professionnelles
-    zone: '',
     vehicle: '',
     
     // Contact d'urgence
@@ -82,7 +81,7 @@ export const DelivererCreationForm: React.FC<DelivererCreationFormProps> = ({
       case 2:
         return formData.phone && formData.whatsapp_number && formData.birth_date;
       case 3:
-        return formData.zone && formData.vehicle;
+        return formData.vehicle;
       case 4:
         return true; // Documents optionnels
       default:
@@ -146,7 +145,7 @@ export const DelivererCreationForm: React.FC<DelivererCreationFormProps> = ({
           phone: formData.phone,
           whatsapp_number: formData.whatsapp_number,
           birth_date: formData.birth_date,
-          zone: formData.zone,
+          zone: 'Abidjan', // Zone par défaut puisque supprimée du formulaire
           vehicle: formData.vehicle,
           emergency_contact_name: formData.emergency_contact_name || null,
           emergency_contact_phone: formData.emergency_contact_phone || null,
@@ -345,23 +344,7 @@ export const DelivererCreationForm: React.FC<DelivererCreationFormProps> = ({
               <h3 className="text-lg font-semibold">Informations de livraison</h3>
             </div>
             
-            <div>
-              <Label htmlFor="zone">Zone de livraison *</Label>
-              <Select value={formData.zone} onValueChange={(value) => updateField('zone', value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Sélectionner une zone" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Cocody">Cocody</SelectItem>
-                  <SelectItem value="Plateau">Plateau</SelectItem>
-                  <SelectItem value="Marcory">Marcory</SelectItem>
-                  <SelectItem value="Treichville">Treichville</SelectItem>
-                  <SelectItem value="Yopougon">Yopougon</SelectItem>
-                  <SelectItem value="Abobo">Abobo</SelectItem>
-                  <SelectItem value="Adjame">Adjame</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {/* Zone supprimée comme demandé */}
             
             <div>
               <Label htmlFor="vehicle">Véhicule *</Label>

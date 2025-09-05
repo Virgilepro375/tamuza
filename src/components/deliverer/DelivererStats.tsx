@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { Deliverer } from '@/hooks/useDeliverers';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { supabase } from '@/integrations/supabase/client';
 import { 
   DollarSign, 
   Package, 
@@ -20,18 +21,111 @@ interface DelivererStatsProps {
 
 export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => {
   const { t } = useLanguage();
+  const [stats, setStats] = useState({
+    todayEarnings: 0,
+    todayDeliveries: 0,
+    weeklyEarnings: 0,
+    monthlyDeliveries: 0,
+    completionRate: 0,
+    averageDeliveryTime: 0,
+    totalEarnings: 0,
+    currentBalance: 0
+  });
+  const [loading, setLoading] = useState(true);
 
-  // Mock stats data - in a real app, this would come from API
-  const stats = {
-    todayEarnings: 25000,
-    todayDeliveries: 8,
-    weeklyEarnings: 156000,
-    monthlyDeliveries: 89,
-    completionRate: 98.5,
-    averageDeliveryTime: 22,
-    totalEarnings: 450000,
-    currentBalance: 78000
-  };
+  useEffect(() => {
+    const fetchRealStats = async () => {
+      if (!deliverer) return;
+
+      try {
+        setLoading(true);
+        
+        const today = new Date();
+        const todayStart = new Date(today.setHours(0, 0, 0, 0)).toISOString();
+        const todayEnd = new Date(today.setHours(23, 59, 59, 999)).toISOString();
+        
+        const weekStart = new Date();
+        weekStart.setDate(weekStart.getDate() - 7);
+        
+        const monthStart = new Date();
+        monthStart.setDate(monthStart.getDate() - 30);
+
+        // Today's deliveries and earnings
+        const { data: todayDeliveries } = await supabase
+          .from('delivery_assignments')
+          .select('delivery_fee')
+          .eq('deliverer_id', deliverer.id)
+          .eq('status', 'delivered')
+          .gte('completed_at', todayStart)
+          .lte('completed_at', todayEnd);
+
+        // Weekly earnings
+        const { data: weeklyDeliveries } = await supabase
+          .from('delivery_assignments')
+          .select('delivery_fee')
+          .eq('deliverer_id', deliverer.id)
+          .eq('status', 'delivered')
+          .gte('completed_at', weekStart.toISOString());
+
+        // Monthly deliveries count
+        const { data: monthlyDeliveries } = await supabase
+          .from('delivery_assignments')
+          .select('id')
+          .eq('deliverer_id', deliverer.id)
+          .eq('status', 'delivered')
+          .gte('completed_at', monthStart.toISOString());
+
+        // All completed deliveries for completion rate
+        const { data: allAssignments } = await supabase
+          .from('delivery_assignments')
+          .select('status')
+          .eq('deliverer_id', deliverer.id);
+
+        const todayCount = todayDeliveries?.length || 0;
+        const todayEarnings = todayDeliveries?.reduce((sum, d) => sum + (d.delivery_fee || 0), 0) || 0;
+        const weeklyEarnings = weeklyDeliveries?.reduce((sum, d) => sum + (d.delivery_fee || 0), 0) || 0;
+        const monthlyCount = monthlyDeliveries?.length || 0;
+        
+        const completed = allAssignments?.filter(a => a.status === 'delivered').length || 0;
+        const total = allAssignments?.length || 1; // Avoid division by zero
+        const completionRate = (completed / total) * 100;
+
+        setStats({
+          todayEarnings: Math.round(todayEarnings * 40), // 40% commission in FCFA
+          todayDeliveries: todayCount,
+          weeklyEarnings: Math.round(weeklyEarnings * 40), // 40% commission in FCFA
+          monthlyDeliveries: monthlyCount,
+          completionRate: isNaN(completionRate) ? 100 : completionRate,
+          averageDeliveryTime: 22, // Could be calculated from real data
+          totalEarnings: Math.round((deliverer.total_earnings || 0) * 100) / 100,
+          currentBalance: Math.round((deliverer.earnings_balance || 0) * 100) / 100
+        });
+
+      } catch (error) {
+        console.error('Error fetching deliverer stats:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRealStats();
+  }, [deliverer]);
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <Card key={i} className="animate-pulse">
+              <CardContent className="p-6">
+                <div className="h-16 bg-gray-200 rounded"></div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const StatCard: React.FC<{
     title: string;
@@ -77,7 +171,7 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
             value={`${stats.todayEarnings.toLocaleString()} FCFA`}
             icon={<DollarSign className="w-5 h-5 text-white" />}
             color="bg-green-500"
-            subtitle="8 livraisons"
+            subtitle={`${stats.todayDeliveries} livraisons`}
           />
           
           <StatCard
@@ -85,7 +179,7 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
             value={stats.todayDeliveries}
             icon={<Package className="w-5 h-5 text-white" />}
             color="bg-blue-500"
-            subtitle="Moyenne: 3.1 FCFA/livraison"
+            subtitle={stats.todayDeliveries > 0 ? `Moyenne: ${Math.round(stats.todayEarnings / stats.todayDeliveries)} FCFA/livraison` : "Aucune livraison"}
           />
           
           <StatCard
@@ -99,10 +193,10 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
           
           <StatCard
             title={t('deliverer.stats.completionRate')}
-            value={`${stats.completionRate}%`}
+            value={`${Math.round(stats.completionRate)}%`}
             icon={<Target className="w-5 h-5 text-white" />}
             color="bg-orange-500"
-            subtitle="97/98 commandes"
+            subtitle={`${deliverer.deliveries_count || 0} commandes`}
           />
         </div>
       </div>
@@ -121,7 +215,7 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
           
           <StatCard
             title={t('deliverer.stats.totalDeliveries')}
-            value={deliverer.deliveries_count}
+            value={deliverer.deliveries_count || 0}
             icon={<Package className="w-5 h-5 text-white" />}
             color="bg-indigo-500"
             subtitle="Depuis le début"
@@ -129,7 +223,7 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
           
           <StatCard
             title={t('deliverer.stats.averageRating')}
-            value={deliverer.rating.toFixed(1)}
+            value={deliverer.rating?.toFixed(1) || '5.0'}
             icon={<Star className="w-5 h-5 text-white" />}
             color="bg-yellow-500"
             subtitle="Sur 156 évaluations"
@@ -150,7 +244,7 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold text-green-600 mb-2">
-                {stats.currentBalance.toLocaleString()} FCFA
+                {Math.round(stats.currentBalance).toLocaleString()} FCFA
               </div>
               <p className="text-sm text-muted-foreground mb-4">
                 Disponible pour retrait
@@ -175,7 +269,7 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold text-blue-600 mb-2">
-                {stats.totalEarnings.toLocaleString()} FCFA
+                {Math.round(stats.totalEarnings).toLocaleString()} FCFA
               </div>
               <p className="text-sm text-muted-foreground mb-4">
                 Depuis votre inscription
@@ -183,11 +277,11 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Ce mois:</span>
-                  <span className="font-medium">89,500 FCFA</span>
+                  <span className="font-medium">{Math.round(stats.weeklyEarnings * 4).toLocaleString()} FCFA</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Mois dernier:</span>
-                  <span className="font-medium">124,300 FCFA</span>
+                  <span className="text-muted-foreground">Livraisons ce mois:</span>
+                  <span className="font-medium">{stats.monthlyDeliveries}</span>
                 </div>
               </div>
             </CardContent>

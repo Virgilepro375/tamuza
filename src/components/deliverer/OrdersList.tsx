@@ -101,20 +101,17 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
             ) : (
               <div className="space-y-4">
                 {pendingOrders.map(order => (
-                  <OrderCard 
-                    key={order.id} 
-                    order={order} 
-                    onAccept={(orderId) => {
-                      const assignment = orders.find(o => o.id === orderId);
-                      if (assignment?.assignment_id) {
-                        acceptOrder(assignment.assignment_id);
-                      }
-                    }}
-                    onDecline={(orderId) => {
-                      // Handle decline logic - in real app, this would reject the assignment
-                      console.log('Declining order:', orderId);
-                    }}
-                  />
+                    <OrderCard 
+                      key={order.id} 
+                      order={order} 
+                      onAccept={(orderId) => {
+                        acceptOrder(orderId);
+                      }}
+                      onDecline={(orderId) => {
+                        // Handle decline logic
+                        console.log('Declining order:', orderId);
+                      }}
+                    />
                 ))}
               </div>
             )}

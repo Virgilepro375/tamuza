@@ -40,7 +40,24 @@ export const useDelivererOrders = () => {
       try {
         setLoading(true);
 
-        // Fetch delivery assignments for this deliverer
+        // Fetch unassigned orders (pending orders)
+        const { data: unassignedOrders, error: unassignedError } = await supabase
+          .from('orders')
+          .select(`
+            id,
+            total_amount,
+            delivery_address,
+            phone,
+            status,
+            created_at,
+            restaurant_id,
+            user_id
+          `)
+          .eq('status', 'confirmed')
+          .is('deliverer_id', null)
+          .order('created_at', { ascending: true });
+
+        // Fetch assigned orders for this deliverer  
         const { data: assignments, error: assignmentsError } = await supabase
           .from('delivery_assignments')
           .select(`
@@ -56,42 +73,53 @@ export const useDelivererOrders = () => {
           .eq('deliverer_id', deliverer.id)
           .order('assigned_at', { ascending: false });
 
-        if (assignmentsError) {
-          console.error('Error fetching delivery assignments:', assignmentsError);
+        if (assignmentsError || unassignedError) {
+          console.error('Error fetching orders:', assignmentsError || unassignedError);
           setOrders([]);
           return;
         }
 
-        if (!assignments || assignments.length === 0) {
-          console.log('No delivery assignments found for deliverer:', deliverer.id);
-          setOrders([]);
-          return;
-        }
+        // Limit active assignments to 3
+        const activeAssignments = assignments?.filter(a => 
+          ['assigned', 'accepted', 'picking_up', 'delivering'].includes(a.status)
+        ) || [];
 
-        // Fetch order details for each assignment
-        const orderIds = assignments.map(a => a.order_id).filter(Boolean);
+        const canAcceptMore = activeAssignments.length < 3;
+
+        // Combine unassigned orders and assigned orders
+        const allOrdersToShow = [];
         
-        if (orderIds.length === 0) {
-          setOrders([]);
-          return;
+        // Add unassigned orders if deliverer can accept more
+        if (canAcceptMore && unassignedOrders) {
+          allOrdersToShow.push(...unassignedOrders);
         }
 
-        const { data: ordersData, error: ordersError } = await supabase
-          .from('orders')
-          .select(`
-            id,
-            total_amount,
-            delivery_address,
-            phone,
-            status,
-            created_at,
-            restaurant_id,
-            user_id
-          `)
-          .in('id', orderIds);
+        // Add orders from assignments
+        const assignmentOrderIds = assignments?.map(a => a.order_id).filter(Boolean) || [];
+        if (assignmentOrderIds.length > 0) {
+          const { data: assignmentOrdersData } = await supabase
+            .from('orders')
+            .select(`
+              id,
+              total_amount,
+              delivery_address,
+              phone,
+              status,
+              created_at,
+              restaurant_id,
+              user_id
+            `)
+            .in('id', assignmentOrderIds);
+          
+          if (assignmentOrdersData) {
+            allOrdersToShow.push(...assignmentOrdersData);
+          }
+        }
 
-        if (ordersError) {
-          console.error('Error fetching orders:', ordersError);
+        const ordersData = allOrdersToShow;
+
+        if (!ordersData || ordersData.length === 0) {
+          console.log('No orders found for deliverer');
           setOrders([]);
           return;
         }
@@ -103,14 +131,15 @@ export const useDelivererOrders = () => {
           .select('id, name, address')
           .in('id', restaurantIds);
 
-        // Fetch customer details (profiles)
+        // Fetch customer details (profiles)  
         const userIds = ordersData?.map(o => o.user_id).filter(Boolean) || [];
         const { data: profiles } = await supabase
           .from('profiles')
           .select('id, first_name, last_name')
           .in('id', userIds);
 
-        // Fetch order items
+        // Fetch order items for all orders
+        const allOrderIds = ordersData?.map(o => o.id).filter(Boolean) || [];
         const { data: orderItems } = await supabase
           .from('order_items')
           .select(`
@@ -119,37 +148,75 @@ export const useDelivererOrders = () => {
             unit_price,
             menu_items!inner(name)
           `)
-          .in('order_id', orderIds);
+          .in('order_id', allOrderIds);
 
-        // Combine all data
-        const formattedOrders: DelivererOrder[] = assignments.map(assignment => {
-          const order = ordersData?.find(o => o.id === assignment.order_id);
-          const restaurant = restaurants?.find(r => r.id === order?.restaurant_id);
-          const profile = profiles?.find(p => p.id === order?.user_id);
-          const items = orderItems?.filter(item => item.order_id === assignment.order_id) || [];
+        // Combine all data - handle both assigned and unassigned orders
+        const formattedOrders: DelivererOrder[] = [];
 
-          return {
-            id: assignment.order_id || assignment.id,
-            assignment_id: assignment.id,
-            restaurant_name: restaurant?.name || 'Restaurant inconnu',
-            restaurant_address: restaurant?.address || assignment.pickup_address || 'Adresse inconnue',
-            customer_name: profile ? `${profile.first_name || ''} ${profile.last_name || ''}`.trim() : 'Client inconnu',
-            customer_address: order?.delivery_address || 'Adresse inconnue',
-            customer_phone: order?.phone || 'Téléphone inconnu',
-            total_amount: order?.total_amount || 0,
-            delivery_fee: assignment.delivery_fee || 2.5,
-            commission: Math.round((assignment.delivery_fee || 2.5) * 0.4 * 100) / 100, // 40% commission
-            distance: '2.5 km', // Mock distance - in real app, calculate from coordinates
-            estimated_time: '25 min', // Mock time - in real app, calculate from distance
-            status: assignment.status as DelivererOrder['status'],
-            created_at: order?.created_at || assignment.assigned_at || new Date().toISOString(),
-            order_items: items.map(item => ({
-              name: item.menu_items?.name || 'Article inconnu',
-              quantity: item.quantity,
-              price: item.unit_price
-            }))
-          };
-        }).filter(order => order.id);
+        // Process unassigned orders (available for pickup)
+        if (canAcceptMore && unassignedOrders) {
+          const unassignedFormatted = unassignedOrders.map(order => {
+            const restaurant = restaurants?.find(r => r.id === order.restaurant_id);
+            const profile = profiles?.find(p => p.id === order.user_id);
+            const items = orderItems?.filter(item => item.order_id === order.id) || [];
+
+            return {
+              id: order.id,
+              assignment_id: undefined,
+              restaurant_name: restaurant?.name || 'Restaurant inconnu',
+              restaurant_address: restaurant?.address || 'Adresse inconnue',
+              customer_name: profile ? `${profile.first_name || ''} ${profile.last_name || ''}`.trim() : 'Client inconnu',
+              customer_address: order.delivery_address || 'Adresse inconnue',
+              customer_phone: order.phone || 'Téléphone inconnu',
+              total_amount: order.total_amount || 0,
+              delivery_fee: 2.5, // Default delivery fee
+              commission: 1.0, // 40% of 2.5
+              distance: '2.5 km',
+              estimated_time: '25 min',
+              status: 'assigned' as const, // Show as available to assign
+              created_at: order.created_at || new Date().toISOString(),
+              order_items: items.map(item => ({
+                name: item.menu_items?.name || 'Article inconnu',
+                quantity: item.quantity,
+                price: item.unit_price
+              }))
+            };
+          });
+          formattedOrders.push(...unassignedFormatted);
+        }
+
+        // Process assigned orders
+        if (assignments && assignments.length > 0) {
+          const assignedFormatted = assignments.map(assignment => {
+            const order = ordersData?.find(o => o.id === assignment.order_id);
+            const restaurant = restaurants?.find(r => r.id === order?.restaurant_id);
+            const profile = profiles?.find(p => p.id === order?.user_id);
+            const items = orderItems?.filter(item => item.order_id === assignment.order_id) || [];
+
+            return {
+              id: assignment.order_id || assignment.id,
+              assignment_id: assignment.id,
+              restaurant_name: restaurant?.name || 'Restaurant inconnu',
+              restaurant_address: restaurant?.address || assignment.pickup_address || 'Adresse inconnue',
+              customer_name: profile ? `${profile.first_name || ''} ${profile.last_name || ''}`.trim() : 'Client inconnu',
+              customer_address: order?.delivery_address || 'Adresse inconnue',
+              customer_phone: order?.phone || 'Téléphone inconnu',
+              total_amount: order?.total_amount || 0,
+              delivery_fee: assignment.delivery_fee || 2.5,
+              commission: Math.round((assignment.delivery_fee || 2.5) * 0.4 * 100) / 100,
+              distance: '2.5 km',
+              estimated_time: '25 min',
+              status: assignment.status as DelivererOrder['status'],
+              created_at: order?.created_at || assignment.assigned_at || new Date().toISOString(),
+              order_items: items.map(item => ({
+                name: item.menu_items?.name || 'Article inconnu',
+                quantity: item.quantity,
+                price: item.unit_price
+              }))
+            };
+          }).filter(order => order.id);
+          formattedOrders.push(...assignedFormatted);
+        }
 
         console.log('Formatted deliverer orders:', formattedOrders);
         setOrders(formattedOrders);
@@ -165,24 +232,71 @@ export const useDelivererOrders = () => {
     fetchDelivererOrders();
   }, [deliverer]);
 
-  const acceptOrder = async (assignmentId: string) => {
+  const acceptOrder = async (orderId: string) => {
     try {
-      const { error } = await supabase
-        .from('delivery_assignments')
-        .update({ 
-          status: 'accepted',
-          accepted_at: new Date().toISOString()
-        })
-        .eq('id', assignmentId);
+      // Check if this is an unassigned order or existing assignment
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return false;
 
-      if (error) {
-        console.error('Error accepting order:', error);
+      // Check if deliverer already has 3 active assignments
+      const activeOrders = orders.filter(o => 
+        o.assignment_id && ['accepted', 'picking_up', 'delivering'].includes(o.status)
+      );
+      
+      if (activeOrders.length >= 3) {
+        console.error('Maximum 3 active deliveries reached');
         return false;
+      }
+
+      if (order.assignment_id) {
+        // Existing assignment - just accept it
+        const { error } = await supabase
+          .from('delivery_assignments')
+          .update({ 
+            status: 'accepted',
+            accepted_at: new Date().toISOString()
+          })
+          .eq('id', order.assignment_id);
+
+        if (error) {
+          console.error('Error accepting order:', error);
+          return false;
+        }
+      } else {
+        // Unassigned order - create new assignment
+        const { error: assignError } = await supabase
+          .from('delivery_assignments')
+          .insert({
+            order_id: orderId,
+            deliverer_id: deliverer?.id,
+            status: 'accepted',
+            delivery_fee: 2.5,
+            accepted_at: new Date().toISOString()
+          });
+
+        if (assignError) {
+          console.error('Error creating assignment:', assignError);
+          return false;
+        }
+
+        // Update order with deliverer_id
+        const { error: updateError } = await supabase
+          .from('orders')
+          .update({ 
+            deliverer_id: deliverer?.id,
+            delivery_status: 'assigned'
+          })
+          .eq('id', orderId);
+
+        if (updateError) {
+          console.error('Error updating order:', updateError);
+          return false;
+        }
       }
 
       // Update local state
       setOrders(prev => prev.map(order => 
-        order.assignment_id === assignmentId 
+        order.id === orderId 
           ? { ...order, status: 'accepted' as const }
           : order
       ));
