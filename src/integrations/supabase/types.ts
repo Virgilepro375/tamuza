@@ -1107,6 +1107,10 @@ export type Database = {
         Args: { delivery_zone?: string; order_id_param: string }
         Returns: string
       }
+      can_deliverer_view_order: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
       clean_old_whatsapp_logs: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -1121,7 +1125,15 @@ export type Database = {
         }
         Returns: string
       }
+      get_current_deliverer_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       is_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_deliverer: {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
