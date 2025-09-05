@@ -6,7 +6,8 @@ import { OrderCard } from './OrderCard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Clock, CheckCircle, History, Package } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Clock, CheckCircle, History, Package, Eye } from 'lucide-react';
 
 interface OrdersListProps {
   // Remove deliverer prop since we'll get it from useCurrentDeliverer
@@ -15,6 +16,7 @@ interface OrdersListProps {
 export const OrdersList: React.FC<OrdersListProps> = () => {
   const { t } = useLanguage();
   const { deliverer } = useCurrentDeliverer();
+  const [showAllOrders, setShowAllOrders] = useState(false);
   const { 
     orders, 
     loading, 
@@ -53,97 +55,49 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
   }
 
   return (
-    <Tabs defaultValue="pending" className="w-full">
-      <TabsList className="grid w-full grid-cols-3 mb-6">
-        <TabsTrigger value="pending" className="flex items-center gap-2">
-          <Clock className="w-4 h-4" />
-          {t('deliverer.orders.pending')}
-          {pendingOrders.length > 0 && (
-            <Badge variant="destructive" className="ml-1 h-5 w-5 p-0 text-xs">
-              {pendingOrders.length}
-            </Badge>
-          )}
-        </TabsTrigger>
-        <TabsTrigger value="accepted" className="flex items-center gap-2">
-          <Package className="w-4 h-4" />
-          {t('deliverer.orders.accepted')}
-          {acceptedOrders.length > 0 && (
-            <Badge variant="default" className="ml-1 h-5 w-5 p-0 text-xs">
-              {acceptedOrders.length}
-            </Badge>
-          )}
-        </TabsTrigger>
-        <TabsTrigger value="history" className="flex items-center gap-2">
-          <History className="w-4 h-4" />
-          {t('deliverer.orders.history')}
-        </TabsTrigger>
-      </TabsList>
+    <div className="w-full space-y-4">
+      {/* Header avec bouton pour voir toutes les commandes */}
+      <div className="flex justify-between items-center">
+        <h2 className="text-xl font-semibold">Mes commandes</h2>
+        <Button
+          variant="outline"
+          onClick={() => setShowAllOrders(!showAllOrders)}
+          className="flex items-center gap-2"
+        >
+          <Eye className="w-4 h-4" />
+          {showAllOrders ? 'Voir mes commandes' : 'Voir toutes les commandes'}
+        </Button>
+      </div>
 
-      <TabsContent value="pending">
+      {/* Vue toutes les commandes */}
+      {showAllOrders ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-orange-500" />
-              {t('deliverer.orders.pending')}
+              <Eye className="w-5 h-5 text-purple-500" />
+              Toutes les commandes disponibles
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {pendingOrders.length === 0 ? (
+            {orders.length === 0 ? (
               <div className="text-center py-12">
-                <Clock className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                <Package className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
                 <h3 className="text-lg font-medium mb-2">
-                  {t('deliverer.orders.noPendingOrders')}
+                  Aucune commande disponible
                 </h3>
                 <p className="text-muted-foreground">
-                  {t('deliverer.orders.newOrdersWillAppear')}
+                  Il n'y a actuellement aucune commande disponible sur la plateforme.
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
-                {pendingOrders.map(order => (
-                    <OrderCard 
-                      key={order.id} 
-                      order={order} 
-                      onAccept={(orderId) => {
-                        acceptOrder(orderId);
-                      }}
-                      onDecline={(orderId) => {
-                        // Handle decline logic
-                        console.log('Declining order:', orderId);
-                      }}
-                    />
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </TabsContent>
-
-      <TabsContent value="accepted">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CheckCircle className="w-5 h-5 text-green-500" />
-              {t('deliverer.orders.accepted')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {acceptedOrders.length === 0 ? (
-              <div className="text-center py-12">
-                <CheckCircle className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-medium mb-2">
-                  {t('deliverer.orders.noAcceptedOrders')}
-                </h3>
-                <p className="text-muted-foreground">
-                  {t('deliverer.orders.acceptedOrdersWillAppear')}
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {acceptedOrders.map(order => (
+                {orders.map(order => (
                   <OrderCard 
                     key={order.id} 
                     order={order}
+                    onAccept={(orderId) => {
+                      acceptOrder(orderId);
+                    }}
                     showActions={true}
                   />
                 ))}
@@ -151,41 +105,145 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
             )}
           </CardContent>
         </Card>
-      </TabsContent>
-
-      <TabsContent value="history">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <History className="w-5 h-5 text-blue-500" />
+      ) : (
+        <Tabs defaultValue="pending" className="w-full">
+          <TabsList className="grid w-full grid-cols-3 mb-6">
+            <TabsTrigger value="pending" className="flex items-center gap-2">
+              <Clock className="w-4 h-4" />
+              {t('deliverer.orders.pending')}
+              {pendingOrders.length > 0 && (
+                <Badge variant="destructive" className="ml-1 h-5 w-5 p-0 text-xs">
+                  {pendingOrders.length}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="accepted" className="flex items-center gap-2">
+              <Package className="w-4 h-4" />
+              {t('deliverer.orders.accepted')}
+              {acceptedOrders.length > 0 && (
+                <Badge variant="default" className="ml-1 h-5 w-5 p-0 text-xs">
+                  {acceptedOrders.length}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="history" className="flex items-center gap-2">
+              <History className="w-4 h-4" />
               {t('deliverer.orders.history')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {historyOrders.length === 0 ? (
-              <div className="text-center py-12">
-                <History className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-medium mb-2">
-                  {t('deliverer.orders.noHistoryOrders')}
-                </h3>
-                <p className="text-muted-foreground">
-                  {t('deliverer.orders.deliveredOrdersWillAppear')}
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {historyOrders.map(order => (
-                  <OrderCard 
-                    key={order.id} 
-                    order={order}
-                    isHistory={true}
-                  />
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </TabsContent>
-    </Tabs>
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="pending">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-orange-500" />
+                  {t('deliverer.orders.pending')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {pendingOrders.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Clock className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                    <h3 className="text-lg font-medium mb-2">
+                      {t('deliverer.orders.noPendingOrders')}
+                    </h3>
+                    <p className="text-muted-foreground">
+                      {t('deliverer.orders.newOrdersWillAppear')}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {pendingOrders.map(order => (
+                        <OrderCard 
+                          key={order.id} 
+                          order={order} 
+                          onAccept={(orderId) => {
+                            acceptOrder(orderId);
+                          }}
+                          onDecline={(orderId) => {
+                            // Handle decline logic
+                            console.log('Declining order:', orderId);
+                          }}
+                        />
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="accepted">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <CheckCircle className="w-5 h-5 text-green-500" />
+                  {t('deliverer.orders.accepted')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {acceptedOrders.length === 0 ? (
+                  <div className="text-center py-12">
+                    <CheckCircle className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                    <h3 className="text-lg font-medium mb-2">
+                      {t('deliverer.orders.noAcceptedOrders')}
+                    </h3>
+                    <p className="text-muted-foreground">
+                      {t('deliverer.orders.acceptedOrdersWillAppear')}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {acceptedOrders.map(order => (
+                      <OrderCard 
+                        key={order.id} 
+                        order={order}
+                        onUpdateStatus={(assignmentId, status) => {
+                          updateOrderStatus(assignmentId, status);
+                        }}
+                        showActions={true}
+                      />
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="history">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <History className="w-5 h-5 text-blue-500" />
+                  {t('deliverer.orders.history')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {historyOrders.length === 0 ? (
+                  <div className="text-center py-12">
+                    <History className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                    <h3 className="text-lg font-medium mb-2">
+                      {t('deliverer.orders.noHistoryOrders')}
+                    </h3>
+                    <p className="text-muted-foreground">
+                      {t('deliverer.orders.deliveredOrdersWillAppear')}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {historyOrders.map(order => (
+                      <OrderCard 
+                        key={order.id} 
+                        order={order}
+                        isHistory={true}
+                      />
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      )}
+    </div>
   );
 };

@@ -31,6 +31,7 @@ interface Order {
   estimated_time: string;
   status: 'assigned' | 'accepted' | 'picking_up' | 'delivering' | 'delivered';
   created_at: string;
+  assignment_id?: string;
   order_items: Array<{
     name: string;
     quantity: number;
@@ -42,6 +43,7 @@ interface OrderCardProps {
   order: Order;
   onAccept?: (orderId: string) => void;
   onDecline?: (orderId: string) => void;
+  onUpdateStatus?: (assignmentId: string, status: Order['status']) => void;
   showActions?: boolean;
   isHistory?: boolean;
 }
@@ -50,6 +52,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   order, 
   onAccept, 
   onDecline, 
+  onUpdateStatus,
   showActions = false,
   isHistory = false 
 }) => {
@@ -95,9 +98,20 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   };
 
   const handleNextStep = () => {
-    if (currentStep < steps.length - 1) {
-      setCurrentStep(currentStep + 1);
-      toast.success(`Étape "${steps[currentStep + 1].label}" complétée`);
+    if (currentStep < steps.length - 1 && onUpdateStatus && order.assignment_id) {
+      const statusMap = {
+        0: 'picking_up',
+        1: 'delivering', 
+        2: 'delivering',
+        3: 'delivered'
+      };
+      
+      const newStatus = statusMap[currentStep + 1 as keyof typeof statusMap];
+      if (newStatus) {
+        onUpdateStatus(order.assignment_id, newStatus as Order['status']);
+        setCurrentStep(currentStep + 1);
+        toast.success(`Étape "${steps[currentStep + 1].label}" complétée`);
+      }
     }
   };
 
