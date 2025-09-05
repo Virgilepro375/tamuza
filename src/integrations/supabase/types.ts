@@ -1107,8 +1107,20 @@ export type Database = {
         Args: { delivery_zone?: string; order_id_param: string }
         Returns: string
       }
+      can_deliverer_view_menu_item: {
+        Args: { p_menu_item_id: string }
+        Returns: boolean
+      }
       can_deliverer_view_order: {
         Args: { p_order_id: string }
+        Returns: boolean
+      }
+      can_deliverer_view_profile: {
+        Args: { p_profile_id: string }
+        Returns: boolean
+      }
+      can_deliverer_view_restaurant: {
+        Args: { p_restaurant_id: string }
         Returns: boolean
       }
       clean_old_whatsapp_logs: {
