@@ -52,12 +52,12 @@ export const useDelivererOrders = () => {
             created_at,
             restaurant_id,
             user_id,
-            restaurants!inner(
+            restaurants(
               id,
               name,
               address
             ),
-            profiles!inner(
+            profiles(
               id,
               first_name,
               last_name
@@ -79,7 +79,7 @@ export const useDelivererOrders = () => {
             accepted_at,
             completed_at,
             pickup_address,
-            orders!inner(
+            orders(
               id,
               total_amount,
               delivery_address,
@@ -88,12 +88,12 @@ export const useDelivererOrders = () => {
               created_at,
               restaurant_id,
               user_id,
-              restaurants!inner(
+              restaurants(
                 id,
                 name,
                 address
               ),
-              profiles!inner(
+              profiles(
                 id,
                 first_name,
                 last_name
@@ -126,7 +126,7 @@ export const useDelivererOrders = () => {
               order_id,
               quantity,
               unit_price,
-              menu_items!inner(name)
+              menu_items(name)
             `)
             .in('order_id', unassignedOrderIds);
           unassignedOrderItems = items || [];
@@ -143,7 +143,7 @@ export const useDelivererOrders = () => {
                 order_id,
                 quantity,
                 unit_price,
-                menu_items!inner(name)
+                menu_items(name)
               `)
               .in('order_id', assignedOrderIds);
             assignedOrderItems = items || [];
