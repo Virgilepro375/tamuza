@@ -39,7 +39,6 @@ export const DelivererCreationForm: React.FC<DelivererCreationFormProps> = ({
     first_name: '',
     last_name: '',
     username: '',
-    email: '',
     password: generatePassword(),
     confirm_password: '',
     phone: '',
@@ -78,7 +77,7 @@ export const DelivererCreationForm: React.FC<DelivererCreationFormProps> = ({
     switch (stepNumber) {
       case 1:
         return formData.first_name && formData.last_name && formData.username && 
-               formData.email && formData.password && formData.password === formData.confirm_password;
+               formData.password && formData.password === formData.confirm_password;
       case 2:
         return formData.phone && formData.whatsapp_number && formData.birth_date;
       case 3:
@@ -121,7 +120,6 @@ export const DelivererCreationForm: React.FC<DelivererCreationFormProps> = ({
 
       // 1. Créer le compte utilisateur
       const userId = await createDelivererUser(
-        formData.email,
         formData.username,
         formData.password,
         formData.first_name,
@@ -218,17 +216,6 @@ export const DelivererCreationForm: React.FC<DelivererCreationFormProps> = ({
                   onChange={(e) => updateField('last_name', e.target.value)}
                 />
               </div>
-            </div>
-            
-            <div>
-              <Label htmlFor="email">Email *</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="ahmed.kone@example.com"
-                value={formData.email}
-                onChange={(e) => updateField('email', e.target.value)}
-              />
             </div>
             
             <div>

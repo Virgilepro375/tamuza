@@ -12,7 +12,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { validateUsername, validatePassword } from '@/utils/authUtils';
 
 const Login = () => {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -25,9 +25,9 @@ const Login = () => {
   const [nextParam, setNextParam] = useState<string | null>(null);
 
   useEffect(() => {
-    const initialEmail = searchParams.get('email');
+    const initialUsername = searchParams.get('username');
     const next = searchParams.get('next');
-    if (initialEmail) setEmail(initialEmail.toLowerCase());
+    if (initialUsername) setUsername(initialUsername.toLowerCase());
     if (next) setNextParam(next);
   }, [searchParams]);
 
@@ -61,12 +61,13 @@ const Login = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    const usernameValidation = validateUsername(username);
     const passwordValidation = validatePassword(password);
 
-    if (!email) {
+    if (!usernameValidation.isValid) {
       toast({
         title: t('error.title'),
-        description: "L'email est requis",
+        description: usernameValidation.error,
         variant: "destructive"
       });
       return;
@@ -85,7 +86,7 @@ const Login = () => {
     setIsConnecting(true);
 
     try {
-      const { error } = await signIn(email, password);
+      const { error } = await signIn(username, password);
       
       if (error) {
         let errorMessage = t('login.errorDefault');
@@ -141,19 +142,19 @@ const Login = () => {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">{t('auth.email')} *</Label>
+              <Label htmlFor="username">{t('profile.username')} *</Label>
               <div className="relative">
                 <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
-                  id="email"
-                  type="email"
-                  placeholder="exemple@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  id="username"
+                  type="text"
+                  placeholder={t('auth.usernamePlaceholder')}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value.toLowerCase())}
                   className="pl-10"
                   required
                   disabled={loading}
-                  autoComplete="email"
+                  autoComplete="username"
                 />
               </div>
             </div>
