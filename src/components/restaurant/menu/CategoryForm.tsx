@@ -50,12 +50,12 @@ export function CategoryForm({ isOpen, onClose, onSubmit, isSubmitting = false }
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t('menu.addCategory')}</DialogTitle>
+          <DialogTitle>{t('add')} Categoria</DialogTitle>
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="categoryName">{t('menu.categoryName')} *</Label>
+            <Label htmlFor="categoryName">{t('name')} *</Label>
             <Input
               id="categoryName"
               value={formData.name}
@@ -86,14 +86,14 @@ export function CategoryForm({ isOpen, onClose, onSubmit, isSubmitting = false }
               disabled={isSubmitting}
               className="flex-1"
             >
-              {t('menu.cancel')}
+              {t('cancel')}
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting || !formData.name.trim()}
               className="flex-1"
             >
-              {isSubmitting ? t('common.saving') : t('menu.save')}
+              {isSubmitting ? t('saving') : t('save')}
             </Button>
           </div>
         </form>

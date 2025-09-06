@@ -275,10 +275,10 @@ const Profile = () => {
                 ) : orders.length === 0 ? (
                   <div className="text-center py-8">
                     <Package className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-600 mb-4">{t('profile.noOrders')}</p>
+                    <p className="text-gray-600 mb-4">Aún no tienes pedidos</p>
                     <Link to="/restaurants">
                       <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
-                        {t('profile.startOrdering')}
+                        Comenzar a pedir
                       </Button>
                     </Link>
                   </div>

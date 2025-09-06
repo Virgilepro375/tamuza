@@ -234,7 +234,7 @@ const MyOrders = () => {
               {filteredOrders.length === 0 && orders.length === 0 && (
                 <Link to="/restaurants">
                   <Button className="bg-delivery-orange hover:bg-delivery-orange-hover">
-                    {t('profile.startOrdering')}
+                    Comenzar a pedir
                   </Button>
                 </Link>
               )}
