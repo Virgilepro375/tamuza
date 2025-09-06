@@ -165,30 +165,9 @@ export function RestaurantOrders() {
         throw error;
       }
 
-      // Si le statut passe à "confirmed", assigner automatiquement un livreur
+      // Message de succès simple - assignation manuelle par les livreurs
       if (newStatus === 'confirmed') {
-        console.log('Assignation automatique d\'un livreur pour la commande:', orderId);
-        
-        try {
-          const { data: assignedDelivererId, error: assignError } = await supabase
-            .rpc('assign_deliverer_to_order', { 
-              order_id_param: orderId 
-            });
-
-          if (assignError) {
-            console.error('Erreur lors de l\'assignation du livreur:', assignError);
-            toast.error('Commande confirmée, mais aucun livreur disponible');
-          } else if (assignedDelivererId) {
-            console.log('Livreur assigné avec succès:', assignedDelivererId);
-            toast.success('Commande confirmée et assignée à un livreur');
-          } else {
-            console.log('Aucun livreur disponible pour le moment');
-            toast.success('Commande confirmée (aucun livreur disponible actuellement)');
-          }
-        } catch (assignmentError) {
-          console.error('Erreur inattendue lors de l\'assignation:', assignmentError);
-          toast.error('Commande confirmée, mais erreur d\'assignation');
-        }
+        toast.success('Commande confirmée - visible par tous les livreurs');
       } else {
         toast.success('Estado del pedido actualizado');
       }

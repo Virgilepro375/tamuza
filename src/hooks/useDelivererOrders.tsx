@@ -230,6 +230,39 @@ export const useDelivererOrders = () => {
 
   useEffect(() => {
     fetchDelivererOrders();
+    
+    // Écouter les changements en temps réel sur les commandes
+    const ordersChannel = supabase
+      .channel('deliverer-orders-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'orders'
+        },
+        (payload) => {
+          console.log('Commande mise à jour en temps réel:', payload);
+          fetchDelivererOrders();
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'delivery_assignments'
+        },
+        (payload) => {
+          console.log('Nouvelle assignation en temps réel:', payload);
+          fetchDelivererOrders();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(ordersChannel);
+    };
   }, [deliverer]);
 
   const acceptOrder = async (orderId: string) => {
@@ -263,7 +296,25 @@ export const useDelivererOrders = () => {
           return false;
         }
       } else {
-        // Unassigned order - create new assignment
+        // Unassigned order - create new assignment avec vérification de disponibilité
+        // Vérifier d'abord que la commande est encore disponible
+        const { data: currentOrder, error: checkError } = await supabase
+          .from('orders')
+          .select('deliverer_id, status')
+          .eq('id', orderId)
+          .single();
+
+        if (checkError) {
+          console.error('Erreur lors de la vérification de la commande:', checkError);
+          return false;
+        }
+
+        // Si la commande a déjà été assignée à un autre livreur
+        if (currentOrder.deliverer_id && currentOrder.deliverer_id !== deliverer.id) {
+          console.log('Commande déjà prise par un autre livreur');
+          return false;
+        }
+
         const { error: assignError } = await supabase
           .from('delivery_assignments')
           .insert({
@@ -279,17 +330,24 @@ export const useDelivererOrders = () => {
           return false;
         }
 
-        // Update order with deliverer_id
+        // Update order with deliverer_id avec condition pour éviter les conflits
         const { error: updateError } = await supabase
           .from('orders')
           .update({ 
             deliverer_id: deliverer?.id,
             delivery_status: 'assigned'
           })
-          .eq('id', orderId);
+          .eq('id', orderId)
+          .is('deliverer_id', null); // Condition supplémentaire pour éviter les conflits
 
         if (updateError) {
           console.error('Error updating order:', updateError);
+          // Si l'update échoue, supprimer l'assignation créée
+          await supabase
+            .from('delivery_assignments')
+            .delete()
+            .eq('order_id', orderId)
+            .eq('deliverer_id', deliverer?.id);
           return false;
         }
       }
