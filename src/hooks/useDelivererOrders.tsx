@@ -14,7 +14,7 @@ export interface DelivererOrder {
   commission: number;
   distance: string;
   estimated_time: string;
-  status: 'assigned' | 'accepted' | 'picking_up' | 'delivering' | 'delivered';
+  status: 'assigned' | 'accepted' | 'picking_up' | 'delivering' | 'completed';
   created_at: string;
   order_items: Array<{
     name: string;
@@ -29,16 +29,15 @@ export const useDelivererOrders = () => {
   const [orders, setOrders] = useState<DelivererOrder[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchDelivererOrders = async () => {
-      if (!deliverer) {
-        setOrders([]);
-        setLoading(false);
-        return;
-      }
+  const fetchDelivererOrders = async () => {
+    if (!deliverer) {
+      setOrders([]);
+      setLoading(false);
+      return;
+    }
 
-      try {
-        setLoading(true);
+    try {
+      setLoading(true);
 
         // Fetch unassigned orders (pending orders) with restaurant and customer data
         const { data: unassignedOrders, error: unassignedError } = await supabase
@@ -63,7 +62,7 @@ export const useDelivererOrders = () => {
               last_name
             )
           `)
-          .eq('status', 'confirmed')
+          .in('status', ['confirmed', 'ready'])
           .is('deliverer_id', null)
           .order('created_at', { ascending: true });
 
@@ -229,6 +228,7 @@ export const useDelivererOrders = () => {
       }
     };
 
+  useEffect(() => {
     fetchDelivererOrders();
   }, [deliverer]);
 
@@ -294,13 +294,9 @@ export const useDelivererOrders = () => {
         }
       }
 
-      // Update local state
-      setOrders(prev => prev.map(order => 
-        order.id === orderId 
-          ? { ...order, status: 'accepted' as const }
-          : order
-      ));
-
+      // Refetch orders to get updated data
+      await fetchDelivererOrders();
+      
       return true;
     } catch (error) {
       console.error('Error in acceptOrder:', error);
@@ -312,7 +308,7 @@ export const useDelivererOrders = () => {
     try {
       const updateData: any = { status };
       
-      if (status === 'delivered') {
+      if (status === 'completed') {
         updateData.completed_at = new Date().toISOString();
       }
 
@@ -347,6 +343,6 @@ export const useDelivererOrders = () => {
     updateOrderStatus,
     pendingOrders: orders.filter(o => o.status === 'assigned'),
     acceptedOrders: orders.filter(o => ['accepted', 'picking_up', 'delivering'].includes(o.status)),
-    historyOrders: orders.filter(o => o.status === 'delivered')
+    historyOrders: orders.filter(o => o.status === 'completed')
   };
 };

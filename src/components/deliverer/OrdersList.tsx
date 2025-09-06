@@ -95,8 +95,8 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
                   <OrderCard 
                     key={order.id} 
                     order={order}
-                    onAccept={(orderId) => {
-                      acceptOrder(orderId);
+                    onAccept={async (orderId) => {
+                      return await acceptOrder(orderId);
                     }}
                     showActions={true}
                   />
@@ -153,12 +153,12 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {pendingOrders.map(order => (
+                     {pendingOrders.map(order => (
                         <OrderCard 
                           key={order.id} 
                           order={order} 
-                          onAccept={(orderId) => {
-                            acceptOrder(orderId);
+                          onAccept={async (orderId) => {
+                            return await acceptOrder(orderId);
                           }}
                           onDecline={(orderId) => {
                             // Handle decline logic
@@ -193,16 +193,16 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {acceptedOrders.map(order => (
+                     {acceptedOrders.map(order => (
                       <OrderCard 
                         key={order.id} 
                         order={order}
-                        onUpdateStatus={(assignmentId, status) => {
-                          updateOrderStatus(assignmentId, status);
+                        onUpdateStatus={async (assignmentId, status) => {
+                          return await updateOrderStatus(assignmentId, status);
                         }}
                         showActions={true}
                       />
-                    ))}
+                     ))}
                   </div>
                 )}
               </CardContent>

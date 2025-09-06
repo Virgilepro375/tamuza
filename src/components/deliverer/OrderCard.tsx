@@ -29,7 +29,7 @@ interface Order {
   commission: number;
   distance: string;
   estimated_time: string;
-  status: 'assigned' | 'accepted' | 'picking_up' | 'delivering' | 'delivered';
+  status: 'assigned' | 'accepted' | 'picking_up' | 'delivering' | 'completed';
   created_at: string;
   assignment_id?: string;
   order_items: Array<{
@@ -41,9 +41,9 @@ interface Order {
 
 interface OrderCardProps {
   order: Order;
-  onAccept?: (orderId: string) => void;
+  onAccept?: (orderId: string) => Promise<boolean>;
   onDecline?: (orderId: string) => void;
-  onUpdateStatus?: (assignmentId: string, status: Order['status']) => void;
+  onUpdateStatus?: (assignmentId: string, status: Order['status']) => Promise<boolean>;
   showActions?: boolean;
   isHistory?: boolean;
 }
@@ -76,17 +76,21 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         return <Badge variant="default" className="bg-purple-500">Récupération</Badge>;
       case 'delivering':
         return <Badge variant="default" className="bg-orange-500">En livraison</Badge>;
-      case 'delivered':
+      case 'completed':
         return <Badge variant="default" className="bg-green-500">Livrée</Badge>;
       default:
         return <Badge variant="outline">Inconnue</Badge>;
     }
   };
 
-  const handleAccept = () => {
+  const handleAccept = async () => {
     if (onAccept) {
-      onAccept(order.id);
-      toast.success('Commande acceptée avec succès!');
+      const success = await onAccept(order.id);
+      if (success) {
+        toast.success('Commande acceptée avec succès!');
+      } else {
+        toast.error('Erreur lors de l\'acceptation de la commande');
+      }
     }
   };
 
@@ -97,20 +101,24 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     }
   };
 
-  const handleNextStep = () => {
+  const handleNextStep = async () => {
     if (currentStep < steps.length - 1 && onUpdateStatus && order.assignment_id) {
       const statusMap = {
         0: 'picking_up',
         1: 'delivering', 
         2: 'delivering',
-        3: 'delivered'
+        3: 'completed'
       };
       
       const newStatus = statusMap[currentStep + 1 as keyof typeof statusMap];
       if (newStatus) {
-        onUpdateStatus(order.assignment_id, newStatus as Order['status']);
-        setCurrentStep(currentStep + 1);
-        toast.success(`Étape "${steps[currentStep + 1].label}" complétée`);
+        const success = await onUpdateStatus(order.assignment_id, newStatus as Order['status']);
+        if (success) {
+          setCurrentStep(currentStep + 1);
+          toast.success(`Étape "${steps[currentStep + 1].label}" complétée`);
+        } else {
+          toast.error('Erreur lors de la mise à jour du statut');
+        }
       }
     }
   };
