@@ -15,6 +15,7 @@ import { validateUsername, validatePassword } from '@/utils/authUtils';
 const Register = () => {
   const [formData, setFormData] = useState({
     username: '',
+    email: '',
     firstName: '',
     lastName: '',
     password: '',
@@ -118,8 +119,9 @@ const Register = () => {
       });
 
       const { error } = await signUp(
-        formData.username,
+        formData.email,
         formData.password,
+        formData.username,
         formData.firstName,
         formData.lastName
       );
@@ -167,7 +169,8 @@ const Register = () => {
     }
   };
 
-  const isFormValid = isUsernameValid && 
+  const isFormValid = formData.email &&
+                     isUsernameValid && 
                      isUsernameAvailable &&
                      formData.password.length >= 6 && 
                      formData.password === formData.confirmPassword;
@@ -191,12 +194,27 @@ const Register = () => {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">{t('auth.email')} *</Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="exemple@email.com"
+                value={formData.email}
+                onChange={handleChange}
+                disabled={loading}
+                autoComplete="email"
+                required
+              />
+            </div>
+
             <UsernameInput
               value={formData.username}
               onChange={handleUsernameChange}
               onValidationChange={handleUsernameValidation}
               disabled={loading}
-              showEmailPreview={true}
+              showEmailPreview={false}
             />
 
             <div className="grid grid-cols-2 gap-4">

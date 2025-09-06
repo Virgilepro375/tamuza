@@ -21,8 +21,8 @@ interface AuthContextType {
   session: Session | null;
   profile: UserProfile | null;
   loading: boolean;
-  signIn: (username: string, password: string) => Promise<{ error: any }>;
-  signUp: (username: string, password: string, firstName?: string, lastName?: string) => Promise<{ error: any }>;
+  signIn: (email: string, password: string) => Promise<{ error: any }>;
+  signUp: (email: string, password: string, username: string, firstName?: string, lastName?: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
 }
 
@@ -220,16 +220,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, []);
 
-  const signIn = async (username: string, password: string) => {
+  const signIn = async (email: string, password: string) => {
     try {
       setLoading(true);
       
-      console.log('Attempting to sign in with username:', username);
-      
-      // Générer l'email avec le bon domaine pour tous les utilisateurs
-      const email = generateEmailFromUsername(username);
-      
-      console.log('Using email for login:', email);
+      console.log('Attempting to sign in with email:', email);
       
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -252,12 +247,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const signUp = async (username: string, password: string, firstName?: string, lastName?: string) => {
+  const signUp = async (email: string, password: string, username: string, firstName?: string, lastName?: string) => {
     try {
       setLoading(true);
       
       const redirectUrl = `${window.location.origin}/`;
-      const email = generateEmailFromUsername(username);
       
       console.log('Creating account with email:', email);
       

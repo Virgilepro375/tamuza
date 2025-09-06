@@ -20,6 +20,7 @@ interface CreateRestaurantRequest {
   delivery_time?: number
   
   // Owner data
+  owner_email: string
   owner_username: string
   owner_password: string
   owner_first_name: string
@@ -77,7 +78,7 @@ Deno.serve(async (req) => {
     }
 
     // Validate required fields with detailed logging
-    const requiredFields = ['name', 'category_id', 'address', 'owner_username', 'owner_password', 'owner_first_name', 'owner_last_name']
+    const requiredFields = ['name', 'category_id', 'address', 'owner_email', 'owner_username', 'owner_password', 'owner_first_name', 'owner_last_name']
     const missingFields = requiredFields.filter(field => {
       const value = requestData[field as keyof CreateRestaurantRequest]
       const isEmpty = !value || (typeof value === 'string' && value.trim() === '')
@@ -291,8 +292,8 @@ Deno.serve(async (req) => {
 
     const password = requestData.owner_password || Math.random().toString(36).slice(-8)
     
-    // Use consistent domain: @fooddelivery.com
-    const userEmail = `${requestData.owner_username}@fooddelivery.com`
+    // Use the provided owner email
+    const userEmail = requestData.owner_email
     console.log('Creating user account with email:', userEmail)
     
     const { data: newUser, error: createUserError } = await supabaseAdmin.auth.admin.createUser({

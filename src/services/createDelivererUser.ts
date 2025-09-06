@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
  * Crée un compte utilisateur pour un livreur
  */
 export const createDelivererUser = async (
+  email: string,
   username: string,
   password: string,
   firstName: string,
@@ -11,13 +12,15 @@ export const createDelivererUser = async (
   phone: string
 ): Promise<string> => {
   try {
-    // Utiliser la fonction RPC existante mais adapter pour les livreurs
-    const { data, error } = await supabase.rpc('create_restaurant_user', {
-      p_username: username,
-      p_password: password,
-      p_first_name: firstName,
-      p_last_name: lastName,
-      p_phone: phone
+    const { data, error } = await supabase.functions.invoke('create-deliverer-user', {
+      body: {
+        email,
+        username,
+        password,
+        first_name: firstName,
+        last_name: lastName,
+        phone
+      }
     });
 
     if (error) {
@@ -25,12 +28,12 @@ export const createDelivererUser = async (
       throw new Error(`Erreur: ${error.message}`);
     }
 
-    if (!data) {
-      throw new Error('Aucun ID utilisateur retourné');
+    if (!data || !data.success) {
+      throw new Error(data?.error || 'Aucun utilisateur créé');
     }
 
-    console.log('Utilisateur livreur créé avec succès:', data);
-    return data;
+    console.log('Utilisateur livreur créé avec succès:', data.user.id);
+    return data.user.id;
     
   } catch (error) {
     console.error('Erreur dans createDelivererUser:', error);

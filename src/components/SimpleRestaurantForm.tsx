@@ -51,6 +51,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
   });
   const [managerData, setManagerData] = useState({
     username: '',
+    email: '',
     firstName: '',
     lastName: '',
     phone: '',
@@ -124,6 +125,11 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
       return;
     }
 
+    if (!managerData.email.trim()) {
+      toast.error('L\'email du manager est requis');
+      return;
+    }
+
     if (!managerData.firstName.trim() || !managerData.lastName.trim()) {
       toast.error('Le prénom et le nom du manager sont requis');
       return;
@@ -145,115 +151,46 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
     try {
       console.log('Creating restaurant and manager account...');
       
-      // Générer l'email à partir du username
-      const managerEmail = generateEmailFromUsername(managerData.username);
-      
-      // Appeler la fonction Supabase corrigée pour créer le restaurant avec son manager
-      const { data, error } = await supabase.rpc('create_restaurant_user', {
-        p_username: managerData.username,
-        p_password: managerData.password,
-        p_first_name: managerData.firstName,
-        p_last_name: managerData.lastName,
-        p_phone: managerData.phone
+      // Appeler la fonction edge pour créer le restaurant avec son manager
+      const { data, error } = await supabase.functions.invoke('create-restaurant-with-owner', {
+        body: {
+          name: restaurantData.name,
+          category_id: restaurantData.categoryId,
+          address: restaurantData.address,
+          phone: restaurantData.phone || null,
+          email: restaurantData.email || null,
+          description: restaurantData.description || null,
+          image_url: restaurantData.imageUrl || null,
+          delivery_fee: Number(restaurantData.deliveryFee),
+          minimum_order: Number(restaurantData.minimumOrder),
+          delivery_time: Number(restaurantData.deliveryTime),
+          owner_email: managerData.email,
+          owner_username: managerData.username,
+          owner_password: managerData.password,
+          owner_first_name: managerData.firstName,
+          owner_last_name: managerData.lastName,
+          owner_phone: managerData.phone || null
+        }
       });
 
       if (error) {
-        console.error('Error creating restaurant user:', error);
-        
-        // Gestion spécifique des erreurs de contrainte unique
-        if (error.message?.includes('duplicate key') || error.message?.includes('unique constraint')) {
-          toast.error('Ce nom d\'utilisateur est déjà utilisé. Veuillez en choisir un autre.');
-          return;
-        }
-        
+        console.error('Error creating restaurant with owner:', error);
         throw error;
       }
 
-      const managerId = data;
-      console.log('Manager created with ID:', managerId);
-
-      // Vérifier si un restaurant existe déjà pour cet utilisateur
-      const { data: existingRestaurant, error: checkError } = await supabase
-        .from('restaurants')
-        .select('id, name')
-        .eq('owner_id', managerId)
-        .maybeSingle();
-
-      if (checkError) {
-        console.error('Error checking existing restaurant:', checkError);
-        throw checkError;
+      if (!data || !data.success) {
+        throw new Error(data?.error || 'Failed to create restaurant');
       }
 
-      if (existingRestaurant) {
-        // Restaurant existe déjà, proposer une mise à jour
-        const confirmUpdate = confirm(
-          `Un restaurant "${existingRestaurant.name}" existe déjà pour cet utilisateur. Voulez-vous le mettre à jour avec les nouvelles informations ?`
-        );
+      console.log('Restaurant and manager created successfully:', data);
+      
+      // Stocker les identifiants créés pour les afficher dans la modal de succès
+      setCreatedCredentials({
+        username: managerData.username,
+        password: managerData.password
+      });
 
-        if (confirmUpdate) {
-          // Mettre à jour le restaurant existant
-          const { data: updatedRestaurant, error: updateError } = await supabase
-            .from('restaurants')
-            .update({
-              name: restaurantData.name,
-              address: restaurantData.address,
-              phone: restaurantData.phone,
-              whatsapp_number: restaurantData.whatsappNumber || null,
-              email: managerEmail,
-              description: restaurantData.description,
-              category_id: restaurantData.categoryId,
-              delivery_time: restaurantData.deliveryTime,
-              minimum_order: restaurantData.minimumOrder,
-              delivery_fee: restaurantData.deliveryFee,
-              image_url: restaurantData.imageUrl || null
-            })
-            .eq('id', existingRestaurant.id)
-            .select()
-            .single();
-
-          if (updateError) {
-            console.error('Error updating restaurant:', updateError);
-            throw updateError;
-          }
-
-          console.log('Restaurant updated:', updatedRestaurant);
-          toast.success('Restaurant mis à jour avec succès!');
-        } else {
-          toast.error('Création annulée. Le restaurant existe déjà.');
-          setLoading(false);
-          return;
-        }
-      } else {
-        // Créer un nouveau restaurant
-        const { data: restaurant, error: restaurantError } = await supabase
-          .from('restaurants')
-          .insert({
-            name: restaurantData.name,
-            address: restaurantData.address,
-            phone: restaurantData.phone,
-            whatsapp_number: restaurantData.whatsappNumber || null,
-            email: managerEmail,
-            description: restaurantData.description,
-            category_id: restaurantData.categoryId,
-            owner_id: managerId,
-            delivery_time: restaurantData.deliveryTime,
-            minimum_order: restaurantData.minimumOrder,
-            delivery_fee: restaurantData.deliveryFee,
-            image_url: restaurantData.imageUrl || null
-          })
-          .select()
-          .single();
-
-        if (restaurantError) {
-          console.error('Error creating restaurant:', restaurantError);
-          throw restaurantError;
-        }
-
-        console.log('Restaurant created:', restaurant);
-        toast.success('Restaurant et compte manager créés avec succès!');
-      }
-
-      setCreatedCredentials({ username: managerData.username, password: managerData.password });
+      toast.success(`Restaurant "${restaurantData.name}" créé avec succès !`);
       setSuccessOpen(true);
 
     } catch (error: any) {
@@ -275,9 +212,15 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
   // Logique de validation corrigée
   const isFormValid = 
     managerData.username.trim() &&
+    managerData.email.trim() &&
     usernameStatus.isValid &&
     usernameStatus.isAvailable &&
     managerData.firstName.trim() &&
+    managerData.lastName.trim() &&
+    managerData.password &&
+    restaurantData.name.trim() &&
+    restaurantData.address.trim() &&
+    restaurantData.categoryId;
     managerData.lastName.trim() &&
     managerData.password &&
     restaurantData.name.trim() &&
@@ -323,6 +266,19 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
             <CardTitle>Compte Manager</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="managerEmail">Email *</Label>
+              <Input
+                id="managerEmail"
+                type="email"
+                value={managerData.email}
+                onChange={(e) => handleManagerChange('email', e.target.value)}
+                placeholder="email@exemple.com"
+                disabled={loading}
+                required
+              />
+            </div>
+
             <UsernameInput
               value={managerData.username}
               onChange={handleUsernameChange}
@@ -330,7 +286,7 @@ export const SimpleRestaurantForm: React.FC<SimpleRestaurantFormProps> = ({
               label="Nom d'utilisateur"
               placeholder="Nom d'utilisateur unique"
               disabled={loading}
-              showEmailPreview={true}
+              showEmailPreview={false}
             />
 
             <div className="grid grid-cols-2 gap-4">
