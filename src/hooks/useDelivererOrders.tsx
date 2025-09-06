@@ -62,7 +62,7 @@ export const useDelivererOrders = () => {
               last_name
             )
           `)
-          .in('status', ['confirmed', 'ready'])
+          .in('status', ['pending', 'confirmed', 'ready'])
           .is('deliverer_id', null)
           .order('created_at', { ascending: true });
 

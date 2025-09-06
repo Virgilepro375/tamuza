@@ -37,6 +37,22 @@ interface RestaurantOrder {
       name: string;
     };
   }[];
+  delivery_assignments?: {
+    id: string;
+    status: string;
+    assigned_at: string;
+    accepted_at?: string;
+    completed_at?: string;
+    deliverers?: {
+      id: string;
+      name: string;
+      phone: string;
+      whatsapp_number?: string;
+      vehicle: string;
+      zone: string;
+      rating: number;
+    };
+  }[];
 }
 
 const ITEMS_PER_PAGE = 10;
@@ -92,6 +108,22 @@ export function RestaurantOrders() {
             unit_price,
             total_price,
             menu_item:menu_items(name)
+          ),
+          delivery_assignments(
+            id,
+            status,
+            assigned_at,
+            accepted_at,
+            completed_at,
+            deliverers(
+              id,
+              name,
+              phone,
+              whatsapp_number,
+              vehicle,
+              zone,
+              rating
+            )
           )
         `)
         .eq('restaurant_id', id)
@@ -106,6 +138,7 @@ export function RestaurantOrders() {
       console.log('Exemple de données ordre:', data?.[0]);
       console.log('Exemple de profil client:', data?.[0]?.profiles);
       console.log('Exemple d\'articles:', data?.[0]?.order_items);
+      console.log('Exemple d\'assignation:', data?.[0]?.delivery_assignments);
       setOrders((data || []) as RestaurantOrder[]);
     } catch (error) {
       console.error('Erreur:', error);
@@ -564,6 +597,9 @@ function OrderCard({
     ? `${order.profiles.first_name || ''} ${order.profiles.last_name || ''}`.trim()
     : 'Cliente';
 
+  const deliveryAssignment = order.delivery_assignments?.[0];
+  const deliverer = deliveryAssignment?.deliverers;
+
   return (
     <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => onSelect(order)}>
       <CardContent className="p-4">
@@ -579,6 +615,43 @@ function OrderCard({
             <p className="text-sm font-semibold mt-1">{order.total_amount} FCFA</p>
           </div>
         </div>
+
+        {/* Información del livreur si está asignado */}
+        {deliveryAssignment && deliverer && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+              <span className="text-sm font-medium text-blue-800">
+                Livreur assigné: {deliverer.name}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-xs text-blue-700">
+              <div>📱 {deliverer.phone}</div>
+              <div>🏍️ {deliverer.vehicle}</div>
+              <div>📍 Zone: {deliverer.zone}</div>
+              <div>⭐ {deliverer.rating}/5</div>
+            </div>
+            <div className="mt-2 text-xs">
+              <span className={`px-2 py-1 rounded-full text-white ${
+                deliveryAssignment.status === 'accepted' ? 'bg-green-500' : 
+                deliveryAssignment.status === 'assigned' ? 'bg-orange-500' : 
+                'bg-gray-500'
+              }`}>
+                {deliveryAssignment.status === 'accepted' ? 'Accepté' :
+                 deliveryAssignment.status === 'assigned' ? 'Assigné' :
+                 deliveryAssignment.status}
+              </span>
+              {deliveryAssignment.accepted_at && (
+                <span className="ml-2 text-gray-600">
+                  Accepté: {new Date(deliveryAssignment.accepted_at).toLocaleTimeString('es-ES', { 
+                    hour: '2-digit', 
+                    minute: '2-digit'
+                  })}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="flex items-center gap-4 text-sm text-gray-600 mb-3">
           <div className="flex items-center gap-1">
