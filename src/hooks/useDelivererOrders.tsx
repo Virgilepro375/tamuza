@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useCurrentDeliverer } from './useCurrentDeliverer';
+import { toast } from '@/hooks/use-toast';
 
 export interface DelivererOrder {
   id: string;
@@ -28,6 +29,7 @@ export const useDelivererOrders = () => {
   const { deliverer } = useCurrentDeliverer();
   const [orders, setOrders] = useState<DelivererOrder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [acceptingOrderId, setAcceptingOrderId] = useState<string | null>(null);
 
   const fetchDelivererOrders = async () => {
     if (!deliverer) {
@@ -267,9 +269,18 @@ export const useDelivererOrders = () => {
 
   const acceptOrder = async (orderId: string) => {
     try {
+      setAcceptingOrderId(orderId);
+      
       // Check if this is an unassigned order or existing assignment
       const order = orders.find(o => o.id === orderId);
-      if (!order) return false;
+      if (!order) {
+        toast({ 
+          title: "Error", 
+          description: "Commande introuvable",
+          variant: "destructive"
+        });
+        return false;
+      }
 
       // Check if deliverer already has 3 active assignments
       const activeOrders = orders.filter(o => 
@@ -277,7 +288,11 @@ export const useDelivererOrders = () => {
       );
       
       if (activeOrders.length >= 3) {
-        console.error('Maximum 3 active deliveries reached');
+        toast({ 
+          title: "Limite atteinte", 
+          description: "Vous avez déjà 3 livraisons actives",
+          variant: "destructive"
+        });
         return false;
       }
 
@@ -311,7 +326,11 @@ export const useDelivererOrders = () => {
 
         // Si la commande a déjà été assignée à un autre livreur
         if (currentOrder.deliverer_id && currentOrder.deliverer_id !== deliverer.id) {
-          console.log('Commande déjà prise par un autre livreur');
+          toast({ 
+            title: "Commande indisponible", 
+            description: "Cette commande a déjà été prise par un autre livreur",
+            variant: "destructive"
+          });
           return false;
         }
 
@@ -355,10 +374,23 @@ export const useDelivererOrders = () => {
       // Refetch orders to get updated data
       await fetchDelivererOrders();
       
+      toast({ 
+        title: "Commande acceptée !", 
+        description: "Votre commande est maintenant disponible dans l'onglet 'Pedidos aceptados'",
+        variant: "default"
+      });
+      
       return true;
     } catch (error) {
       console.error('Error in acceptOrder:', error);
+      toast({ 
+        title: "Erreur", 
+        description: "Impossible d'accepter la commande. Veuillez réessayer.",
+        variant: "destructive"
+      });
       return false;
+    } finally {
+      setAcceptingOrderId(null);
     }
   };
 
@@ -399,6 +431,7 @@ export const useDelivererOrders = () => {
     loading,
     acceptOrder,
     updateOrderStatus,
+    acceptingOrderId,
     pendingOrders: orders.filter(o => o.status === 'assigned'),
     acceptedOrders: orders.filter(o => ['accepted', 'picking_up', 'delivering'].includes(o.status)),
     historyOrders: orders.filter(o => o.status === 'completed')

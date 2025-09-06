@@ -17,15 +17,30 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
   const { t } = useLanguage();
   const { deliverer } = useCurrentDeliverer();
   const [showAllOrders, setShowAllOrders] = useState(false);
+  const [activeTab, setActiveTab] = useState("pending");
+  const [highlightAcceptedTab, setHighlightAcceptedTab] = useState(false);
   const { 
     orders, 
     loading, 
     acceptOrder, 
     updateOrderStatus,
+    acceptingOrderId,
     pendingOrders,
     acceptedOrders,
     historyOrders 
   } = useDelivererOrders();
+
+  const handleAcceptOrder = async (orderId: string) => {
+    const success = await acceptOrder(orderId);
+    if (success) {
+      // Redirection automatique vers l'onglet "accepted"
+      setActiveTab("accepted");
+      // Animation sur l'onglet accepted
+      setHighlightAcceptedTab(true);
+      setTimeout(() => setHighlightAcceptedTab(false), 2000);
+    }
+    return success;
+  };
 
   if (!deliverer) {
     return (
@@ -92,21 +107,20 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
             ) : (
               <div className="space-y-4">
                 {orders.map(order => (
-                  <OrderCard 
-                    key={order.id} 
-                    order={order}
-                    onAccept={async (orderId) => {
-                      return await acceptOrder(orderId);
-                    }}
-                    showActions={true}
-                  />
+                   <OrderCard 
+                     key={order.id} 
+                     order={order}
+                     onAccept={handleAcceptOrder}
+                     showActions={true}
+                     isAccepting={acceptingOrderId === order.id}
+                   />
                 ))}
               </div>
             )}
           </CardContent>
         </Card>
       ) : (
-        <Tabs defaultValue="pending" className="w-full">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-3 mb-6">
             <TabsTrigger value="pending" className="flex items-center gap-2">
               <Clock className="w-4 h-4" />
@@ -117,7 +131,12 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
                 </Badge>
               )}
             </TabsTrigger>
-            <TabsTrigger value="accepted" className="flex items-center gap-2">
+            <TabsTrigger 
+              value="accepted" 
+              className={`flex items-center gap-2 transition-all duration-500 ${
+                highlightAcceptedTab ? 'animate-pulse bg-green-100 text-green-800 border-green-300' : ''
+              }`}
+            >
               <Package className="w-4 h-4" />
               {t('deliverer.orders.accepted')}
               {acceptedOrders.length > 0 && (
@@ -157,13 +176,12 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
                         <OrderCard 
                           key={order.id} 
                           order={order} 
-                          onAccept={async (orderId) => {
-                            return await acceptOrder(orderId);
-                          }}
+                          onAccept={handleAcceptOrder}
                           onDecline={(orderId) => {
                             // Handle decline logic
                             console.log('Declining order:', orderId);
                           }}
+                          isAccepting={acceptingOrderId === order.id}
                         />
                     ))}
                   </div>

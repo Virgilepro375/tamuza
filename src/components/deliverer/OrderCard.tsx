@@ -46,6 +46,7 @@ interface OrderCardProps {
   onUpdateStatus?: (assignmentId: string, status: Order['status']) => Promise<boolean>;
   showActions?: boolean;
   isHistory?: boolean;
+  isAccepting?: boolean;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({ 
@@ -54,7 +55,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   onDecline, 
   onUpdateStatus,
   showActions = false,
-  isHistory = false 
+  isHistory = false,
+  isAccepting = false
 }) => {
   const { t } = useLanguage();
   const [currentStep, setCurrentStep] = useState(0);
@@ -281,14 +283,25 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             <Button
               onClick={handleAccept}
               className="flex-1 bg-green-500 hover:bg-green-600"
+              disabled={isAccepting}
             >
-              <CheckCircle className="w-4 h-4 mr-2" />
-              {t('deliverer.orderDetails.accept')}
+              {isAccepting ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  Acceptation...
+                </>
+              ) : (
+                <>
+                  <CheckCircle className="w-4 h-4 mr-2" />
+                  {t('deliverer.orderDetails.accept')}
+                </>
+              )}
             </Button>
             <Button
               onClick={handleDecline}
               variant="outline"
               className="flex-1 border-red-200 text-red-600 hover:bg-red-50"
+              disabled={isAccepting}
             >
               <XCircle className="w-4 h-4 mr-2" />
               {t('deliverer.orderDetails.decline')}
