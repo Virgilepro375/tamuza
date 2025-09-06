@@ -154,8 +154,8 @@ export const useDelivererOrders = () => {
         // Combine all data
         const formattedOrders: DelivererOrder[] = [];
 
-        // Process unassigned orders (available for pickup)
-        if (canAcceptMore && unassignedOrders) {
+        // Process unassigned orders (available for pickup) - TOUS les livreurs voient toutes les commandes
+        if (unassignedOrders) {
           const unassignedFormatted = unassignedOrders.map(order => {
             const restaurant = order.restaurants;
             const profile = order.profiles;
@@ -282,7 +282,7 @@ export const useDelivererOrders = () => {
         return false;
       }
 
-      // Check if deliverer already has 3 active assignments
+      // Check if deliverer already has 3 active assignments - mais peut encore voir toutes les commandes
       const activeOrders = orders.filter(o => 
         o.assignment_id && ['accepted', 'picking_up', 'delivering'].includes(o.status)
       );
@@ -290,7 +290,7 @@ export const useDelivererOrders = () => {
       if (activeOrders.length >= 3) {
         toast({ 
           title: "Limite atteinte", 
-          description: "Vous avez déjà 3 livraisons actives",
+          description: "Vous avez déjà 3 livraisons actives. Terminez une livraison avant d'en accepter une nouvelle.",
           variant: "destructive"
         });
         return false;
