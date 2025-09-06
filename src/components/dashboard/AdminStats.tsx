@@ -165,7 +165,7 @@ export function AdminStats({ className }: AdminStatsProps) {
 
   const statsData = [
     {
-      title: t('stats.totalOrders'),
+      title: t('admin.stats.totalOrders'),
       value: isLoading ? '...' : stats?.totalOrders?.toString() || '0',
       subtitle: 'Total de pedidos',
       icon: Package,
@@ -173,7 +173,7 @@ export function AdminStats({ className }: AdminStatsProps) {
       bgColor: 'bg-blue-100'
     },
     {
-      title: t('stats.newClients'),
+      title: t('admin.stats.newClients'),
       value: isLoading ? '...' : stats?.newClients?.toString() || '0',
       subtitle: 'Clientes registrados',
       icon: Users,
@@ -181,7 +181,7 @@ export function AdminStats({ className }: AdminStatsProps) {
       bgColor: 'bg-green-100'
     },
     {
-      title: t('stats.activeRestaurants'),
+      title: t('admin.stats.activeRestaurants'),
       value: isLoading ? '...' : stats?.activeRestaurants?.toString() || '0',
       subtitle: 'En actividad',
       icon: Utensils,
@@ -189,7 +189,7 @@ export function AdminStats({ className }: AdminStatsProps) {
       bgColor: 'bg-yellow-100'
     },
     {
-      title: t('stats.revenue'),
+      title: t('admin.stats.revenue'),
       value: isLoading ? '...' : `${Math.round(stats?.totalRevenue || 0).toLocaleString()} FCFA`,
       subtitle: 'Total de ventas',
       icon: TrendingUp,
