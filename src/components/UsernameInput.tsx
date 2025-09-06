@@ -34,6 +34,41 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [checkTimeoutId, setCheckTimeoutId] = useState<NodeJS.Timeout | null>(null);
 
+  const generateUsernameSuggestions = async (baseUsername: string): Promise<string[]> => {
+    const suggestions: string[] = [];
+    const maxSuggestions = 3;
+    
+    // Generate different types of suggestions
+    const suggestionTypes = [
+      `${baseUsername}1`,
+      `${baseUsername}2`,
+      `${baseUsername}_${new Date().getFullYear()}`,
+      `${baseUsername}_user`,
+      `${baseUsername}123`
+    ];
+    
+    for (const suggestion of suggestionTypes) {
+      if (suggestions.length >= maxSuggestions) break;
+      
+      try {
+        const { data: existingProfile } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('username', suggestion)
+          .maybeSingle();
+          
+        if (!existingProfile) {
+          suggestions.push(suggestion);
+        }
+      } catch (error) {
+        // If there's an error, assume it might be available
+        suggestions.push(suggestion);
+      }
+    }
+    
+    return suggestions;
+  };
+
   const checkUsernameAvailability = async (username: string) => {
     if (!username.trim()) {
       setIsAvailable(null);
@@ -53,8 +88,7 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
     setIsChecking(true);
 
     try {
-      const email = generateEmailFromUsername(username);
-      
+      // Check in profiles table for existing username
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select('id, username')
@@ -63,23 +97,31 @@ export const UsernameInput: React.FC<UsernameInputProps> = ({
 
       if (profileError) {
         console.warn('Error checking profile:', profileError);
-        setIsAvailable(true);
+        setIsAvailable(null);
         setSuggestions([]);
-        onValidationChange?.(true, true);
+        onValidationChange?.(false, false);
         return;
       }
 
-      // Allow duplicate usernames as per requirement
-      setIsAvailable(true);
-      setSuggestions([]);
-      onValidationChange?.(true, true);
-      
+      const isUsernameTaken = !!profileData;
+
+      if (isUsernameTaken) {
+        setIsAvailable(false);
+        // Generate suggestions for alternative usernames
+        const suggestions = await generateUsernameSuggestions(username);
+        setSuggestions(suggestions);
+        onValidationChange?.(true, false);
+      } else {
+        setIsAvailable(true);
+        setSuggestions([]);
+        onValidationChange?.(true, true);
+      }
       
     } catch (error) {
       console.error('Error checking username:', error);
-      setIsAvailable(true);
+      setIsAvailable(null);
       setSuggestions([]);
-      onValidationChange?.(true, true);
+      onValidationChange?.(false, false);
     } finally {
       setIsChecking(false);
     }
