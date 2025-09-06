@@ -39,7 +39,7 @@ const Login = () => {
       
       switch (profile.user_type) {
         case 'admin':
-          redirectPath = '/admin/dashboard';
+          redirectPath = '/admin';
           break;
         case 'restaurant':
           redirectPath = '/restaurant-dashboard';
