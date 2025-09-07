@@ -191,14 +191,6 @@ const Register = () => {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <UsernameInput
-              value={formData.username}
-              onChange={handleUsernameChange}
-              onValidationChange={handleUsernameValidation}
-              disabled={loading}
-              showEmailPreview={true}
-            />
-
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="firstName">{t('auth.firstName')}</Label>
@@ -227,6 +219,18 @@ const Register = () => {
                 />
               </div>
             </div>
+
+            <UsernameInput
+              value={formData.username}
+              onChange={handleUsernameChange}
+              onValidationChange={handleUsernameValidation}
+              disabled={loading}
+              showEmailPreview={true}
+              autoGenerate={{
+                firstName: formData.firstName,
+                lastName: formData.lastName
+              }}
+            />
 
             <div className="space-y-2">
               <Label htmlFor="password">{t('auth.password')} *</Label>

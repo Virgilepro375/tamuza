@@ -30,3 +30,27 @@ export const generateUsername = (firstName: string, lastName: string): string =>
   
   return `${firstPart}${lastPart}${randomNum}`;
 };
+
+export const generateUsernameVariants = (firstName: string, lastName: string): string[] => {
+  if (!firstName.trim() || !lastName.trim()) return [];
+  
+  const first = firstName.toLowerCase().replace(/[^a-z]/g, '');
+  const last = lastName.toLowerCase().replace(/[^a-z]/g, '');
+  const currentYear = new Date().getFullYear();
+  
+  const variants = [
+    `${first}.${last}`,
+    `${first}_${last}`,
+    `${first}${last}`,
+    `${first.charAt(0)}.${last}`,
+    `${first}${last}${currentYear}`,
+    `${first}_${last}_${currentYear}`,
+    `${first}${last}123`,
+    `${first}.${last}.${currentYear}`
+  ];
+  
+  // Remove duplicates and filter out empty/invalid ones
+  return [...new Set(variants)].filter(variant => 
+    variant.length >= 3 && variant.length <= 30 && /^[a-z0-9._]+$/.test(variant)
+  );
+};
