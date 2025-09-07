@@ -52,6 +52,34 @@ export const useCurrentDeliverer = () => {
     fetchCurrentDeliverer();
   }, [user, profile]);
 
+  useEffect(() => {
+    if (!deliverer?.id) return;
+
+    const channel = supabase
+      .channel('current-deliverer-updates')
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'deliverers', filter: `id=eq.${deliverer.id}` },
+        (payload) => {
+          const d: any = (payload as any).new;
+          setDeliverer(prev => prev ? {
+            ...prev,
+            deliveries_count: d?.deliveries_count ?? prev.deliveries_count,
+            rating: d?.rating ?? prev.rating,
+            earnings_balance: d?.earnings_balance ?? prev.earnings_balance,
+            total_earnings: d?.total_earnings ?? prev.total_earnings,
+            status: (d?.status as any) ?? prev.status,
+            updated_at: d?.updated_at ?? prev.updated_at
+          } : prev);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [deliverer?.id]);
+
   const updateDelivererStatus = async (status: 'online' | 'busy' | 'offline') => {
     if (!deliverer) return false;
 

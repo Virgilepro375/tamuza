@@ -52,9 +52,6 @@ export const DelivererCreationForm: React.FC<DelivererCreationFormProps> = ({
     emergency_contact_name: '',
     emergency_contact_phone: '',
     
-    // Informations bancaires
-    bank_account_number: '',
-    
     // Documents et photos
     profile_photo_url: '',
     identity_document_url: '',
@@ -145,7 +142,7 @@ export const DelivererCreationForm: React.FC<DelivererCreationFormProps> = ({
           phone: formData.phone,
           whatsapp_number: formData.whatsapp_number,
           birth_date: formData.birth_date,
-          zone: 'Abidjan', // Zone par défaut puisque supprimée du formulaire
+          zone: 'General', // Zone par défaut puisque supprimée du formulaire
           vehicle: formData.vehicle,
           emergency_contact_name: formData.emergency_contact_name || null,
           emergency_contact_phone: formData.emergency_contact_phone || null,

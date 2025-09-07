@@ -411,9 +411,9 @@ export const useDelivererOrders = () => {
         if (assignment?.deliverer_id) {
           // Incrémenter le compteur de livraisons du livreur
           const { error: delivererUpdateError } = await supabase
-            .rpc('increment_deliverer_count', { 
+            .rpc('increment_deliverer_count' as any, { 
               deliverer_id: assignment.deliverer_id 
-            });
+            } as any);
 
           if (delivererUpdateError) {
             console.error('Error incrementing deliverer count:', delivererUpdateError);
