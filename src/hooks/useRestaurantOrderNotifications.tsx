@@ -6,28 +6,50 @@ export const useRestaurantOrderNotifications = (restaurantId?: string) => {
   const { user } = useAuth();
   const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchPendingOrdersCount = async () => {
-    if (!restaurantId || !user) {
+    console.log('🔔 Fetching pending orders count...');
+    console.log('📍 Restaurant ID:', restaurantId);
+    console.log('👤 Current user:', user?.id);
+    
+    if (!restaurantId) {
+      console.log('❌ No restaurant ID provided');
+      setLoading(false);
+      return;
+    }
+    
+    if (!user) {
+      console.log('❌ No authenticated user');
       setLoading(false);
       return;
     }
     
     try {
-      const { count, error } = await supabase
+      setError(null);
+      console.log('🔍 Querying orders table...');
+      
+      const { count, error: queryError } = await supabase
         .from('orders')
         .select('*', { count: 'exact', head: true })
         .eq('restaurant_id', restaurantId)
         .eq('status', 'pending');
 
-      if (error) {
-        console.error('Erreur lors de la récupération du nombre de commandes en attente:', error);
+      console.log('📊 Query result - Count:', count, 'Error:', queryError);
+
+      if (queryError) {
+        console.error('❌ Database error:', queryError);
+        setError(`Erreur de base de données: ${queryError.message}`);
         return;
       }
 
-      setPendingOrdersCount(count || 0);
+      const finalCount = count || 0;
+      console.log(`✅ Setting pending orders count to: ${finalCount}`);
+      setPendingOrdersCount(finalCount);
+      
     } catch (error) {
-      console.error('Erreur:', error);
+      console.error('💥 Unexpected error:', error);
+      setError(`Erreur inattendue: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
     } finally {
       setLoading(false);
     }
@@ -65,6 +87,7 @@ export const useRestaurantOrderNotifications = (restaurantId?: string) => {
   return {
     pendingOrdersCount,
     loading,
+    error,
     refetch: fetchPendingOrdersCount
   };
 };

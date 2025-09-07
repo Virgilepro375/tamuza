@@ -13,7 +13,13 @@ interface Props {
 export function RestaurantSidebarNav({ activeTab, onChange }: Props) {
   const { t } = useLanguage();
   const { restaurantId } = useParams();
-  const { pendingOrdersCount } = useRestaurantOrderNotifications(restaurantId);
+  const { pendingOrdersCount, loading, error } = useRestaurantOrderNotifications(restaurantId);
+  
+  // Debug logging
+  console.log('🎛️ RestaurantSidebarNav - Restaurant ID:', restaurantId);
+  console.log('🔢 RestaurantSidebarNav - Pending count:', pendingOrdersCount);
+  console.log('⏳ RestaurantSidebarNav - Loading:', loading);
+  console.log('❌ RestaurantSidebarNav - Error:', error);
   
   const items = [
     { key: 'overview', label: t('restaurant.sidebar.overview'), icon: BarChart3 },
