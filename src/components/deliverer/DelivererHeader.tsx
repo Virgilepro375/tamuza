@@ -26,7 +26,7 @@ export const DelivererHeader: React.FC<DelivererHeaderProps> = ({ deliverer }) =
     if (!isAvailable) return t('deliverer.unavailable');
     switch (status) {
       case 'online': return t('deliverer.online');
-      case 'busy': return 'Occupé';
+      case 'busy': return t('deliverer.stats.busy');
       case 'offline': return t('deliverer.offline');
       default: return t('deliverer.offline');
     }
@@ -72,14 +72,14 @@ export const DelivererHeader: React.FC<DelivererHeaderProps> = ({ deliverer }) =
                       {deliverer.rating.toFixed(1)}
                     </span>
                   </div>
-                  <p className="text-white/70 text-sm">Note</p>
+                  <p className="text-white/70 text-sm">{t('deliverer.stats.rating')}</p>
                 </div>
 
                 <div className="text-center">
                   <div className="text-white font-bold text-lg">
                     {deliverer.deliveries_count}
                   </div>
-                  <p className="text-white/70 text-sm">Livraisons</p>
+                  <p className="text-white/70 text-sm">{t('deliverer.stats.deliveries')}</p>
                 </div>
               </div>
             </div>

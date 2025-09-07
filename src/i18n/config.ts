@@ -1725,7 +1725,27 @@ const resources = {
           deliveriesThisMonth: "Entregas este mes:",
           deliveries: "entregas",
           averagePerDelivery: "Promedio por entrega",
-          noDelivery: "Ninguna entrega"
+          noDelivery: "Ninguna entrega",
+          memberSince: "Miembro desde",
+          lastUpdate: "Última actualización",
+          earningsSummary: "Resumen de ganancias",
+          fcfaThisMonth: "FCFA este mes",
+          fcfaPerDelivery: "FCFA por entrega",
+          statistics: "Estadísticas",
+          busy: "Ocupado",
+          rating: "Calificación",
+          youWillReceive: "Recibirás notificaciones para nuevos pedidos",
+          activateToStart: "Activa para empezar a recibir pedidos",
+          disconnect: "Desconectar",
+          connect: "Conectar",
+          cancel: "Cancelar",
+          selectZone: "Selecciona una zona",
+          selectVehicle: "Selecciona un vehículo",
+          selectLanguage: "Selecciona un idioma",
+          profileUpdated: "Perfil actualizado con éxito",
+          statusChangeError: "Error al cambiar el estado",
+          onlineMessage: "Ahora estás en línea y disponible para recibir pedidos",
+          offlineMessage: "Ahora estás fuera de línea"
         },
 
         profile: {

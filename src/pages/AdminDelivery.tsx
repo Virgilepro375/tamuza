@@ -278,7 +278,7 @@ const AdminDelivery = () => {
                           <SelectValue placeholder="Sélectionner une zone" />
                         </SelectTrigger>
                         <SelectContent className="bg-white">
-                          <SelectItem value="Cocody">Cocody</SelectItem>
+                          <SelectItem value="Centre-ville">Centre-ville</SelectItem>
                           <SelectItem value="Plateau">Plateau</SelectItem>
                           <SelectItem value="Marcory">Marcory</SelectItem>
                           <SelectItem value="Treichville">Treichville</SelectItem>
@@ -535,7 +535,7 @@ const AdminDelivery = () => {
                   <SelectValue placeholder="Sélectionner une zone" />
                 </SelectTrigger>
                 <SelectContent className="bg-white">
-                  <SelectItem value="Cocody">Cocody</SelectItem>
+                  <SelectItem value="Centre-ville">Centre-ville</SelectItem>
                   <SelectItem value="Plateau">Plateau</SelectItem>
                   <SelectItem value="Marcory">Marcory</SelectItem>
                   <SelectItem value="Treichville">Treichville</SelectItem>

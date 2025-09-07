@@ -62,7 +62,7 @@ export const DelivererProfile: React.FC<DelivererProfileProps> = ({ deliverer })
   const handleSave = () => {
     // In a real app, this would make an API call to update the profile
     setIsEditing(false);
-    toast.success('Profil mis à jour avec succès!');
+    toast.success(t('deliverer.stats.profileUpdated'));
   };
 
   const handleCancel = () => {
@@ -94,7 +94,7 @@ export const DelivererProfile: React.FC<DelivererProfileProps> = ({ deliverer })
                     <span className="font-medium">{deliverer.rating.toFixed(1)}</span>
                   </div>
                   <Badge variant="outline">
-                    {deliverer.deliveries_count} livraisons
+                    {deliverer.deliveries_count} {t('deliverer.stats.deliveries')}
                   </Badge>
                 </div>
               </div>
@@ -104,7 +104,7 @@ export const DelivererProfile: React.FC<DelivererProfileProps> = ({ deliverer })
               onClick={() => setIsEditing(!isEditing)}
             >
               {isEditing ? <X className="w-4 h-4 mr-2" /> : <Edit3 className="w-4 h-4 mr-2" />}
-              {isEditing ? 'Annuler' : t('edit')}
+              {isEditing ? t('deliverer.stats.cancel') : t('edit')}
             </Button>
           </div>
         </CardHeader>
@@ -176,7 +176,7 @@ export const DelivererProfile: React.FC<DelivererProfileProps> = ({ deliverer })
                   onValueChange={(value) => setFormData(prev => ({...prev, zone: value}))}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Sélectionnez une zone" />
+                    <SelectValue placeholder={t('deliverer.stats.selectZone')} />
                   </SelectTrigger>
                   <SelectContent>
                     {zones.map(zone => (
@@ -202,7 +202,7 @@ export const DelivererProfile: React.FC<DelivererProfileProps> = ({ deliverer })
                   onValueChange={(value) => setFormData(prev => ({...prev, vehicle: value}))}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Sélectionnez un véhicule" />
+                    <SelectValue placeholder={t('deliverer.stats.selectVehicle')} />
                   </SelectTrigger>
                   <SelectContent>
                     {vehicles.map(vehicle => (
@@ -249,7 +249,7 @@ export const DelivererProfile: React.FC<DelivererProfileProps> = ({ deliverer })
             <Label htmlFor="language">{t('deliverer.profile.language')}</Label>
             <Select value={language} onValueChange={setLanguage}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Sélectionnez une langue" />
+                <SelectValue placeholder={t('deliverer.stats.selectLanguage')} />
               </SelectTrigger>
               <SelectContent>
                 {languages.map(lang => (
@@ -267,18 +267,18 @@ export const DelivererProfile: React.FC<DelivererProfileProps> = ({ deliverer })
           <Separator />
 
           <div className="space-y-2">
-            <h4 className="font-medium">Statistiques</h4>
+            <h4 className="font-medium">{t('deliverer.stats.statistics')}</h4>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-muted-foreground">Membre depuis:</span>
+                <span className="text-muted-foreground">{t('deliverer.stats.memberSince')}:</span>
                 <div className="font-medium">
-                  {new Date(deliverer.created_at).toLocaleDateString('fr-FR')}
+                  {new Date(deliverer.created_at).toLocaleDateString('es-ES')}
                 </div>
               </div>
               <div>
-                <span className="text-muted-foreground">Dernière mise à jour:</span>
+                <span className="text-muted-foreground">{t('deliverer.stats.lastUpdate')}:</span>
                 <div className="font-medium">
-                  {new Date(deliverer.updated_at).toLocaleDateString('fr-FR')}
+                  {new Date(deliverer.updated_at).toLocaleDateString('es-ES')}
                 </div>
               </div>
             </div>
@@ -291,22 +291,29 @@ export const DelivererProfile: React.FC<DelivererProfileProps> = ({ deliverer })
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Star className="w-5 h-5 text-yellow-500" />
-            Résumé des gains
+            {t('deliverer.stats.earningsSummary')}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="text-center p-4 bg-muted/50 rounded-lg">
-              <div className="text-2xl font-bold text-green-600">156,500</div>
-              <div className="text-sm text-muted-foreground">FCFA ce mois</div>
+              <div className="text-2xl font-bold text-green-600">
+                {Math.round((deliverer.earnings_balance || 0) * 100).toLocaleString()}
+              </div>
+              <div className="text-sm text-muted-foreground">{t('deliverer.stats.fcfaThisMonth')}</div>
             </div>
             <div className="text-center p-4 bg-muted/50 rounded-lg">
-              <div className="text-2xl font-bold text-blue-600">89</div>
-              <div className="text-sm text-muted-foreground">Livraisons ce mois</div>
+              <div className="text-2xl font-bold text-blue-600">{deliverer.deliveries_count || 0}</div>
+              <div className="text-sm text-muted-foreground">{t('deliverer.stats.deliveriesThisMonth')}</div>
             </div>
             <div className="text-center p-4 bg-muted/50 rounded-lg">
-              <div className="text-2xl font-bold text-purple-600">1,758</div>
-              <div className="text-sm text-muted-foreground">FCFA par livraison</div>
+              <div className="text-2xl font-bold text-purple-600">
+                {deliverer.deliveries_count > 0 
+                  ? Math.round(((deliverer.earnings_balance || 0) * 100) / deliverer.deliveries_count).toLocaleString()
+                  : 0
+                }
+              </div>
+              <div className="text-sm text-muted-foreground">{t('deliverer.stats.fcfaPerDelivery')}</div>
             </div>
           </div>
         </CardContent>

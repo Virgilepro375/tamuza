@@ -29,11 +29,11 @@ export const AvailabilityToggle: React.FC<AvailabilityToggleProps> = ({
       
       toast.success(
         newStatus === 'online' 
-          ? 'Vous êtes maintenant en ligne et disponible pour recevoir des commandes' 
-          : 'Vous êtes maintenant hors ligne'
+          ? t('deliverer.stats.onlineMessage')
+          : t('deliverer.stats.offlineMessage')
       );
     } catch (error) {
-      toast.error('Erreur lors du changement de statut');
+      toast.error(t('deliverer.stats.statusChangeError'));
     } finally {
       setIsLoading(false);
     }
@@ -56,8 +56,8 @@ export const AvailabilityToggle: React.FC<AvailabilityToggleProps> = ({
         </div>
         <p className="text-muted-foreground">
           {isOnline 
-            ? 'Vous recevrez des notifications pour les nouvelles commandes'
-            : 'Activez pour commencer à recevoir des commandes'
+            ? t('deliverer.stats.youWillReceive')
+            : t('deliverer.stats.activateToStart')
           }
         </p>
       </div>
@@ -88,8 +88,8 @@ export const AvailabilityToggle: React.FC<AvailabilityToggleProps> = ({
           {isLoading 
             ? t('loading')
             : isOnline 
-              ? 'Se déconnecter'
-              : 'Se connecter'
+              ? t('deliverer.stats.disconnect')
+              : t('deliverer.stats.connect')
           }
         </Button>
       </div>

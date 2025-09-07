@@ -223,7 +223,7 @@ export const useOrders = () => {
           // Si c'est une livraison, assigner un livreur
           if (order.delivery_type === 'delivery') {
             try {
-              await assignDelivererToOrder(orderId, 'Cocody'); // À adapter selon l'adresse
+              await assignDelivererToOrder(orderId, 'Centre-ville'); // À adapter selon l'adresse
             } catch (error) {
               console.error('Erreur assignation livreur:', error);
             }
