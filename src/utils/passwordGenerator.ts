@@ -39,18 +39,18 @@ export const generateUsernameVariants = (firstName: string, lastName: string): s
   const currentYear = new Date().getFullYear();
   
   const variants = [
-    `${first}.${last}`,
-    `${first}_${last}`,
     `${first}${last}`,
-    `${first.charAt(0)}.${last}`,
+    `${first}_${last}`,
+    `${first}-${last}`,
+    `${first.charAt(0)}_${last}`,
     `${first}${last}${currentYear}`,
     `${first}_${last}_${currentYear}`,
     `${first}${last}123`,
-    `${first}.${last}.${currentYear}`
+    `${first}-${last}-${currentYear}`
   ];
   
-  // Remove duplicates and filter out empty/invalid ones
+  // Remove duplicates and filter out empty/invalid ones using the same pattern as authUtils
   return [...new Set(variants)].filter(variant => 
-    variant.length >= 3 && variant.length <= 30 && /^[a-z0-9._]+$/.test(variant)
+    variant.length >= 3 && variant.length <= 20 && /^[a-z0-9_-]+$/.test(variant)
   );
 };
