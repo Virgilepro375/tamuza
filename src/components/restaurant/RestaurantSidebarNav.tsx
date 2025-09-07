@@ -1,7 +1,9 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useParams } from 'react-router-dom';
 import { BarChart3, Utensils, ShoppingCart, Star, Settings, FileText } from 'lucide-react';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useRestaurantOrderNotifications } from '@/hooks/useRestaurantOrderNotifications';
+import { Badge } from '@/components/ui/badge';
 
 interface Props {
   activeTab: string;
@@ -10,6 +12,8 @@ interface Props {
 
 export function RestaurantSidebarNav({ activeTab, onChange }: Props) {
   const { t } = useLanguage();
+  const { restaurantId } = useParams();
+  const { pendingOrdersCount } = useRestaurantOrderNotifications(restaurantId);
   
   const items = [
     { key: 'overview', label: t('restaurant.sidebar.overview'), icon: BarChart3 },
@@ -35,6 +39,11 @@ export function RestaurantSidebarNav({ activeTab, onChange }: Props) {
           >
             <Icon className="h-4 w-4" />
             <span>{label}</span>
+            {key === 'orders' && pendingOrdersCount > 0 && (
+              <Badge variant="destructive" className="ml-auto text-xs">
+                {pendingOrdersCount}
+              </Badge>
+            )}
           </button>
         ))}
       </nav>
