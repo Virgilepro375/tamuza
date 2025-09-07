@@ -71,17 +71,17 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'assigned':
-        return <Badge variant="outline" className="border-orange-500 text-orange-600">Nouvelle</Badge>;
+        return <Badge variant="outline" className="border-orange-500 text-orange-600">{t('deliverer.orderDetails.status.new')}</Badge>;
       case 'accepted':
-        return <Badge variant="default" className="bg-blue-500">Acceptée</Badge>;
+        return <Badge variant="default" className="bg-blue-500">{t('deliverer.orderDetails.status.accepted')}</Badge>;
       case 'picking_up':
-        return <Badge variant="default" className="bg-purple-500">Récupération</Badge>;
+        return <Badge variant="default" className="bg-purple-500">{t('deliverer.orderDetails.status.pickingUp')}</Badge>;
       case 'delivering':
-        return <Badge variant="default" className="bg-orange-500">En livraison</Badge>;
+        return <Badge variant="default" className="bg-orange-500">{t('deliverer.orderDetails.status.delivering')}</Badge>;
       case 'completed':
-        return <Badge variant="default" className="bg-green-500">Livrée</Badge>;
+        return <Badge variant="default" className="bg-green-500">{t('deliverer.orderDetails.status.completed')}</Badge>;
       default:
-        return <Badge variant="outline">Inconnue</Badge>;
+        return <Badge variant="outline">{t('deliverer.orderDetails.status.unknown')}</Badge>;
     }
   };
 
@@ -89,9 +89,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     if (onAccept) {
       const success = await onAccept(order.id);
       if (success) {
-        toast.success('Commande acceptée avec succès!');
+        toast.success(t('deliverer.orderDetails.acceptSuccess'));
       } else {
-        toast.error('Erreur lors de l\'acceptation de la commande');
+        toast.error(t('deliverer.orderDetails.acceptError'));
       }
     }
   };
@@ -99,7 +99,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   const handleDecline = () => {
     if (onDecline) {
       onDecline(order.id);
-      toast.info('Commande refusée');
+      toast.info(t('deliverer.orderDetails.declined'));
     }
   };
 
@@ -117,9 +117,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         const success = await onUpdateStatus(order.assignment_id, newStatus as Order['status']);
         if (success) {
           setCurrentStep(currentStep + 1);
-          toast.success(`Étape "${steps[currentStep + 1].label}" complétée`);
+          toast.success(`${t('deliverer.orderDetails.stepCompleted')} "${steps[currentStep + 1].label}"`);
         } else {
-          toast.error('Erreur lors de la mise à jour du statut');
+          toast.error(t('deliverer.orderDetails.statusUpdateError'));
         }
       }
     }
@@ -132,8 +132,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     
     toast.info(
       type === 'restaurant' 
-        ? 'Navigation vers le restaurant ouverte'
-        : 'Navigation vers le client ouverte'
+        ? t('deliverer.orderDetails.navigationRestaurant')
+        : t('deliverer.orderDetails.navigationCustomer')
     );
   };
 
@@ -165,7 +165,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             <div className="font-semibold text-lg text-green-600">
               +{order.commission.toLocaleString()} FCFA
             </div>
-            <div className="text-sm text-muted-foreground">Commission</div>
+            <div className="text-sm text-muted-foreground">{t('deliverer.orderDetails.commission')}</div>
           </div>
         </div>
       </CardHeader>
@@ -176,7 +176,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
               <Package className="w-4 h-4 text-orange-500" />
-              <span className="font-medium">Récupération</span>
+              <span className="font-medium">{t('deliverer.orderDetails.pickup')}</span>
             </div>
             <p className="text-sm text-muted-foreground">{order.restaurant_address}</p>
           </div>
@@ -186,7 +186,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             onClick={() => openNavigation(order.restaurant_address, 'restaurant')}
           >
             <Navigation className="w-4 h-4 mr-1" />
-            Naviguer
+              {t('deliverer.orderDetails.navigate')}
           </Button>
         </div>
 
@@ -197,7 +197,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
               <Truck className="w-4 h-4 text-blue-500" />
-              <span className="font-medium">Livraison - {order.customer_name}</span>
+              <span className="font-medium">{t('deliverer.orderDetails.delivery')} - {order.customer_name}</span>
             </div>
             <p className="text-sm text-muted-foreground">{order.customer_address}</p>
           </div>
@@ -208,7 +208,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               onClick={callCustomer}
             >
               <Phone className="w-4 h-4 mr-1" />
-              Appeler
+              {t('deliverer.orderDetails.call')}
             </Button>
             <Button
               variant="outline"
@@ -216,14 +216,14 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               onClick={() => openNavigation(order.customer_address, 'customer')}
             >
               <Navigation className="w-4 h-4 mr-1" />
-              Naviguer
+              {t('deliverer.orderDetails.navigate')}
             </Button>
           </div>
         </div>
 
         {/* Order Items */}
         <div className="bg-muted/50 p-3 rounded-lg">
-          <h4 className="font-medium mb-2">Articles commandés:</h4>
+          <h4 className="font-medium mb-2">{t('deliverer.orderDetails.orderedItems')}</h4>
           <div className="space-y-1">
             {order.order_items.map((item, index) => (
               <div key={index} className="flex justify-between text-sm">
@@ -234,11 +234,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           </div>
           <Separator className="my-2" />
           <div className="flex justify-between font-medium">
-            <span>Total commande:</span>
+            <span>{t('deliverer.orderDetails.totalOrder')}</span>
             <span>{order.total_amount.toLocaleString()} FCFA</span>
           </div>
           <div className="flex justify-between text-sm text-green-600">
-            <span>Frais de livraison:</span>
+            <span>{t('deliverer.orderDetails.deliveryFee')}</span>
             <span>+{order.delivery_fee.toLocaleString()} FCFA</span>
           </div>
         </div>
@@ -246,7 +246,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         {/* Progress Steps for Accepted Orders */}
         {showActions && order.status !== 'assigned' && !isHistory && (
           <div className="bg-blue-50 p-4 rounded-lg">
-            <h4 className="font-medium mb-3">Progression de la livraison:</h4>
+            <h4 className="font-medium mb-3">{t('deliverer.orderDetails.deliveryProgress')}</h4>
             <div className="space-y-2">
               {steps.map((step, index) => (
                 <div key={step.key} className="flex items-center gap-3">
@@ -271,7 +271,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                 className="w-full mt-3"
                 size="sm"
               >
-                Marquer comme: {steps[currentStep + 1].label}
+                {t('deliverer.orderDetails.markAs')} {steps[currentStep + 1].label}
               </Button>
             )}
           </div>
@@ -288,7 +288,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               {isAccepting ? (
                 <>
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  Acceptation...
+                  {t('deliverer.orderDetails.accepting')}
                 </>
               ) : (
                 <>
@@ -312,7 +312,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         {/* History Status */}
         {isHistory && (
           <div className="text-center text-sm text-muted-foreground">
-            Livrée le {new Date(order.created_at).toLocaleDateString('fr-FR')}
+            {t('deliverer.orderDetails.deliveredOn')} {new Date(order.created_at).toLocaleDateString('fr-FR')}
           </div>
         )}
       </CardContent>

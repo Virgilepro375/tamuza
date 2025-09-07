@@ -48,7 +48,7 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
         <CardContent className="p-8">
           <div className="text-center">
             <p className="text-muted-foreground">
-              Impossible de charger les informations du livreur
+              {t('deliverer.loadingError')}
             </p>
           </div>
         </CardContent>
@@ -73,14 +73,14 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
     <div className="w-full space-y-4">
       {/* Header avec bouton pour voir toutes les commandes */}
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold">Mes commandes</h2>
+        <h2 className="text-xl font-semibold">{t('deliverer.orders.title')}</h2>
         <Button
           variant="outline"
           onClick={() => setShowAllOrders(!showAllOrders)}
           className="flex items-center gap-2"
         >
           <Eye className="w-4 h-4" />
-          {showAllOrders ? 'Voir mes commandes' : 'Voir toutes les commandes'}
+          {showAllOrders ? t('deliverer.orders.viewMyOrders') : t('deliverer.orders.viewAllOrders')}
         </Button>
       </div>
 
@@ -90,7 +90,7 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Eye className="w-5 h-5 text-purple-500" />
-              Toutes les commandes disponibles
+              {t('deliverer.orders.allAvailableOrders')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -98,10 +98,10 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
               <div className="text-center py-12">
                 <Package className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
                 <h3 className="text-lg font-medium mb-2">
-                  Aucune commande disponible
+                  {t('deliverer.orders.noOrdersAvailable')}
                 </h3>
                 <p className="text-muted-foreground">
-                  Il n'y a actuellement aucune commande disponible sur la plateforme.
+                  {t('deliverer.orders.noOrdersAvailableDesc')}
                 </p>
               </div>
             ) : (

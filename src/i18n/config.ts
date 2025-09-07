@@ -1064,18 +1064,24 @@ const resources = {
         toggleAvailability: "Basculer la disponibilité",
         currentStatus: "Statut actuel",
         loadingInfo: "Chargement des informations du livreur...",
+        loadingError: "Impossible de charger les informations du livreur",
         
         orders: {
-          title: "Commandes",
-          pending: "Commandes en attente",
-          accepted: "Commandes acceptées",
-          history: "Historique des commandes",
+          title: "Mes commandes",
+          pending: "En attente",
+          accepted: "Acceptées", 
+          history: "Historique",
           noPendingOrders: "Aucune commande en attente",
           noAcceptedOrders: "Aucune commande acceptée", 
           noHistoryOrders: "Aucun historique de commandes",
           newOrdersWillAppear: "Les nouvelles commandes apparaîtront ici",
           acceptedOrdersWillAppear: "Les commandes acceptées apparaîtront ici",
-          deliveredOrdersWillAppear: "Les commandes livrées apparaîtront ici"
+          deliveredOrdersWillAppear: "Les commandes livrées apparaîtront ici",
+          viewMyOrders: "Voir mes commandes",
+          viewAllOrders: "Voir toutes les commandes", 
+          allAvailableOrders: "Toutes les commandes disponibles",
+          noOrdersAvailable: "Aucune commande disponible",
+          noOrdersAvailableDesc: "Il n'y a actuellement aucune commande disponible sur la plateforme."
         },
 
         orderDetails: {
@@ -1091,13 +1097,31 @@ const resources = {
           decline: "Refuser",
           navigate: "Naviguer",
           call: "Appeler",
+          accepting: "Acceptation...",
+          acceptSuccess: "Commande acceptée avec succès!",
+          acceptError: "Erreur lors de l'acceptation de la commande",
+          declined: "Commande refusée",
+          stepCompleted: "Étape complétée",
+          statusUpdateError: "Erreur lors de la mise à jour du statut",
+          navigationRestaurant: "Navigation vers le restaurant ouverte",
+          navigationCustomer: "Navigation vers le client ouverte",
+          pickup: "Récupération",
+          delivery: "Livraison",
+          orderedItems: "Articles commandés:",
+          totalOrder: "Total commande:",
+          deliveryProgress: "Progression de la livraison:",
+          markAs: "Marquer comme:",
+          deliveredOn: "Livrée le",
           
           status: {
             assigned: "Assigné à vous",
             accepted: "Accepté",
             pickingUp: "Récupération en cours",
             delivering: "En livraison",
-            delivered: "Livré"
+            delivered: "Livré",
+            new: "Nouvelle",
+            completed: "Livrée",
+            unknown: "Inconnue"
           },
 
           steps: {
@@ -1653,6 +1677,7 @@ const resources = {
         toggleAvailability: "Cambiar disponibilidad",
         currentStatus: "Estado actual",
         loadingInfo: "Cargando información del repartidor...",
+        loadingError: "No se puede cargar la información del repartidor",
         
         orders: {
           title: "Pedidos",
@@ -1680,13 +1705,31 @@ const resources = {
           decline: "Rechazar",
           navigate: "Navegar",
           call: "Llamar",
+          accepting: "Aceptando...",
+          acceptSuccess: "Pedido aceptado con éxito!",
+          acceptError: "Error al aceptar el pedido",
+          declined: "Pedido rechazado",
+          stepCompleted: "Etapa completada",
+          statusUpdateError: "Error al actualizar el estado",
+          navigationRestaurant: "Navegación al restaurante abierta",
+          navigationCustomer: "Navegación al cliente abierta",
+          pickup: "Recogida",
+          delivery: "Entrega",
+          orderedItems: "Artículos pedidos:",
+          totalOrder: "Total del pedido:",
+          deliveryProgress: "Progreso de la entrega:",
+          markAs: "Marcar como:",
+          deliveredOn: "Entregado el",
           
           status: {
             assigned: "Asignado a ti",
             accepted: "Aceptado",
             pickingUp: "Recogiendo",
             delivering: "Entregando",
-            delivered: "Entregado"
+            delivered: "Entregado",
+            new: "Nueva",
+            completed: "Entregada",
+            unknown: "Desconocido"
           },
 
           steps: {

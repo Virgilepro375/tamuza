@@ -400,6 +400,26 @@ export const useDelivererOrders = () => {
       
       if (status === 'completed') {
         updateData.completed_at = new Date().toISOString();
+        
+        // Trouver l'ordre associé pour récupérer deliverer_id
+        const { data: assignment } = await supabase
+          .from('delivery_assignments')
+          .select('deliverer_id')
+          .eq('id', assignmentId)
+          .single();
+
+        if (assignment?.deliverer_id) {
+          // Incrémenter le compteur de livraisons du livreur
+          const { error: delivererUpdateError } = await supabase
+            .rpc('increment_deliverer_count', { 
+              deliverer_id: assignment.deliverer_id 
+            });
+
+          if (delivererUpdateError) {
+            console.error('Error incrementing deliverer count:', delivererUpdateError);
+            // Continue even if this fails, as the main order update is more important
+          }
+        }
       }
 
       const { error } = await supabase

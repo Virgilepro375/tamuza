@@ -149,7 +149,7 @@ export const DelivererCreationForm: React.FC<DelivererCreationFormProps> = ({
           vehicle: formData.vehicle,
           emergency_contact_name: formData.emergency_contact_name || null,
           emergency_contact_phone: formData.emergency_contact_phone || null,
-          bank_account_number: formData.bank_account_number || null,
+          // Zone par défaut et compte bancaire supprimés
           profile_photo_url: formData.profile_photo_url || null,
           identity_document_url: formData.identity_document_url || null,
           license_document_url: formData.license_document_url || null,
@@ -361,15 +361,7 @@ export const DelivererCreationForm: React.FC<DelivererCreationFormProps> = ({
               </Select>
             </div>
             
-            <div>
-              <Label htmlFor="bank_account_number">Numéro de compte bancaire</Label>
-              <Input
-                id="bank_account_number"
-                placeholder="CI05 A 12345 67890123456789 10"
-                value={formData.bank_account_number}
-                onChange={(e) => updateField('bank_account_number', e.target.value)}
-              />
-            </div>
+            {/* Zone et compte bancaire supprimés comme demandé */}
           </div>
         );
 
