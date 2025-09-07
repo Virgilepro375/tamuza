@@ -474,6 +474,7 @@ const resources = {
         unavailable: "Unavailable",
         toggleAvailability: "Toggle Availability",
         currentStatus: "Current Status",
+        loadingInfo: "Loading deliverer information...",
         
         orders: {
           title: "Orders",
@@ -527,7 +528,26 @@ const resources = {
           todayDeliveries: "Today's Deliveries",
           weeklyEarnings: "Weekly Earnings",
           balance: "Current Balance",
-          earnings: "Earnings"
+          earnings: "Earnings",
+          todayPerformance: "Today's Performance",
+          overallPerformance: "Overall Performance",
+          finances: "Finances",
+          averageTime: "Average Time",
+          goodTiming: "Good timing!",
+          excellent: "Excellent",
+          thisWeek: "This week",
+          sinceStart: "Since the start",
+          evaluations: "evaluations",
+          availableForWithdrawal: "Available for withdrawal",
+          withdraw: "Withdraw",
+          history: "History",
+          totalEarnings: "Total Earnings",
+          sinceRegistration: "Since your registration",
+          thisMonth: "This month:",
+          deliveriesThisMonth: "Deliveries this month:",
+          deliveries: "deliveries",
+          averagePerDelivery: "Average per delivery",
+          noDelivery: "No delivery"
         },
 
         profile: {
@@ -1043,6 +1063,7 @@ const resources = {
         unavailable: "Indisponible",
         toggleAvailability: "Basculer la disponibilité",
         currentStatus: "Statut actuel",
+        loadingInfo: "Chargement des informations du livreur...",
         
         orders: {
           title: "Commandes",
@@ -1096,7 +1117,26 @@ const resources = {
           todayDeliveries: "Livraisons d'aujourd'hui",
           weeklyEarnings: "Gains hebdomadaires",
           balance: "Solde actuel",
-          earnings: "Gains"
+          earnings: "Gains",
+          todayPerformance: "Performance d'aujourd'hui",
+          overallPerformance: "Performance globale",
+          finances: "Finances",
+          averageTime: "Temps moyen",
+          goodTiming: "Très bon timing!",
+          excellent: "Excellent",
+          thisWeek: "Cette semaine",
+          sinceStart: "Depuis le début",
+          evaluations: "évaluations",
+          availableForWithdrawal: "Disponible pour retrait",
+          withdraw: "Retirer",
+          history: "Historique",
+          totalEarnings: "Gains totaux",
+          sinceRegistration: "Depuis votre inscription",
+          thisMonth: "Ce mois:",
+          deliveriesThisMonth: "Livraisons ce mois:",
+          deliveries: "livraisons",
+          averagePerDelivery: "Moyenne par livraison",
+          noDelivery: "Aucune livraison"
         },
 
         profile: {
@@ -1612,6 +1652,7 @@ const resources = {
         unavailable: "No disponible",
         toggleAvailability: "Cambiar disponibilidad",
         currentStatus: "Estado actual",
+        loadingInfo: "Cargando información del repartidor...",
         
         orders: {
           title: "Pedidos",
@@ -1665,7 +1706,26 @@ const resources = {
           todayDeliveries: "Entregas de hoy",
           weeklyEarnings: "Ganancias semanales",
           balance: "Saldo actual",
-          earnings: "Ganancias"
+          earnings: "Ganancias",
+          todayPerformance: "Rendimiento de hoy",
+          overallPerformance: "Rendimiento general",
+          finances: "Finanzas",
+          averageTime: "Tiempo promedio",
+          goodTiming: "¡Muy buen tiempo!",
+          excellent: "Excelente",
+          thisWeek: "Esta semana",
+          sinceStart: "Desde el inicio",
+          evaluations: "evaluaciones",
+          availableForWithdrawal: "Disponible para retiro",
+          withdraw: "Retirar",
+          history: "Historial",
+          totalEarnings: "Ganancias totales",
+          sinceRegistration: "Desde tu registro",
+          thisMonth: "Este mes:",
+          deliveriesThisMonth: "Entregas este mes:",
+          deliveries: "entregas",
+          averagePerDelivery: "Promedio por entrega",
+          noDelivery: "Ninguna entrega"
         },
 
         profile: {

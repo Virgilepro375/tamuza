@@ -32,7 +32,7 @@ const DelivererDashboard = () => {
             <div className="text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
               <p className="text-muted-foreground">
-                Chargement des informations du livreur...
+                {t('deliverer.loadingInfo')}
               </p>
             </div>
           </CardContent>
@@ -71,14 +71,14 @@ const DelivererDashboard = () => {
               className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
             >
               <BarChart3 className="w-4 h-4 mr-2" />
-              Estadísticas
+              {t('deliverer.stats.title')}
             </TabsTrigger>
             <TabsTrigger 
               value="profile"
               className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
             >
               <User className="w-4 h-4 mr-2" />
-              Perfil
+              {t('deliverer.profile.title')}
             </TabsTrigger>
           </TabsList>
 

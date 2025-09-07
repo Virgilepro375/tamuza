@@ -164,14 +164,14 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
     <div className="space-y-6">
       {/* Today's Performance */}
       <div>
-        <h2 className="text-xl font-semibold mb-4">Performance d'aujourd'hui</h2>
+        <h2 className="text-xl font-semibold mb-4">{t('deliverer.stats.todayPerformance')}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
             title={t('deliverer.stats.todayEarnings')}
             value={`${stats.todayEarnings.toLocaleString()} FCFA`}
             icon={<DollarSign className="w-5 h-5 text-white" />}
             color="bg-green-500"
-            subtitle={`${stats.todayDeliveries} livraisons`}
+            subtitle={`${stats.todayDeliveries} ${t('deliverer.stats.deliveries')}`}
           />
           
           <StatCard
@@ -179,16 +179,16 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
             value={stats.todayDeliveries}
             icon={<Package className="w-5 h-5 text-white" />}
             color="bg-blue-500"
-            subtitle={stats.todayDeliveries > 0 ? `Moyenne: ${Math.round(stats.todayEarnings / stats.todayDeliveries)} FCFA/livraison` : "Aucune livraison"}
+            subtitle={stats.todayDeliveries > 0 ? `${t('deliverer.stats.averagePerDelivery')}: ${Math.round(stats.todayEarnings / stats.todayDeliveries)} FCFA/${t('deliverer.stats.deliveries')}` : t('deliverer.stats.noDelivery')}
           />
           
           <StatCard
-            title="Temps moyen"
+            title={t('deliverer.stats.averageTime')}
             value={`${stats.averageDeliveryTime} min`}
             icon={<Clock className="w-5 h-5 text-white" />}
             color="bg-purple-500"
-            subtitle="Très bon timing!"
-            badge="Excellent"
+            subtitle={t('deliverer.stats.goodTiming')}
+            badge={t('deliverer.stats.excellent')}
           />
           
           <StatCard
@@ -203,14 +203,14 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
 
       {/* Overall Performance */}
       <div>
-        <h2 className="text-xl font-semibold mb-4">Performance globale</h2>
+        <h2 className="text-xl font-semibold mb-4">{t('deliverer.stats.overallPerformance')}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <StatCard
             title={t('deliverer.stats.weeklyEarnings')}
             value={`${stats.weeklyEarnings.toLocaleString()} FCFA`}
             icon={<TrendingUp className="w-5 h-5 text-white" />}
             color="bg-emerald-500"
-            subtitle="Cette semaine"
+            subtitle={t('deliverer.stats.thisWeek')}
           />
           
           <StatCard
@@ -218,7 +218,7 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
             value={deliverer.deliveries_count || 0}
             icon={<Package className="w-5 h-5 text-white" />}
             color="bg-indigo-500"
-            subtitle="Depuis le début"
+            subtitle={t('deliverer.stats.sinceStart')}
           />
           
           <StatCard
@@ -226,14 +226,14 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
             value={deliverer.rating?.toFixed(1) || '5.0'}
             icon={<Star className="w-5 h-5 text-white" />}
             color="bg-yellow-500"
-            subtitle="Sur 156 évaluations"
+            subtitle={`Sur 156 ${t('deliverer.stats.evaluations')}`}
           />
         </div>
       </div>
 
       {/* Earnings & Balance */}
       <div>
-        <h2 className="text-xl font-semibold mb-4">Finances</h2>
+        <h2 className="text-xl font-semibold mb-4">{t('deliverer.stats.finances')}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Card className="md:col-span-1">
             <CardHeader>
@@ -247,14 +247,14 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
                 {Math.round(stats.currentBalance).toLocaleString()} FCFA
               </div>
               <p className="text-sm text-muted-foreground mb-4">
-                Disponible pour retrait
+                {t('deliverer.stats.availableForWithdrawal')}
               </p>
               <div className="flex gap-2">
                 <button className="flex-1 bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-600 transition-colors">
-                  Retirer
+                  {t('deliverer.stats.withdraw')}
                 </button>
                 <button className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
-                  Historique
+                  {t('deliverer.stats.history')}
                 </button>
               </div>
             </CardContent>
@@ -264,7 +264,7 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Calendar className="w-5 h-5 text-blue-500" />
-                Gains totaux
+                {t('deliverer.stats.totalEarnings')}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -272,15 +272,15 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
                 {Math.round(stats.totalEarnings).toLocaleString()} FCFA
               </div>
               <p className="text-sm text-muted-foreground mb-4">
-                Depuis votre inscription
+                {t('deliverer.stats.sinceRegistration')}
               </p>
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Ce mois:</span>
+                  <span className="text-muted-foreground">{t('deliverer.stats.thisMonth')}</span>
                   <span className="font-medium">{Math.round(stats.weeklyEarnings * 4).toLocaleString()} FCFA</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Livraisons ce mois:</span>
+                  <span className="text-muted-foreground">{t('deliverer.stats.deliveriesThisMonth')}</span>
                   <span className="font-medium">{stats.monthlyDeliveries}</span>
                 </div>
               </div>
