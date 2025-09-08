@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useAuth } from '@/hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
 import { Deliverer } from '@/hooks/useDeliverers';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
-import { Power, Zap } from 'lucide-react';
+import { Power, Zap, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface AvailabilityToggleProps {
@@ -17,7 +19,10 @@ export const AvailabilityToggle: React.FC<AvailabilityToggleProps> = ({
   onToggle 
 }) => {
   const { t } = useLanguage();
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const isOnline = deliverer.status === 'online' && deliverer.is_available;
 
@@ -36,6 +41,23 @@ export const AvailabilityToggle: React.FC<AvailabilityToggleProps> = ({
       toast.error(t('deliverer.stats.statusChangeError'));
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      setIsLoggingOut(true);
+      // First set deliverer offline if online
+      if (isOnline) {
+        await onToggle('offline');
+      }
+      await signOut();
+      navigate('/login');
+      toast.success(t('auth.signOut.success'));
+    } catch (error) {
+      toast.error(t('auth.signOut.error'));
+    } finally {
+      setIsLoggingOut(false);
     }
   };
 
@@ -79,17 +101,15 @@ export const AvailabilityToggle: React.FC<AvailabilityToggleProps> = ({
         </div>
 
         <Button
-          onClick={handleToggle}
-          disabled={isLoading}
-          variant={isOnline ? 'outline' : 'default'}
-          className={`min-w-[120px] ${isOnline ? 'border-red-200 hover:bg-red-50 hover:text-red-700' : 'bg-green-500 hover:bg-green-600'}`}
+          onClick={handleLogout}
+          disabled={isLoggingOut}
+          variant="outline"
+          className="min-w-[120px] border-red-200 hover:bg-red-50 hover:text-red-700"
         >
-          <Power className="w-4 h-4 mr-2" />
-          {isLoading 
+          <LogOut className="w-4 h-4 mr-2" />
+          {isLoggingOut 
             ? t('loading')
-            : isOnline 
-              ? t('deliverer.stats.disconnect')
-              : t('deliverer.stats.connect')
+            : t('auth.signOut.button')
           }
         </Button>
       </div>

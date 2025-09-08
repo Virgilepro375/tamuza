@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Clock, CheckCircle, History, Package, Eye } from 'lucide-react';
+import { Clock, CheckCircle, History, Package } from 'lucide-react';
 
 interface OrdersListProps {
   // Remove deliverer prop since we'll get it from useCurrentDeliverer
@@ -16,7 +16,6 @@ interface OrdersListProps {
 export const OrdersList: React.FC<OrdersListProps> = () => {
   const { t } = useLanguage();
   const { deliverer } = useCurrentDeliverer();
-  const [showAllOrders, setShowAllOrders] = useState(false);
   const [activeTab, setActiveTab] = useState("pending");
   const [highlightAcceptedTab, setHighlightAcceptedTab] = useState(false);
   const { 
@@ -71,56 +70,12 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
 
   return (
     <div className="w-full space-y-4">
-      {/* Header avec bouton pour voir toutes les commandes */}
+      {/* Header */}
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-semibold">{t('deliverer.orders.title')}</h2>
-        <Button
-          variant="outline"
-          onClick={() => setShowAllOrders(!showAllOrders)}
-          className="flex items-center gap-2"
-        >
-          <Eye className="w-4 h-4" />
-          {showAllOrders ? t('deliverer.orders.viewMyOrders') : t('deliverer.orders.viewAllOrders')}
-        </Button>
       </div>
 
-      {/* Vue toutes les commandes */}
-      {showAllOrders ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Eye className="w-5 h-5 text-purple-500" />
-              {t('deliverer.orders.allAvailableOrders')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {orders.length === 0 ? (
-              <div className="text-center py-12">
-                <Package className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-medium mb-2">
-                  {t('deliverer.orders.noOrdersAvailable')}
-                </h3>
-                <p className="text-muted-foreground">
-                  {t('deliverer.orders.noOrdersAvailableDesc')}
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {orders.map(order => (
-                   <OrderCard 
-                     key={order.id} 
-                     order={order}
-                     onAccept={handleAcceptOrder}
-                     showActions={true}
-                     isAccepting={acceptingOrderId === order.id}
-                   />
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      ) : (
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-3 mb-6">
             <TabsTrigger value="pending" className="flex items-center gap-2">
               <Clock className="w-4 h-4" />
@@ -261,7 +216,6 @@ export const OrdersList: React.FC<OrdersListProps> = () => {
             </Card>
           </TabsContent>
         </Tabs>
-      )}
     </div>
   );
 };

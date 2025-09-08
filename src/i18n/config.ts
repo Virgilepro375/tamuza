@@ -44,7 +44,12 @@ const resources = {
         hasAccount: "Already have an account?",
         registerDesc: "Create your account to get started",
         registerError: "Registration failed",
-        registerSuccess: "Registration successful"
+        registerSuccess: "Registration successful",
+        signOut: {
+          button: 'Sign Out',
+          success: 'Successfully signed out',
+          error: 'Error signing out'
+        }
       },
       
       login: {
@@ -613,7 +618,12 @@ const resources = {
         hasAccount: "Vous avez déjà un compte ?",
         registerDesc: "Créez votre compte pour commencer",
         registerError: "Échec de l'inscription",
-        registerSuccess: "Inscription réussie"
+        registerSuccess: "Inscription réussie",
+        signOut: {
+          button: 'Desconectar',
+          success: 'Déconnexion réussie',
+          error: 'Erreur lors de la déconnexion'
+        }
       },
       
       login: {
@@ -1226,7 +1236,12 @@ const resources = {
         hasAccount: "¿Ya tienes una cuenta?",
         registerDesc: "Crea tu cuenta para comenzar",
         registerError: "Error de registro",
-        registerSuccess: "Registro exitoso"
+        registerSuccess: "Registro exitoso",
+        signOut: {
+          button: 'Desconectar',
+          success: 'Desconexión exitosa',
+          error: 'Error al desconectarse'
+        }
       },
       
       login: {

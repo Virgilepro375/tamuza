@@ -55,7 +55,7 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
           .from('delivery_assignments')
           .select('delivery_fee')
           .eq('deliverer_id', deliverer.id)
-          .eq('status', 'delivered')
+          .eq('status', 'completed')
           .gte('completed_at', todayStart)
           .lte('completed_at', todayEnd);
 
@@ -64,7 +64,7 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
           .from('delivery_assignments')
           .select('delivery_fee')
           .eq('deliverer_id', deliverer.id)
-          .eq('status', 'delivered')
+          .eq('status', 'completed')
           .gte('completed_at', weekStart.toISOString());
 
         // Monthly deliveries count
@@ -72,7 +72,7 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
           .from('delivery_assignments')
           .select('id')
           .eq('deliverer_id', deliverer.id)
-          .eq('status', 'delivered')
+          .eq('status', 'completed')
           .gte('completed_at', monthStart.toISOString());
 
         // All completed deliveries for completion rate
@@ -86,19 +86,19 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
         const weeklyEarnings = weeklyDeliveries?.reduce((sum, d) => sum + (d.delivery_fee || 0), 0) || 0;
         const monthlyCount = monthlyDeliveries?.length || 0;
         
-        const completed = allAssignments?.filter(a => a.status === 'delivered').length || 0;
+        const completed = allAssignments?.filter(a => a.status === 'completed').length || 0;
         const total = allAssignments?.length || 1; // Avoid division by zero
         const completionRate = (completed / total) * 100;
 
         setStats({
-          todayEarnings: Math.round(todayEarnings * 40), // 40% commission in FCFA
+          todayEarnings: Math.round(todayEarnings * 400), // Convert to FCFA with commission
           todayDeliveries: todayCount,
-          weeklyEarnings: Math.round(weeklyEarnings * 40), // 40% commission in FCFA
+          weeklyEarnings: Math.round(weeklyEarnings * 400), // Convert to FCFA with commission
           monthlyDeliveries: monthlyCount,
           completionRate: isNaN(completionRate) ? 100 : completionRate,
           averageDeliveryTime: 22, // Could be calculated from real data
-          totalEarnings: Math.round((deliverer.total_earnings || 0) * 100) / 100,
-          currentBalance: Math.round((deliverer.earnings_balance || 0) * 100) / 100
+          totalEarnings: Math.round((deliverer.total_earnings || 0)),
+          currentBalance: Math.round((deliverer.earnings_balance || 0))
         });
 
       } catch (error) {
@@ -109,6 +109,47 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
     };
 
     fetchRealStats();
+
+    // Set up real-time listener for delivery assignments updates
+    const channel = supabase
+      .channel('deliverer-stats-updates')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'delivery_assignments',
+          filter: `deliverer_id=eq.${deliverer.id}`
+        },
+        () => {
+          // Refetch stats when assignments change
+          fetchRealStats();
+        }
+      )
+      .subscribe();
+
+    // Also listen for deliverer table updates
+    const delivererChannel = supabase
+      .channel('deliverer-updates')
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'deliverers',
+          filter: `id=eq.${deliverer.id}`
+        },
+        () => {
+          // Refetch stats when deliverer data changes
+          fetchRealStats();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+      supabase.removeChannel(delivererChannel);
+    };
   }, [deliverer]);
 
   if (loading) {
