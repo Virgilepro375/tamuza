@@ -11,14 +11,27 @@ interface CategoryFormProps {
   onClose: () => void;
   onSubmit: (categoryData: { name: string; description?: string }) => Promise<void>;
   isSubmitting?: boolean;
+  editingCategory?: { id: string; name: string; description?: string } | null;
 }
 
-export function CategoryForm({ isOpen, onClose, onSubmit, isSubmitting = false }: CategoryFormProps) {
+export function CategoryForm({ isOpen, onClose, onSubmit, isSubmitting = false, editingCategory }: CategoryFormProps) {
   const { t } = useLanguage();
   const [formData, setFormData] = useState({
     name: '',
     description: ''
   });
+
+  // Update form data when editing category changes
+  React.useEffect(() => {
+    if (editingCategory) {
+      setFormData({
+        name: editingCategory.name,
+        description: editingCategory.description || ''
+      });
+    } else {
+      setFormData({ name: '', description: '' });
+    }
+  }, [editingCategory]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,7 +63,9 @@ export function CategoryForm({ isOpen, onClose, onSubmit, isSubmitting = false }
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t('add')} Categoria</DialogTitle>
+          <DialogTitle>
+            {editingCategory ? t('edit') + ' Categoria' : t('add') + ' Categoria'}
+          </DialogTitle>
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -93,7 +108,7 @@ export function CategoryForm({ isOpen, onClose, onSubmit, isSubmitting = false }
               disabled={isSubmitting || !formData.name.trim()}
               className="flex-1"
             >
-              {isSubmitting ? t('saving') : t('save')}
+              {isSubmitting ? t('saving') : (editingCategory ? t('update') : t('save'))}
             </Button>
           </div>
         </form>

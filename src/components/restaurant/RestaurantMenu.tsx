@@ -20,12 +20,13 @@ export function RestaurantMenu() {
   const { id } = useParams();
   const { t } = useLanguage();
   const { menuItems, loading, error, addMenuItem, updateMenuItem, deleteMenuItem, refetch } = useMenuItems(id || '');
-  const { categories: menuCategories, addCategory, refetch: refetchCategories } = useRestaurantMenuCategories(id || '');
+  const { categories: menuCategories, addCategory, updateCategory, deleteCategory, refetch: refetchCategories } = useRestaurantMenuCategories(id || '');
   
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [isAddingItem, setIsAddingItem] = useState(false);
   const [isAddingCategory, setIsAddingCategory] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<any>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   
@@ -168,16 +169,46 @@ export function RestaurantMenu() {
   const handleAddCategory = async (categoryData: { name: string; description?: string }) => {
     try {
       setIsSubmitting(true);
-      await addCategory(categoryData);
-      toast.success(t('menu.categoryAdded'));
+      if (editingCategory) {
+        await updateCategory(editingCategory.id, categoryData);
+        toast.success(t('menu.categoryUpdated'));
+        setEditingCategory(null);
+      } else {
+        await addCategory(categoryData);
+        toast.success(t('menu.categoryAdded'));
+      }
+      setIsAddingCategory(false);
       refetchCategories();
     } catch (error) {
-      console.error('Error adding category:', error);
-      toast.error(t('menu.categoryAddError'));
+      console.error('Error with category:', error);
+      toast.error(editingCategory ? t('menu.categoryUpdateError') : t('menu.categoryAddError'));
       throw error;
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleEditCategory = (category: any) => {
+    setEditingCategory(category);
+    setIsAddingCategory(true);
+  };
+
+  const handleDeleteCategory = async (categoryId: string) => {
+    if (window.confirm(t('menu.deleteCategoryConfirm'))) {
+      try {
+        await deleteCategory(categoryId);
+        toast.success(t('menu.categoryDeleted'));
+        refetchCategories();
+      } catch (error) {
+        console.error('Error deleting category:', error);
+        toast.error(t('menu.categoryDeleteError'));
+      }
+    }
+  };
+
+  const handleCloseCategoryForm = () => {
+    setIsAddingCategory(false);
+    setEditingCategory(null);
   };
 
   // Grouper les éléments par catégorie
@@ -284,14 +315,31 @@ export function RestaurantMenu() {
                         {t('restaurants.all')}
                       </Button>
                       {menuCategories.map((category) => (
-                        <Button
-                          key={category.id}
-                          variant={selectedCategory === category.name ? 'default' : 'outline'}
-                          onClick={() => setSelectedCategory(category.name)}
-                          size="sm"
-                        >
-                          {category.name}
-                        </Button>
+                        <div key={category.id} className="flex items-center gap-1">
+                          <Button
+                            variant={selectedCategory === category.name ? 'default' : 'outline'}
+                            onClick={() => setSelectedCategory(category.name)}
+                            size="sm"
+                          >
+                            {category.name}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleEditCategory(category)}
+                            className="h-8 w-8 p-0"
+                          >
+                            <Edit className="h-3 w-3" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDeleteCategory(category.id)}
+                            className="h-8 w-8 p-0 text-red-500 hover:text-red-700"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
                       ))}
                     </div>
                   </div>
@@ -394,9 +442,10 @@ export function RestaurantMenu() {
       {/* Category Form Modal */}
       <CategoryForm
         isOpen={isAddingCategory}
-        onClose={() => setIsAddingCategory(false)}
+        onClose={handleCloseCategoryForm}
         onSubmit={handleAddCategory}
         isSubmitting={isSubmitting}
+        editingCategory={editingCategory}
       />
     </div>
   );
