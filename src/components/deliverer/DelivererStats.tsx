@@ -4,6 +4,8 @@ import { Deliverer } from '@/hooks/useDeliverers';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
+import { WithdrawModal } from './WithdrawModal';
+import { EarningsHistoryModal } from './EarningsHistoryModal';
 import { 
   DollarSign, 
   Package, 
@@ -33,81 +35,81 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
   });
   const [loading, setLoading] = useState(true);
 
+  const fetchRealStats = async () => {
+    if (!deliverer) return;
+
+    try {
+      setLoading(true);
+      
+      const today = new Date();
+      const todayStart = new Date(today.setHours(0, 0, 0, 0)).toISOString();
+      const todayEnd = new Date(today.setHours(23, 59, 59, 999)).toISOString();
+      
+      const weekStart = new Date();
+      weekStart.setDate(weekStart.getDate() - 7);
+      
+      const monthStart = new Date();
+      monthStart.setDate(monthStart.getDate() - 30);
+
+      // Today's deliveries and earnings
+      const { data: todayDeliveries } = await supabase
+        .from('delivery_assignments')
+        .select('delivery_fee')
+        .eq('deliverer_id', deliverer.id)
+        .eq('status', 'completed')
+        .gte('completed_at', todayStart)
+        .lte('completed_at', todayEnd);
+
+      // Weekly earnings
+      const { data: weeklyDeliveries } = await supabase
+        .from('delivery_assignments')
+        .select('delivery_fee')
+        .eq('deliverer_id', deliverer.id)
+        .eq('status', 'completed')
+        .gte('completed_at', weekStart.toISOString());
+
+      // Monthly deliveries count
+      const { data: monthlyDeliveries } = await supabase
+        .from('delivery_assignments')
+        .select('id')
+        .eq('deliverer_id', deliverer.id)
+        .eq('status', 'completed')
+        .gte('completed_at', monthStart.toISOString());
+
+      // All completed deliveries for completion rate
+      const { data: allAssignments } = await supabase
+        .from('delivery_assignments')
+        .select('status')
+        .eq('deliverer_id', deliverer.id);
+
+      const todayCount = todayDeliveries?.length || 0;
+      const todayEarnings = todayDeliveries?.reduce((sum, d) => sum + (d.delivery_fee || 0), 0) || 0;
+      const weeklyEarnings = weeklyDeliveries?.reduce((sum, d) => sum + (d.delivery_fee || 0), 0) || 0;
+      const monthlyCount = monthlyDeliveries?.length || 0;
+      
+      const completed = allAssignments?.filter(a => a.status === 'completed').length || 0;
+      const total = allAssignments?.length || 1; // Avoid division by zero
+      const completionRate = (completed / total) * 100;
+
+      setStats({
+        todayEarnings: Math.round(todayEarnings * 400), // Convert to FCFA with commission
+        todayDeliveries: todayCount,
+        weeklyEarnings: Math.round(weeklyEarnings * 400), // Convert to FCFA with commission
+        monthlyDeliveries: monthlyCount,
+        completionRate: isNaN(completionRate) ? 100 : completionRate,
+        averageDeliveryTime: 22, // Could be calculated from real data
+        totalEarnings: Math.round((deliverer.total_earnings || 0)),
+        currentBalance: Math.round((deliverer.earnings_balance || 0))
+      });
+
+    } catch (error) {
+      console.error('Error fetching deliverer stats:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchRealStats = async () => {
-      if (!deliverer) return;
-
-      try {
-        setLoading(true);
-        
-        const today = new Date();
-        const todayStart = new Date(today.setHours(0, 0, 0, 0)).toISOString();
-        const todayEnd = new Date(today.setHours(23, 59, 59, 999)).toISOString();
-        
-        const weekStart = new Date();
-        weekStart.setDate(weekStart.getDate() - 7);
-        
-        const monthStart = new Date();
-        monthStart.setDate(monthStart.getDate() - 30);
-
-        // Today's deliveries and earnings
-        const { data: todayDeliveries } = await supabase
-          .from('delivery_assignments')
-          .select('delivery_fee')
-          .eq('deliverer_id', deliverer.id)
-          .eq('status', 'completed')
-          .gte('completed_at', todayStart)
-          .lte('completed_at', todayEnd);
-
-        // Weekly earnings
-        const { data: weeklyDeliveries } = await supabase
-          .from('delivery_assignments')
-          .select('delivery_fee')
-          .eq('deliverer_id', deliverer.id)
-          .eq('status', 'completed')
-          .gte('completed_at', weekStart.toISOString());
-
-        // Monthly deliveries count
-        const { data: monthlyDeliveries } = await supabase
-          .from('delivery_assignments')
-          .select('id')
-          .eq('deliverer_id', deliverer.id)
-          .eq('status', 'completed')
-          .gte('completed_at', monthStart.toISOString());
-
-        // All completed deliveries for completion rate
-        const { data: allAssignments } = await supabase
-          .from('delivery_assignments')
-          .select('status')
-          .eq('deliverer_id', deliverer.id);
-
-        const todayCount = todayDeliveries?.length || 0;
-        const todayEarnings = todayDeliveries?.reduce((sum, d) => sum + (d.delivery_fee || 0), 0) || 0;
-        const weeklyEarnings = weeklyDeliveries?.reduce((sum, d) => sum + (d.delivery_fee || 0), 0) || 0;
-        const monthlyCount = monthlyDeliveries?.length || 0;
-        
-        const completed = allAssignments?.filter(a => a.status === 'completed').length || 0;
-        const total = allAssignments?.length || 1; // Avoid division by zero
-        const completionRate = (completed / total) * 100;
-
-        setStats({
-          todayEarnings: Math.round(todayEarnings * 400), // Convert to FCFA with commission
-          todayDeliveries: todayCount,
-          weeklyEarnings: Math.round(weeklyEarnings * 400), // Convert to FCFA with commission
-          monthlyDeliveries: monthlyCount,
-          completionRate: isNaN(completionRate) ? 100 : completionRate,
-          averageDeliveryTime: 22, // Could be calculated from real data
-          totalEarnings: Math.round((deliverer.total_earnings || 0)),
-          currentBalance: Math.round((deliverer.earnings_balance || 0))
-        });
-
-      } catch (error) {
-        console.error('Error fetching deliverer stats:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchRealStats();
 
     // Set up real-time listener for delivery assignments updates
@@ -151,6 +153,10 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
       supabase.removeChannel(delivererChannel);
     };
   }, [deliverer]);
+
+  const refetchStats = () => {
+    fetchRealStats();
+  };
 
   if (loading) {
     return (
@@ -291,12 +297,12 @@ export const DelivererStats: React.FC<DelivererStatsProps> = ({ deliverer }) => 
                 {t('deliverer.stats.availableForWithdrawal')}
               </p>
               <div className="flex gap-2">
-                <button className="flex-1 bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-600 transition-colors">
-                  {t('deliverer.stats.withdraw')}
-                </button>
-                <button className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
-                  {t('deliverer.stats.history')}
-                </button>
+                <WithdrawModal
+                  delivererId={deliverer.id}
+                  currentBalance={stats.currentBalance}
+                  onWithdrawSuccess={refetchStats}
+                />
+                <EarningsHistoryModal delivererId={deliverer.id} />
               </div>
             </CardContent>
           </Card>

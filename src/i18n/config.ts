@@ -1201,7 +1201,38 @@ const resources = {
           toRestaurant: "Naviguer vers le restaurant",
           toCustomer: "Naviguer vers le client",
           openMaps: "Ouvrir dans Maps"
+        },
+        
+        // Withdrawals and earnings
+        withdraw: {
+          title: 'Retirer des fonds',
+          availableBalance: 'Solde disponible',
+          amountToWithdraw: 'Montant à retirer',
+          confirm: 'Confirmer le retrait',
+          success: 'Retrait effectué avec succès',
+          error: 'Erreur lors du retrait',
+          invalidAmount: 'Montant invalide',
+          insufficientBalance: 'Solde insuffisant',
+          note: 'Les fonds seront transférés sous 24-48h ouvrables'
+        },
+        history: {
+          title: 'Historique des gains',
+          noRecords: 'Aucun historique disponible'
+        },
+        earnings: {
+          deliveryFee: 'Frais de livraison',
+          tip: 'Pourboire',
+          bonus: 'Bonus',
+          payout: 'Retrait',
+          penalty: 'Pénalité'
         }
+      },
+      
+      // Category management
+      category: {
+        created: 'Catégorie créée avec succès',
+        updated: 'Catégorie mise à jour avec succès',
+        deleted: 'Catégorie supprimée avec succès'
       }
     }
   },
@@ -1839,7 +1870,38 @@ const resources = {
           toRestaurant: "Navegar al restaurante",
           toCustomer: "Navegar al cliente",
           openMaps: "Abrir en Maps"
+        },
+        
+        // Withdrawals and earnings
+        withdraw: {
+          title: 'Retirar fondos',
+          availableBalance: 'Saldo disponible',
+          amountToWithdraw: 'Cantidad a retirar',
+          confirm: 'Confirmar retiro',
+          success: 'Retiro realizado exitosamente',
+          error: 'Error al procesar el retiro',
+          invalidAmount: 'Cantidad inválida',
+          insufficientBalance: 'Saldo insuficiente',
+          note: 'Los fondos serán transferidos en 24-48h hábiles'
+        },
+        history: {
+          title: 'Historial de ganancias',
+          noRecords: 'No hay registros disponibles'
+        },
+        earnings: {
+          deliveryFee: 'Tarifa de entrega',
+          tip: 'Propina',
+          bonus: 'Bono',
+          payout: 'Retiro',
+          penalty: 'Penalización'
         }
+      },
+      
+      // Category management
+      category: {
+        created: 'Categoría creada exitosamente',
+        updated: 'Categoría actualizada exitosamente',
+        deleted: 'Categoría eliminada exitosamente'
       }
     }
   }
