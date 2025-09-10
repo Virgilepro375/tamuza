@@ -31,6 +31,12 @@ interface Restaurant {
   delivery_fee: number;
   whatsapp_enabled?: boolean;
   whatsapp_number?: string;
+  payment_methods?: {
+    cash?: boolean;
+    mobile_money?: boolean;
+    bank_card?: boolean;
+    card?: boolean;
+  };
 }
 
 const Cart = () => {
@@ -73,7 +79,10 @@ const Cart = () => {
       console.error('Error fetching restaurant:', error);
       toast.error('Error al cargar los detalles del restaurante');
     } else {
-      setRestaurant(data);
+      setRestaurant({
+        ...data,
+        payment_methods: data.payment_methods as Restaurant['payment_methods']
+      });
     }
   };
 
@@ -462,6 +471,7 @@ const Cart = () => {
                 <PaymentMethodSelector
                   selectedMethod={paymentMethod}
                   onMethodChange={setPaymentMethod}
+                  restaurantPaymentMethods={restaurant?.payment_methods}
                 />
               </div>
 
