@@ -12,6 +12,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { RestaurantForm } from '@/components/RestaurantForm';
 import { SimpleRestaurantForm } from '@/components/SimpleRestaurantForm';
 import { RestaurantStatsModal } from '@/components/RestaurantStatsModal';
@@ -47,6 +57,8 @@ const AdminRestaurants = () => {
   const [editingRestaurant, setEditingRestaurant] = useState<Restaurant | null>(null);
   const [showStatsModal, setShowStatsModal] = useState(false);
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [restaurantToDelete, setRestaurantToDelete] = useState<string | null>(null);
   const { categories } = useCategories();
   const navigate = useNavigate();
 
@@ -92,16 +104,19 @@ const AdminRestaurants = () => {
     setShowForm(true);
   };
 
-  const handleDelete = async (restaurantId: string) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer ce restaurant ?')) {
-      return;
-    }
+  const handleDeleteClick = (restaurantId: string) => {
+    setRestaurantToDelete(restaurantId);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!restaurantToDelete) return;
 
     try {
       const { error } = await supabase
         .from('restaurants')
         .delete()
-        .eq('id', restaurantId);
+        .eq('id', restaurantToDelete);
 
       if (error) throw error;
       
@@ -110,6 +125,9 @@ const AdminRestaurants = () => {
     } catch (error) {
       console.error('Error deleting restaurant:', error);
       toast.error('Erreur lors de la suppression du restaurant');
+    } finally {
+      setDeleteDialogOpen(false);
+      setRestaurantToDelete(null);
     }
   };
 
@@ -295,7 +313,7 @@ const AdminRestaurants = () => {
                                   Modifier
                                 </DropdownMenuItem>
                                 <DropdownMenuItem 
-                                  onClick={() => handleDelete(restaurant.id)}
+                                  onClick={() => handleDeleteClick(restaurant.id)}
                                   className="text-red-600"
                                 >
                                   <Trash2 className="h-4 w-4 mr-2" />
@@ -351,6 +369,26 @@ const AdminRestaurants = () => {
           restaurantName={selectedRestaurant.name}
         />
       )}
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer le restaurant</AlertDialogTitle>
+            <AlertDialogDescription>
+              Êtes-vous sûr de vouloir supprimer ce restaurant ? Cette action est irréversible.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDeleteConfirm}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Supprimer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
