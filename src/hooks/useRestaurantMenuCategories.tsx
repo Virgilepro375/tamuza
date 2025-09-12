@@ -33,7 +33,7 @@ export const useRestaurantMenuCategories = (restaurantId: string) => {
         .select('*')
         .eq('restaurant_id', restaurantId)
         .eq('is_active', true)
-        .order('display_order', { ascending: true });
+        .order('created_at', { ascending: true });
 
       if (error) {
         console.error('Error fetching menu categories:', error);
