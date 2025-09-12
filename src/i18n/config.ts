@@ -213,7 +213,11 @@ const resources = {
         uniqueClients: "Unique Clients",
         pendingOrders: "Pending Orders",
         weekRevenue: "Weekly Revenue",
-        ordersByHour: "Orders by Hour"
+        ordersByHour: "Orders by Hour",
+        menuInPreparation: "Menu in Preparation",
+        menuInPreparationDesc: "We are preparing an amazing menu for you. Come back soon!",
+        noOrders: "No orders available",
+        information: "Information"
       },
       
       message: {
@@ -812,7 +816,11 @@ const resources = {
         uniqueClients: "Clients uniques",
         pendingOrders: "Commandes en attente",
         weekRevenue: "Chiffre d'affaires hebdomadaire",
-        ordersByHour: "Commandes par heure"
+        ordersByHour: "Commandes par heure",
+        menuInPreparation: "Menu en préparation",
+        menuInPreparationDesc: "Nous préparons un menu incroyable pour vous. Revenez bientôt !",
+        noOrders: "Aucune commande disponible",
+        information: "Informations"
       },
       
       message: {
@@ -1466,7 +1474,11 @@ const resources = {
         uniqueClients: "Clientes únicos", 
         pendingOrders: "Pedidos pendientes",
         weekRevenue: "Ingresos semanales",
-        ordersByHour: "Pedidos por hora"
+        ordersByHour: "Pedidos por hora",
+        menuInPreparation: "Menú en preparación",
+        menuInPreparationDesc: "Estamos preparando un menú increíble para ti. ¡Vuelve pronto!",
+        noOrders: "No hay pedidos disponibles",
+        information: "Información"
       },
       
       message: {
