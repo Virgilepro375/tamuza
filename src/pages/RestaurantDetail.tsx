@@ -9,6 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Restaurant, MenuItem } from '@/types';
 import { useCart } from '@/hooks/useCart';
 import { usePublicMenuItems } from '@/hooks/usePublicMenuItems';
+import { useRestaurantMenuCategories } from '@/hooks/useRestaurantMenuCategories';
 import { useLanguage } from '@/hooks/useLanguage';
 import { toast } from 'sonner';
 
@@ -25,22 +26,16 @@ const RestaurantDetail = () => {
   
   const [selectedCategory, setSelectedCategory] = useState('');
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
-  const [categoryById, setCategoryById] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
 
   const { menuItems, loading: menuLoading, error: menuError } = usePublicMenuItems(id || '');
+  const { categories: restaurantCategories, isLoading: categoriesLoading } = useRestaurantMenuCategories(id || '');
 
   useEffect(() => {
     if (id) {
       fetchRestaurantData();
     }
   }, [id]);
-
-  useEffect(() => {
-    if (menuItems.length > 0) {
-      fetchMenuCategories();
-    }
-  }, [menuItems]);
 
   const fetchRestaurantData = async () => {
     try {
@@ -65,34 +60,6 @@ const RestaurantDetail = () => {
     }
   };
 
-  const fetchMenuCategories = async () => {
-    try {
-      console.log('Fetching menu categories for restaurant:', id);
-      
-      const { data: categoriesData, error: categoriesError } = await supabase
-        .from('restaurant_menu_categories')
-        .select('*')
-        .eq('restaurant_id', id)
-        .eq('is_active', true)
-        .order('display_order', { ascending: true });
-
-      if (categoriesError) {
-        console.error('Error fetching menu categories:', categoriesError);
-        return;
-      }
-
-      const categoryMap: Record<string, string> = {};
-      categoriesData?.forEach(category => {
-        categoryMap[category.id] = category.name;
-      });
-      
-      setCategoryById(categoryMap);
-      console.log('Categories fetched:', categoriesData?.length || 0, 'categories');
-    } catch (error) {
-      console.error('Error fetching categories:', error);
-    }
-  };
-
   const handleAddToCart = (item: MenuItem) => {
     if (!restaurant) return;
     
@@ -105,6 +72,13 @@ const RestaurantDetail = () => {
     toast.success(`${item.name} ${t('restaurant.removedFromCart')}`);
   };
 
+  // Create category map from restaurant categories
+  const categoryById = restaurantCategories.reduce((acc, cat) => {
+    acc[cat.id] = cat.name;
+    return acc;
+  }, {} as Record<string, string>);
+
+  // Group menu items by category, maintaining the order from restaurant categories
   const menuCategories = menuItems.reduce((acc, item) => {
     const categoryName = item.restaurant_category_id 
       ? categoryById[item.restaurant_category_id] ?? 'Autres' 
@@ -117,7 +91,19 @@ const RestaurantDetail = () => {
     return acc;
   }, {} as Record<string, MenuItem[]>);
 
-  const categoryNames = Object.keys(menuCategories);
+  // Build category names in the correct order from restaurant categories
+  // Only include categories that have menu items
+  const orderedCategoryNames = restaurantCategories
+    .map(cat => cat.name)
+    .filter(catName => menuCategories[catName] && menuCategories[catName].length > 0);
+  
+  // Add "Autres" at the end if it has items
+  const categoryNames = [...orderedCategoryNames];
+  if (menuCategories['Autres'] && menuCategories['Autres'].length > 0) {
+    categoryNames.push('Autres');
+  }
+
+  console.log('Ordered categories:', categoryNames);
 
   useEffect(() => {
     if (categoryNames.length > 0) {
@@ -129,7 +115,7 @@ const RestaurantDetail = () => {
     }
   }, [categoryNames, selectedCategory]);
 
-  if (loading || menuLoading) {
+  if (loading || menuLoading || categoriesLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
