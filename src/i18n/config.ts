@@ -321,14 +321,20 @@ const resources = {
         deliveryAddress: "Delivery Address",
         restaurantContact: "Restaurant Contact",
         orderStatus: "Order Status",
+        estimatedTime: "Estimated Time",
+        yourDeliverer: "Your Deliverer", 
+        orderDetails: "Order Details",
+        notFound: "Order not found",
         step: {
           pending: "Order Pending",
           inProgress: "In Progress",
           confirmed: "Order Confirmed",
           preparing: "Preparing",
           ready: "Ready for Pickup/Delivery",
+          readyPickup: "Ready for Pickup",
           delivering: "Out for Delivery",
-          delivered: "Delivered"
+          delivered: "Delivered",
+          collected: "Collected"
         },
         contactSupport: "Contact Support",
         loading: "Loading..."
@@ -924,14 +930,20 @@ const resources = {
         deliveryAddress: "Adresse de livraison",
         restaurantContact: "Contact restaurant",
         orderStatus: "Statut de la commande",
+        estimatedTime: "Heure estimée",
+        yourDeliverer: "Votre livreur",
+        orderDetails: "Détails de la commande", 
+        notFound: "Commande introuvable",
         step: {
           pending: "Commande en attente",
           inProgress: "En cours",
           confirmed: "Commande confirmée",
           preparing: "En préparation",
           ready: "Prêt pour livraison",
+          readyPickup: "Prêt pour retrait",
           delivering: "En cours de livraison",
-          delivered: "Livré"
+          delivered: "Livré",
+          collected: "Récupéré"
         },
         contactSupport: "Contacter le support",
         loading: "Chargement..."
@@ -1582,14 +1594,20 @@ const resources = {
         deliveryAddress: "Dirección de entrega",
         restaurantContact: "Contacto del restaurante",
         orderStatus: "Estado del pedido",
+        estimatedTime: "Tiempo estimado",
+        yourDeliverer: "Tu repartidor",
+        orderDetails: "Detalles del pedido",
+        notFound: "Pedido no encontrado", 
         step: {
           pending: "Pedido pendiente",
           inProgress: "En progreso",
           confirmed: "Pedido confirmado",
           preparing: "Preparando",
           ready: "Listo para entrega",
+          readyPickup: "Listo para recoger",
           delivering: "En camino",
-          delivered: "Entregado"
+          delivered: "Entregado",
+          collected: "Recogido"
         },
         contactSupport: "Contactar soporte",
         loading: "Cargando..."
