@@ -98,7 +98,8 @@ const resources = {
         qualityGuaranteed: "Quality Guaranteed",
         qualityGuaranteedDesc: "Only the best restaurants and fresh ingredients",
         securePayment: "Secure Payment",
-        securePaymentDesc: "Safe and secure payment methods"
+        securePaymentDesc: "Safe and secure payment methods",
+        promotions: "Promotions"
       },
       
       profile: {
@@ -707,7 +708,8 @@ const resources = {
         qualityGuaranteed: "Qualité garantie",
         qualityGuaranteedDesc: "Seulement les meilleurs restaurants et ingrédients frais",
         securePayment: "Paiement sécurisé",
-        securePaymentDesc: "Méthodes de paiement sûres et sécurisées"
+        securePaymentDesc: "Méthodes de paiement sûres et sécurisées",
+        promotions: "Promotions"
       },
       
       profile: {
@@ -1371,7 +1373,8 @@ const resources = {
         qualityGuaranteed: "Calidad garantizada",
         qualityGuaranteedDesc: "Solo los mejores restaurantes e ingredientes frescos",
         securePayment: "Pago seguro",
-        securePaymentDesc: "Métodos de pago seguros y protegidos"
+        securePaymentDesc: "Métodos de pago seguros y protegidos",
+        promotions: "Promociones"
       },
       
       profile: {
