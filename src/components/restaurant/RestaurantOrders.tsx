@@ -101,7 +101,7 @@ export function RestaurantOrders() {
         .from('orders')
         .select(`
           *,
-          profiles:user_id(first_name, last_name, phone, whatsapp_number),
+          profiles!orders_user_id_fkey(first_name, last_name, phone, whatsapp_number),
           order_items(
             id,
             quantity,
